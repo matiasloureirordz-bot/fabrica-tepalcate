@@ -72,9 +72,10 @@ def guion_con_jefe(tema, formato, ajustes, estandares, etapa, resultados, bitaco
         if j:
             vueltas.append(j)
         nota = (j["calificacion"], -len(j.get("cifras_dudosas") or [])) if j else (0, 0)
-        if not mejor or nota > mejor["nota"]:
+        if not mejor or nota >= mejor["nota"]:       # si empatan, la que ya trae las notas del jefe
             mejor = {"g": g, "jefe": j, "notas": notas, "res": res, "nota": nota}
-        conforme = not j or (j["calificacion"] >= minimo and not j.get("cifras_dudosas"))
+        # las notas se aplican por lo menos una vez, aunque la primera versión ya pase
+        conforme = not j or (j["calificacion"] >= minimo and not j.get("cifras_dudosas") and (len(vueltas) > 1 or not j.get("mejorar")))
         if conforme or regresos <= 0:
             break
         regresos -= 1
