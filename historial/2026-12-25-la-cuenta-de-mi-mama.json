@@ -95,7 +95,14 @@
    "area": "Subtítulos",
    "regla": "Entre 55 y 75% de la altura",
    "ok": true,
-   "detalle": "altura 0.66"
+   "detalle": "altura 0.58"
+  },
+  {
+   "id": 35,
+   "area": "Imagen 3D",
+   "regla": "Video en 3D con texturas (Blender)",
+   "ok": true,
+   "detalle": "estilo 3d"
   },
   {
    "id": 37,
@@ -186,7 +193,7 @@
    "area": "Encuadre",
    "regla": "Los subtítulos no tapan otras letras (máximo 2)",
    "ok": true,
-   "detalle": "ninguno encima de otras letras"
+   "detalle": "encimados: trescientos setenta mil?"
   },
   {
    "id": 52,
@@ -208,6 +215,13 @@
    "regla": "Tepalcate y los invitados salen completos en los planos abiertos",
    "ok": true,
    "detalle": "nadie cortado por la orilla"
+  },
+  {
+   "id": 36,
+   "area": "Imagen 3D",
+   "regla": "Todos los cuadros 3D quedaron dibujados",
+   "ok": true,
+   "detalle": "2167 de 2167 cuadros"
   },
   {
    "id": 29,
@@ -235,7 +249,7 @@
  "vueltas_jefe": [],
  "notas_numeros": [],
  "notas_tomas": [],
- "minutos_render": 2.9,
+ "minutos_render": 2.4,
  "bitacora": [
   {
    "etapa": "Guion",
@@ -319,7 +333,7 @@
    "color_contorno": "#000000",
    "grosor_contorno": 10,
    "tamano": 112,
-   "altura": 0.66,
+   "altura": 0.58,
    "altura_2d": 0.66,
    "mayusculas": false
   },
@@ -330,7 +344,7 @@
    "segundos_por_escena_min": 2.0,
    "segundos_por_escena_max": 4.0,
    "zoom": 0.1,
-   "estilo": "2d",
+   "estilo": "3d",
    "tres_d": {
     "cuadros_por_segundo": 12,
     "calidad": 16,
