@@ -1,0 +1,430 @@
+{
+ "fecha": "2026-12-25",
+ "titulo": "La pantalla de 329 a la semana",
+ "estado": "RECHAZADO",
+ "duracion": 59.6,
+ "voz": "edge-tts",
+ "origen_guion": "ejemplo",
+ "estandares": [
+  {
+   "id": 4,
+   "area": "Gancho",
+   "regla": "Máximo 10 palabras",
+   "ok": true,
+   "detalle": "9 palabras"
+  },
+  {
+   "id": 7,
+   "area": "Guion",
+   "regla": "170 a 200 palabras",
+   "ok": true,
+   "detalle": "197 palabras"
+  },
+  {
+   "id": 8,
+   "area": "Guion",
+   "regla": "3 bloques con etiqueta",
+   "ok": true,
+   "detalle": "bloques presentes: 1, 2, 3"
+  },
+  {
+   "id": 9,
+   "area": "Guion",
+   "regla": "Un dato concreto por bloque",
+   "ok": true,
+   "detalle": "todos tienen cifra"
+  },
+  {
+   "id": 13,
+   "area": "Veracidad",
+   "regla": "Cada cifra tiene fuente",
+   "ok": true,
+   "detalle": "2 fuentes anotadas"
+  },
+  {
+   "id": 20,
+   "area": "Imagen",
+   "regla": "Un letrero por escenario",
+   "ok": true,
+   "detalle": "todas con letrero"
+  },
+  {
+   "id": 39,
+   "area": "Cifras",
+   "regla": "Cifras de máximo 18 letras o números",
+   "ok": true,
+   "detalle": "todas cortas"
+  },
+  {
+   "id": 54,
+   "area": "Cifras",
+   "regla": "La cifra en pantalla es la que dice la voz",
+   "ok": true,
+   "detalle": "todas coinciden"
+  },
+  {
+   "id": 28,
+   "area": "Final",
+   "regla": "Termina con la frase de firma",
+   "ok": true,
+   "detalle": "Cuida el varo, que el varo no te cuida a ti."
+  },
+  {
+   "id": 31,
+   "area": "Formato",
+   "regla": "Incluye el ticket La cuenta del Tepalcate",
+   "ok": true,
+   "detalle": "contado 10000 / abonos 17108"
+  },
+  {
+   "id": 15,
+   "area": "Duración",
+   "regla": "55 a 75 segundos",
+   "ok": true,
+   "detalle": "59.6 s"
+  },
+  {
+   "id": 17,
+   "area": "Voz",
+   "regla": "Ningún silencio de más de 0.6 s",
+   "ok": false,
+   "detalle": "silencio más largo: 0.72 s"
+  },
+  {
+   "id": 23,
+   "area": "Subtítulos",
+   "regla": "Subtítulos iguales al guion aprobado",
+   "ok": true,
+   "detalle": "80 tarjetas"
+  },
+  {
+   "id": 25,
+   "area": "Subtítulos",
+   "regla": "Entre 55 y 75% de la altura",
+   "ok": true,
+   "detalle": "altura 0.66"
+  },
+  {
+   "id": 37,
+   "area": "Cifras",
+   "regla": "Cifras flotando cerca de la pantalla",
+   "ok": true,
+   "detalle": "posición: flotando"
+  },
+  {
+   "id": 38,
+   "area": "Cifras",
+   "regla": "El número final se queda quieto 1.2 s o más",
+   "ok": true,
+   "detalle": "mínimo 1.3 s"
+  },
+  {
+   "id": 32,
+   "area": "Animación",
+   "regla": "Tepalcate cambia de lugar en cada escena",
+   "ok": true,
+   "detalle": "cambia en todas"
+  },
+  {
+   "id": 33,
+   "area": "Animación",
+   "regla": "Al menos 60% de escenas con algo animado",
+   "ok": true,
+   "detalle": "14 de 19 escenas (74%)"
+  },
+  {
+   "id": 34,
+   "area": "Animación",
+   "regla": "Tepalcate usa al menos 4 poses de brazos",
+   "ok": true,
+   "detalle": "7 poses de brazos"
+  },
+  {
+   "id": 40,
+   "area": "Tomas",
+   "regla": "Entre 45 y 70 tomas por video",
+   "ok": false,
+   "detalle": "38 tomas"
+  },
+  {
+   "id": 41,
+   "area": "Tomas",
+   "regla": "Cada toma dura de 1 a 3 segundos",
+   "ok": true,
+   "detalle": "de 1.1 a 2.0 s"
+  },
+  {
+   "id": 57,
+   "area": "Tomas",
+   "regla": "Ninguna toma se pasa a la frase siguiente",
+   "ok": true,
+   "detalle": "cada toma cambia con su frase"
+  },
+  {
+   "id": 42,
+   "area": "Tomas",
+   "regla": "6 planos distintos o más, nunca dos iguales seguidos",
+   "ok": false,
+   "detalle": "3 planos distintos, sin repetir seguidos"
+  },
+  {
+   "id": 55,
+   "area": "Tomas",
+   "regla": "El objeto del tema sale en el gancho y en 4 tomas o más",
+   "ok": true,
+   "detalle": "television en 7 tomas"
+  },
+  {
+   "id": 43,
+   "area": "Tomas",
+   "regla": "80% o más de tomas enseñan literal lo que se dice",
+   "ok": true,
+   "detalle": "38 de 38 tomas enseñan lo que se dice (100%)"
+  },
+  {
+   "id": 44,
+   "area": "Tomas",
+   "regla": "Palabras de emoción en primer plano de Tepalcate",
+   "ok": true,
+   "detalle": "0 palabras de emoción"
+  },
+  {
+   "id": 47,
+   "area": "Gancho",
+   "regla": "La primera toma ya enseña algo (gancho visual)",
+   "ok": true,
+   "detalle": "primera toma: medio de television"
+  },
+  {
+   "id": 48,
+   "area": "Subtítulos",
+   "regla": "1 a 3 palabras y una palabra de color cada 2 líneas",
+   "ok": true,
+   "detalle": "80 líneas; 0 largas; 0 pares sin palabra clave"
+  },
+  {
+   "id": 50,
+   "area": "Cifras",
+   "regla": "Toda cifra con su color (verde, rojo, amarillo, azul)",
+   "ok": true,
+   "detalle": "rojo, rojo, rojo, rojo, rojo, rojo, rojo, rojo"
+  },
+  {
+   "id": 51,
+   "area": "Encuadre",
+   "regla": "Los subtítulos no tapan otras letras (máximo 2)",
+   "ok": true,
+   "detalle": "ninguno encima de otras letras"
+  },
+  {
+   "id": 52,
+   "area": "Encuadre",
+   "regla": "Los letreros salen completos o no salen",
+   "ok": true,
+   "detalle": "todos completos"
+  },
+  {
+   "id": 53,
+   "area": "Encuadre",
+   "regla": "Los ojos de Tepalcate siempre se ven en sus acercamientos",
+   "ok": true,
+   "detalle": "siempre a la vista"
+  },
+  {
+   "id": 56,
+   "area": "Encuadre",
+   "regla": "Tepalcate y los invitados salen completos en los planos abiertos",
+   "ok": true,
+   "detalle": "nadie cortado por la orilla"
+  },
+  {
+   "id": 29,
+   "area": "Formato",
+   "regla": "1080 x 1920 vertical",
+   "ok": true,
+   "detalle": "1080 x 1920"
+  },
+  {
+   "id": 27,
+   "area": "Audio",
+   "regla": "Música más baja que la voz",
+   "ok": true,
+   "detalle": "volumen 0.12"
+  },
+  {
+   "id": 49,
+   "area": "Audio",
+   "regla": "Nunca silencio total (nada de más de 0.3 s bajo -45 dB)",
+   "ok": true,
+   "detalle": "sin huecos de silencio"
+  }
+ ],
+ "jefe": null,
+ "vueltas_jefe": [],
+ "notas_numeros": [],
+ "notas_tomas": [
+  "\"Con eso te comprabas casi otra pantalla,...\": puse television en la toma, porque es de lo que trata el video",
+  "\"El total es el tiburón, y casi nunca te ...\": puse television en la toma, porque es de lo que trata el video",
+  "\"Paso dos: saca la cuenta que nadie saca ...\": puse television en la toma, porque es de lo que trata el video"
+ ],
+ "minutos_render": 4.9,
+ "bitacora": [
+  {
+   "etapa": "Guion",
+   "supervisor": "Supervisor de guion",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Voz",
+   "supervisor": "Supervisor de audio",
+   "aprobado": false,
+   "fallas": [
+    "Ningún silencio de más de 0.6 s: silencio más largo: 0.72 s"
+   ]
+  },
+  {
+   "etapa": "Subtítulos",
+   "supervisor": "Supervisor de texto",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Animación",
+   "supervisor": "Supervisor de imagen",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Tomas",
+   "supervisor": "Supervisor de tomas",
+   "aprobado": false,
+   "fallas": [
+    "Entre 45 y 70 tomas por video: 38 tomas",
+    "6 planos distintos o más, nunca dos iguales seguidos: 3 planos distintos, sin repetir seguidos"
+   ]
+  },
+  {
+   "etapa": "Encuadre",
+   "supervisor": "Supervisor de encuadre",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Montaje",
+   "supervisor": "Supervisor de montaje",
+   "aprobado": true,
+   "fallas": []
+  }
+ ],
+ "avisos": [
+  "VIDEO DE PRUEBA TÉCNICA. Las cifras son un ejemplo aritmético, no datos verificados de una tienda. No publicar."
+ ],
+ "ajustes": {
+  "personaje": {
+   "nombre": "Tepalcate",
+   "personalidad": "Compa desconfiado que ya vio todo; regaña con cariño, nunca humilla",
+   "firma": "Cuida el varo, que el varo no te cuida a ti.",
+   "nicho": "El costo real de vivir en abonos en México",
+   "temas_permitidos": "tiendas departamentales, tandas, meses sin intereses, préstamos de apps, empeño, aguinaldo"
+  },
+  "tono": {
+   "humor": 3,
+   "groserias": "suaves",
+   "temas_prohibidos": "política, religión, burlas a personas reales"
+  },
+  "guion": {
+   "palabras_min": 170,
+   "palabras_max": 200,
+   "escenas_min": 18,
+   "escenas_max": 24
+  },
+  "voz": {
+   "proveedor": "google",
+   "google_voz": "Algenib",
+   "google_modelo": "gemini-3.8-flash-tts",
+   "duracion_minima": 56,
+   "estilo": "Habla en español de México, a buen ritmo y sin pausas largas, como un compa desconfiado que regaña con cariño",
+   "nombre": "es-MX-JorgeNeural",
+   "velocidad": "+18%",
+   "tono": "-4Hz"
+  },
+  "subtitulos": {
+   "palabras_por_tarjeta": 3,
+   "color": "#FFFFFF",
+   "color_contorno": "#000000",
+   "grosor_contorno": 10,
+   "tamano": 112,
+   "altura": 0.66,
+   "altura_2d": 0.66,
+   "mayusculas": false
+  },
+  "graficos": {
+   "activos": true
+  },
+  "imagen": {
+   "segundos_por_escena_min": 2.0,
+   "segundos_por_escena_max": 4.0,
+   "zoom": 0.1,
+   "estilo": "2d",
+   "tres_d": {
+    "cuadros_por_segundo": 12,
+    "calidad": 16,
+    "ancho": 1080,
+    "usar_tarjeta_grafica": true
+   }
+  },
+  "tomas": {
+   "duracion_min": 1.2,
+   "duracion_max": 2.2,
+   "duracion_tope": 3.0,
+   "minimas": 45,
+   "maximas": 70,
+   "pausa_dramatica": 1.0
+  },
+  "colores": {
+   "verde": "#34C759",
+   "rojo": "#FF3B30",
+   "amarillo": "#FFD21E",
+   "azul": "#3FA9FF",
+   "naranja": "#FF9500",
+   "morado": "#B36BFF"
+  },
+  "sonido": {
+   "cama": true,
+   "volumen_musica": 0.5,
+   "volumen_ambiente": 0.05
+  },
+  "cifras": {
+   "posicion": "flotando",
+   "tamano": 1.0,
+   "segundos_de_conteo": 1.1
+  },
+  "animacion": {
+   "intensidad_camara": 1.0,
+   "transiciones": true,
+   "ambiente": true
+  },
+  "efectos_de_sonido": {
+   "activos": true,
+   "volumen": 0.6
+  },
+  "musica": {
+   "archivo": "",
+   "volumen": 0.12
+  },
+  "control": {
+   "modo_automatico": true,
+   "videos_por_dia": 1,
+   "calificacion_minima_jefe": 9,
+   "reescrituras_del_jefe": 2,
+   "reintentos_por_etapa": 2,
+   "visto_bueno_del_dueno": true
+  },
+  "modelo": {
+   "proveedor": "gemini",
+   "nombre": "gemini-flash-latest"
+  }
+ },
+ "carpeta": "2026-12-25-la-pantalla-de-329-a-la-semana"
+}
