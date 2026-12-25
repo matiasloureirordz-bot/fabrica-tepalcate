@@ -403,14 +403,14 @@ def cronometrar(escenas, linea, ajustes):
             nueva = {**ult, "cosa": "cochi", "plano": plano, "camara": camara, "emocion": emo, "ini": corte, "gag": e["gag"],
                      "muestra": f"gag: {e['gag']}"}
             nueva.pop("texto", None)
-            suyas = [t for t in planas if t["escena"] == i and t["ini"] < corte - 0.6]
+            suyas = [t for t in planas if t["escena"] == i and (t["ini"] <= e["ini"] + 0.01 or t["ini"] < corte - 1.0)]      # la anterior alcanza a verse
             planas = [t for t in planas if t["escena"] != i or t in suyas]
             suyas[-1]["fin"] = corte
             planas.append(nueva)
             planas.sort(key=lambda t: t["ini"])
     k = 0
     while k < len(planas):
-        if not planas[k].get("gag") and dur(planas[k]) > dmax + (0.9 if sketch else 0.4) and dur(planas[k]) / 2 >= dmin - 0.1:
+        if not planas[k].get("gag") and dur(planas[k]) > dmax + (0.7 if sketch else 0.4) and dur(planas[k]) / 2 >= dmin - 0.1:
             partir(k)
             continue
         k += 1

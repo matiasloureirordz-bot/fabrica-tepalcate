@@ -101,6 +101,7 @@ control:
   videos_por_dia: 1
   calificacion_minima_jefe: 9  # si el jefe califica con menos, el guion se reescribe con sus notas
   reescrituras_del_jefe: 2     # cuántas veces puede regresar el guion (0 = solo califica)
+  minutos_para_guion: 15       # pasado este tiempo ya no se pide otra versión; se usa la mejor
   reintentos_por_etapa: 2
   visto_bueno_del_dueno: true
 

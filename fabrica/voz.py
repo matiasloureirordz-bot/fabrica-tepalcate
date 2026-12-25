@@ -43,20 +43,21 @@ def _normal(t):
 
 
 def _buscar_audio(j):
-    """Encuentra el audio en la respuesta de Google sin depender de la forma exacta del JSON."""
-    mejor = ""
-    pila = [j]
-    while pila:
-        x = pila.pop()
-        if isinstance(x, dict):
-            pila.extend(x.values())
-        elif isinstance(x, list):
-            pila.extend(x)
-        elif isinstance(x, str) and len(x) > len(mejor) and len(x) > 2000:
-            mejor = x
-    if not mejor:
+    """Encuentra el audio en la respuesta de Google sin depender de la forma exacta del JSON. Si viene en varios pedazos, los une."""
+    pedazos = []
+
+    def buscar(x):
+        for k, y in x.items() if isinstance(x, dict) else enumerate(x) if isinstance(x, list) else ():
+            if isinstance(y, str) and len(y) > 2000 and k == "data":
+                pedazos.append(base64.b64decode(y))
+            else:
+                buscar(y)
+    buscar(j)
+    if not pedazos:
         raise RuntimeError("Google no devolvió audio: " + json.dumps(j)[:400])
-    return base64.b64decode(mejor)
+    if len(pedazos) == 1:
+        return pedazos[0]
+    return b"".join(p[44:] if p[:4] == b"RIFF" else p for p in pedazos)
 
 
 def _pedir_google(url, cuerpo):
@@ -69,32 +70,36 @@ def _pedir_google(url, cuerpo):
         raise RuntimeError(f"{e.code}: {e.read().decode(errors='replace')[:220]}")
 
 
-def _google(texto, v, destino):
-    """Una sola petición por video: la cuota gratuita de voz de Google es de pocas peticiones al día.
+def _google(frases, v, destino):
+    """Una sola petición por personaje: la cuota gratuita de voz de Google es de pocas peticiones al día.
+    frases = [(texto, cómo se dice)]. El texto se lee tal cual; la actuación va aparte, en "speech_metadata", para que no la lea en voz alta.
     Prueba el modelo de ajustes.yaml y, si no está, los modelos de voz que la llave sí tenga."""
     from . import modelo
     base = "https://generativelanguage.googleapis.com/v1beta"
-    entrada = ("Synthesize speech for the transcript below. Do not read these directions aloud. Speak in Mexican Spanish.\n"
-               f"Style: {v['estilo']}\n\n#### TRANSCRIPT\n{texto}") if not v.get("actor") else (
-               "Synthesize speech for the transcript below. Do not read these directions aloud.\n\n"
-               f"# AUDIO PROFILE: {v['actor']}\n\n### DIRECTOR'S NOTES\nStyle: {v['estilo']}\nAccent: Mexican Spanish, Mexico City.\n"
-               f"Pacing: quick sitcom banter, short pause between lines.\n\n#### TRANSCRIPT\n{texto}")
+    juntas = "\n\n".join(t for t, _ in frases)
     otros = modelo.modelos(lambda n, m: "tts" in n)
     datos, errores = None, []
     for nombre in [v["google_modelo"]] + [n for n in otros if n != v["google_modelo"]][:4]:
+        def pedir(partes):
+            return {"contents": [{"role": "user", "parts": partes}],
+                    "generationConfig": {"responseModalities": ["AUDIO"],
+                                         "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v["google_voz"]}}}}}
         intentos = [
-            (f"{base}/models/{nombre}:generateContent",
-             {"contents": [{"parts": [{"text": entrada}]}],
-              "generationConfig": {"responseModalities": ["AUDIO"],
-                                   "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v["google_voz"]}}}}}),
+            (f"{base}/models/{nombre}:generateContent", pedir([{"text": t, "speech_metadata": {"style": e}} for t, e in frases])),
             (f"{base}/interactions",
-             {"model": nombre, "input": entrada, "response_format": {"type": "audio"},
-              "generation_config": {"speech_config": [{"voice": v["google_voz"]}]}}),
+             {"model": nombre, "response_format": {"type": "audio"}, "generation_config": {"speech_config": [{"voice": v["google_voz"]}]},
+              "input": [{"type": "user_input", "content": [{"type": "text", "text": t, "annotations": [{"type": "speech_metadata", "style": e}]}
+                                                           for t, e in frases]}]}),
+            (f"{base}/models/{nombre}:generateContent", pedir([{"text": juntas}])),      # modelos anteriores: sin actuación, pero sin leer de más
         ]
         for url, cuerpo in intentos:
             try:
                 datos = _pedir_google(url, cuerpo)
-                print(f"  [voz] voz de Google hecha con {nombre}")
+                dichas = (len(datos) - 44) / 48000            # segundos (24 kHz, 16 bits)
+                if dichas < len(juntas.split()) / 6.5:
+                    datos = None
+                    raise RuntimeError(f"solo dijo {dichas:.1f} s; faltan frases")
+                print(f"  [voz] voz de Google hecha con {nombre} (forma {1 + [c for _, c in intentos].index(cuerpo)})")
                 break
             except Exception as e:
                 errores.append(f"{nombre}: {e}")
@@ -192,7 +197,7 @@ def _recortar_sobrante(audio, palabras, oidas, dur):
 
 def _narrar_google(escenas, v, carpeta):
     final = carpeta / "voz.wav"
-    _google("\n".join(e["texto"] for e in escenas), v, final)
+    _google([("\n".join(e["texto"] for e in escenas), v["estilo"])], v, final)
     dur = _duracion(final)
     todas = [p for e in escenas for p in e["texto"].split()]
     oidas = _oir_palabras(final)
@@ -259,7 +264,8 @@ def _narrar_dialogo(escenas, v, carpeta):
         nombre, estilo = comedia.VOCES[quien]
         nombre, estilo = (v.get("voces") or {}).get(quien, nombre), estilo
         audio = carpeta / f"voz_{quien}.wav"
-        _google("\n\n".join(f"{escenas[i].get('actua', '')} {escenas[i]['texto']}".strip() for i in suyas), {**v, "google_voz": nombre, "estilo": estilo, "actor": quien}, audio)
+        _google([(escenas[i]["texto"], ", ".join(x for x in (estilo, str(escenas[i].get("actua") or "").strip("[] ")) if x)) for i in suyas],
+                {**v, "google_voz": nombre}, audio)
         dur, todas = _duracion(audio), [p for i in suyas for p in escenas[i]["texto"].split()]
         oidas = _oir_palabras(audio)
         aprox = aprox or not oidas
@@ -292,7 +298,7 @@ def _narrar_dialogo(escenas, v, carpeta):
         for x, y in zip(ws, ws[1:]):                     # la palabra se queda en pantalla durante la pausa
             if y["inicio"] - x["fin"] > 0.3:
                 x["fin"] = round(y["inicio"] - 0.3, 3)
-        d = p["dur"] / ritmo + (aire if i + 1 < len(piezas) else 0.95)      # al final cabe el redoble
+        d = max(1.05, p["dur"] / ritmo + (aire if i + 1 < len(piezas) else 0.95))      # al final cabe el redoble
         linea.append({"indice": i, "palabras": ws, "inicio": round(t, 3), "fin": round(t + d, 3)})
         sube = max(-8.0, min(10.0, -19.0 - p["db"]))     # todos se oyen igual de fuerte
         filtros.append(f"[{i}:a]atempo={ritmo:.4f},volume={sube:.1f}dB,alimiter=limit=0.9,aresample=44100,apad=whole_dur={d:.3f},atrim=0:{d:.3f}[p{i}]")

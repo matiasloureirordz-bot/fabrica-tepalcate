@@ -1,5 +1,5 @@
 """Línea de producción. Uso:  python -m fabrica.fabricar [--guion archivo.json] [--tema "..."]"""
-import argparse, datetime, json, os, re, shutil, subprocess, sys, tempfile, unicodedata
+import argparse, datetime, json, os, re, shutil, subprocess, sys, tempfile, time, unicodedata
 from pathlib import Path
 import yaml
 from . import comedia, voz, subtitulos, animacion, supervisores, modelo, encuadre, graficos, numeros
@@ -50,6 +50,7 @@ def guion_con_jefe(tema, formato, ajustes, estandares, etapa, resultados, bitaco
     intentos, regresos = int(con["reintentos_por_etapa"]), int(con.get("reescrituras_del_jefe", 2))
     minimo = float(con.get("calificacion_minima_jefe", 8))
     mejor, vueltas, pedido, n = None, [], {}, 0
+    empezo, minutos = time.time(), float(con.get("minutos_para_guion", 15))
     while True:
         n += 1
         try:
@@ -78,7 +79,7 @@ def guion_con_jefe(tema, formato, ajustes, estandares, etapa, resultados, bitaco
             mejor = {"g": g, "jefe": j, "notas": notas, "res": res, "nota": nota}
         # las notas se aplican por lo menos una vez, aunque la primera versión ya pase
         conforme = not j or (j["calificacion"] >= minimo and not j.get("cifras_dudosas") and (len(vueltas) > 1 or not j.get("mejorar")))
-        if conforme or regresos <= 0:
+        if conforme or regresos <= 0 or time.time() - empezo > minutos * 60:      # Google saturado: nos quedamos con la mejor que haya
             break
         regresos -= 1
         pedido = {"notas_jefe": j, "anterior": g}

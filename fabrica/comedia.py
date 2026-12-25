@@ -20,13 +20,13 @@ GAGS = {
 }
 
 # voz de Google y manera de hablar de cada quien
-VOCES = {      # la manera de hablar va en inglés: si va en español, a veces la voz la lee en voz alta
-    "tepalcate": ("Algenib", "A grumpy, suspicious but lovable Mexican clay piggy bank. Raspy voice, big over-the-top reactions, stand-up comedian timing."),
-    "vendedor":  ("Puck", "A Mexican department store salesman with a radio commercial voice: very fast, thrilled, stretches the pretty words. Says horrible things with total joy."),
-    "cobrador":  ("Charon", "A dead serious, gloomy Mexican debt collector who talks slowly, like a horror movie narrator."),
-    "tia":       ("Sulafat", "A gossipy, affectionate Mexican aunt with a sing-song voice who lowers her voice for the juicy part."),
-    "mama":      ("Gacrux", "A scolding, sarcastic and loving Mexican mom."),
-    "vecino":    ("Zubenelgenubi", "A show-off, extremely laid-back Mexican neighbor."),
+VOCES = {      # el estilo va corto y en inglés; a cada frase se le suma su "actua"
+    "tepalcate": ("Algenib", "raspy grumpy sitcom character, quick comic timing"),
+    "vendedor":  ("Puck", "over-the-top cheerful radio commercial salesman, fast"),
+    "cobrador":  ("Charon", "dead serious, gloomy, like a horror movie narrator"),
+    "tia":       ("Sulafat", "gossipy affectionate aunt, sing-song"),
+    "mama":      ("Gacrux", "scolding, sarcastic, loving mom"),
+    "vecino":    ("Zubenelgenubi", "show-off, extremely laid-back"),
 }
 COLOR_VOZ = {"vendedor": "#8FE3FF", "cobrador": "#D9C2FF", "tia": "#FFC2E2", "mama": "#BFF5D0", "vecino": "#FFE0A8"}      # letras de quien no es Tepalcate
 
