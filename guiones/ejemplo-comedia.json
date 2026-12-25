@@ -1,0 +1,735 @@
+{
+ "titulo": "El vendedor que no puede mentir",
+ "formato": "comedia",
+ "premisa": "Un vendedor de abonos amanece sin poder mentir: dice la verdad más horrible con voz de comercial.",
+ "tema": "Una laptop de contado contra la misma laptop en abonos semanales",
+ "aviso": "Los precios son un ejemplo con aritmética comprobable, no los de una tienda real.",
+ "cartel": {
+  "grande": "NO PUEDE MENTIR",
+  "chico": "VENDEDOR DE ABONOS"
+ },
+ "escenas": [
+  {
+   "bloque": "gancho",
+   "habla": "tepalcate",
+   "actua": "[whispers, conspiratorial]",
+   "texto": "Este vendedor amaneció sin poder decir mentiras, compa.",
+   "escenario": "tienda",
+   "letrero": "Ofertas",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "claves": {
+    "mentiras": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Este",
+     "cosa": "vendedor",
+     "muestra": "vendedor sonriendo a la cámara",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "sorpresa",
+     "luz": "dia"
+    },
+    {
+     "palabra": "decir",
+     "cosa": "laptop",
+     "muestra": "la laptop en oferta de la tienda",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "vendedor",
+   "actua": "[excited, like a TV commercial]",
+   "texto": "¡Bienvenido! Tenemos laptops, celulares y pésimas decisiones financieras.",
+   "escenario": "tienda",
+   "letrero": "Bienvenido",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "claves": {
+    "pésimas": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Bienvenido!",
+     "cosa": "vendedor",
+     "muestra": "vendedor con los brazos abiertos",
+     "plano": "general",
+     "camara": "seguir",
+     "emocion": "sorpresa",
+     "luz": "dia"
+    },
+    {
+     "palabra": "celulares",
+     "cosa": "vendedor",
+     "muestra": "vendedor orgulloso junto a Tepalcate",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "tepalcate",
+   "actua": "[casual]",
+   "texto": "Quiero esa laptop. ¿En cuánto sale?",
+   "escenario": "tienda",
+   "letrero": "Ofertas",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "brazos": "senalar_abajo",
+   "claves": {
+    "laptop": "azul"
+   },
+   "tomas": [
+    {
+     "palabra": "Quiero",
+     "cosa": "laptop",
+     "muestra": "Tepalcate señala la laptop",
+     "plano": "al_ras",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "vendedor",
+   "actua": "[cheerful, then suddenly sad]",
+   "texto": "De contado, ocho mil pesos. Pero ese precio nos pone tristes.",
+   "escenario": "tienda",
+   "letrero": "De contado",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "cifra": "$8,000",
+   "color": "azul",
+   "claves": {
+    "contado": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "De",
+     "cosa": "etiqueta",
+     "muestra": "etiqueta con el precio de contado",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    },
+    {
+     "palabra": "Pero",
+     "cosa": "vendedor",
+     "muestra": "vendedor triste de cerca",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "tepalcate",
+   "actua": "[curious]",
+   "texto": "¿Y en abonos chiquitos?",
+   "escenario": "tienda",
+   "letrero": "Ofertas",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "claves": {
+    "abonos": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Y",
+     "cosa": "cochi",
+     "muestra": "Tepalcate preguntando con inocencia",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "sorpresa",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "vendedor",
+   "actua": "[shouting with joy, like a game show host]",
+   "texto": "¡Uy, mi parte favorita! Doscientos cincuenta pesitos por semana.",
+   "escenario": "tienda",
+   "letrero": "Abono fácil",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "cifra": "$250 por semana",
+   "color": "azul",
+   "claves": {
+    "favorita": "naranja"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Uy",
+     "cosa": "vendedor",
+     "muestra": "vendedor feliz saltando",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "sorpresa",
+     "luz": "dia"
+    },
+    {
+     "palabra": "pesitos",
+     "cosa": "etiqueta",
+     "muestra": "etiqueta con el abono semanal",
+     "plano": "desde_arriba",
+     "camara": "acercar",
+     "emocion": "sorpresa",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "tepalcate",
+   "actua": "[relieved]",
+   "texto": "Ah, pues sí me alcanza.",
+   "escenario": "tienda",
+   "letrero": "Ofertas",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "brazos": "cadera",
+   "claves": {
+    "alcanza": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "Ah",
+     "cosa": "cochi",
+     "muestra": "Tepalcate confiado y sonriente",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "vendedor",
+   "actua": "[warm and friendly, completely honest]",
+   "texto": "Eso dicen todos. Luego los veo llorando en el estacionamiento.",
+   "escenario": "tienda",
+   "letrero": "Ofertas",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "gag": "grillos",
+   "claves": {
+    "llorando": "naranja"
+   },
+   "tomas": [
+    {
+     "palabra": "Eso",
+     "cosa": "vendedor",
+     "muestra": "vendedor sonriendo con ternura",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    },
+    {
+     "palabra": "estacionamiento",
+     "cosa": "cochi",
+     "muestra": "los dos callados en la tienda",
+     "plano": "general",
+     "camara": "quieta",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[nervous]",
+   "texto": "Oiga, ¿y cuántas semanas son?",
+   "escenario": "tienda",
+   "letrero": "Plazo",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "claves": {
+    "semanas": "naranja"
+   },
+   "tomas": [
+    {
+     "palabra": "Oiga",
+     "cosa": "cochi",
+     "muestra": "Tepalcate nervioso",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "vendedor",
+   "actua": "[whispers very fast]",
+   "texto": "Cincuenta y dos semanas. Lo escribimos chiquito para que no se espantara.",
+   "escenario": "tienda",
+   "letrero": "Plazo",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "cifra": "52 semanas",
+   "color": "rojo",
+   "calendario": 52,
+   "claves": {
+    "chiquito": "morado"
+   },
+   "tomas": [
+    {
+     "palabra": "Cincuenta",
+     "cosa": "calendario",
+     "muestra": "calendario corriendo hasta la semana cincuenta y dos",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    },
+    {
+     "palabra": "Lo",
+     "cosa": "recibo",
+     "muestra": "contrato con letras chiquitas",
+     "plano": "hombro",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    },
+    {
+     "palabra": "no",
+     "cosa": "vendedor",
+     "muestra": "vendedor susurrando",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[counting slowly, then screaming]",
+   "texto": "Doscientos cincuenta por cincuenta y dos... ¡son trece mil pesos!",
+   "escenario": "tienda",
+   "letrero": "La cuenta",
+   "expresion": "susto",
+   "invitado": "vendedor",
+   "cifra": "$13,000",
+   "color": "rojo",
+   "cuenta": "250 x 52 = 13,000",
+   "gag": "ojos_saltones",
+   "gag_palabra": "trece",
+   "claves": {
+    "trece": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "Doscientos",
+     "cosa": "calculadora",
+     "muestra": "calculadora con la multiplicación",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    },
+    {
+     "palabra": "¡son",
+     "cosa": "ojos",
+     "muestra": "los ojos se le salen a Tepalcate",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "shock",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "vendedor",
+   "actua": "[sincerely impressed, clapping]",
+   "texto": "¡Felicidades! Casi nadie llega hasta esa parte.",
+   "escenario": "tienda",
+   "letrero": "La cuenta",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "claves": {
+    "nadie": "morado"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Felicidades!",
+     "cosa": "vendedor",
+     "muestra": "vendedor aplaudiendo",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "shock",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[angry, shouting]",
+   "texto": "¿Cinco mil pesos de más? ¿Pues qué trae, motor o qué?",
+   "escenario": "tienda",
+   "letrero": "De más",
+   "expresion": "enojo",
+   "invitado": "vendedor",
+   "brazos": "arriba",
+   "cifra": "+$5,000",
+   "color": "rojo",
+   "gag": "vapor",
+   "claves": {
+    "motor": "naranja"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Cinco",
+     "cosa": "cochi",
+     "muestra": "a Tepalcate le sale vapor de las orejas",
+     "plano": "medio",
+     "camara": "temblor",
+     "emocion": "enojo",
+     "luz": "tension"
+    },
+    {
+     "palabra": "¿Pues",
+     "cosa": "laptop",
+     "muestra": "la laptop vista de cerca",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "enojo",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "vendedor",
+   "actua": "[dreamy, in love]",
+   "texto": "No. Trae mis vacaciones en Cancún. Gracias por invitarme.",
+   "escenario": "tienda",
+   "letrero": "Ofertas",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "gag": "cuernos",
+   "claves": {
+    "Cancún": "azul"
+   },
+   "tomas": [
+    {
+     "palabra": "No",
+     "cosa": "vendedor",
+     "muestra": "al vendedor le salen cuernitos",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "enojo",
+     "luz": "tension"
+    },
+    {
+     "palabra": "Gracias",
+     "cosa": "vendedor",
+     "muestra": "vendedor con cuernitos junto a Tepalcate",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "shock",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "tepalcate",
+   "actua": "[clever, getting an idea]",
+   "texto": "¿Y si junto esos doscientos cincuenta yo solito?",
+   "escenario": "tienda",
+   "letrero": "Otra idea",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "objeto": "monedas_entran",
+   "claves": {
+    "junto": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Y",
+     "cosa": "ranura",
+     "muestra": "moneda entrando en la alcancía",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    },
+    {
+     "palabra": "yo",
+     "cosa": "cochi",
+     "muestra": "Tepalcate con una idea",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "vendedor",
+   "actua": "[horrified gasp, dramatic]",
+   "texto": "¡No diga eso tan fuerte, que me corren!",
+   "escenario": "tienda",
+   "letrero": "Ofertas",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "gag": "telenovela",
+   "claves": {
+    "corren": "naranja"
+   },
+   "tomas": [
+    {
+     "palabra": "¡No",
+     "cosa": "vendedor",
+     "muestra": "vendedor asustado",
+     "plano": "primer_plano",
+     "camara": "temblor",
+     "emocion": "sorpresa",
+     "luz": "dia"
+    },
+    {
+     "palabra": "corren",
+     "cosa": "cochi",
+     "muestra": "la cara de los dos en silencio dramático",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "shock",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "vendedor",
+   "actua": "[whispers, confessing]",
+   "texto": "En treinta y dos semanas la paga de contado. Ya lo dije.",
+   "escenario": "tienda",
+   "letrero": "El secreto",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "cifra": "32 semanas",
+   "color": "verde",
+   "calendario": 32,
+   "claves": {
+    "contado": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "En",
+     "cosa": "calendario",
+     "muestra": "calendario en la semana treinta y dos",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    },
+    {
+     "palabra": "Ya",
+     "cosa": "vendedor",
+     "muestra": "vendedor tapándose la boca",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "risa",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "tepalcate",
+   "actua": "[amazed]",
+   "texto": "¿O sea que me ahorro veinte semanas... nomás por aguantarme?",
+   "escenario": "tienda",
+   "letrero": "Sin abonos",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "claves": {
+    "ahorro": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "¿O",
+     "cosa": "monton_monedas",
+     "muestra": "torres de monedas ahorradas",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "sorpresa",
+     "luz": "dia"
+    },
+    {
+     "palabra": "nomás",
+     "cosa": "cochi",
+     "muestra": "Tepalcate asombrado",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "sorpresa",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "vendedor",
+   "actua": "[proud, then realizing it]",
+   "texto": "Exacto. Por eso aquí nadie se lo cuenta.",
+   "escenario": "tienda",
+   "letrero": "Sin abonos",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "claves": {
+    "nadie": "morado"
+   },
+   "tomas": [
+    {
+     "palabra": "Exacto",
+     "cosa": "vendedor",
+     "muestra": "vendedor orgulloso",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "ticket",
+   "habla": "tepalcate",
+   "actua": "[friendly]",
+   "texto": "Mira, aquí está la cuenta del Tepalcate. Guárdala.",
+   "escenario": "tienda",
+   "letrero": "",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "claves": {
+    "cuenta": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "Mira",
+     "cosa": "ticket",
+     "muestra": "la cuenta saliendo de la impresora",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    },
+    {
+     "palabra": "Guárdala",
+     "cosa": "ticket",
+     "muestra": "la cuenta de cerca",
+     "plano": "detalle",
+     "camara": "quieta",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "vendedor",
+   "actua": "[embarrassed, voice breaking]",
+   "texto": "¿Me saca una copia? Es que yo también debo la mía.",
+   "escenario": "tienda",
+   "letrero": "Ofertas",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "gag": "desmayo",
+   "claves": {
+    "debo": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Me",
+     "cosa": "vendedor",
+     "muestra": "vendedor apenado",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "sorpresa",
+     "luz": "dia"
+    },
+    {
+     "palabra": "yo",
+     "cosa": "vendedor",
+     "muestra": "vendedor llorando de cerca",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "shock",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "firma",
+   "habla": "tepalcate",
+   "actua": "[laughs, then warm]",
+   "texto": "Cuida el varo, que el varo no te cuida a ti.",
+   "escenario": "tienda",
+   "letrero": "",
+   "expresion": "risa",
+   "claves": {
+    "Cuida": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "Cuida",
+     "cosa": "cochi",
+     "muestra": "Tepalcate riéndose",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "risa",
+     "luz": "dia"
+    },
+    {
+     "palabra": "no",
+     "cosa": "cochi",
+     "muestra": "Tepalcate despidiéndose",
+     "plano": "medio",
+     "camara": "alejar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  }
+ ],
+ "ticket": {
+  "concepto": "Laptop en 52 pagos semanales",
+  "contado": 8000,
+  "abonos": 13000
+ },
+ "fuentes": [
+  "250 x 52 = 13,000; 13,000 - 8,000 = 5,000; 8,000 / 250 = 32 semanas; 52 - 32 = 20 semanas (ejemplo aritmético)"
+ ],
+ "descripcion": "¿Qué te diría un vendedor si no pudiera mentir? (Cuentas de ejemplo)",
+ "hashtags": [
+  "#humormexicano",
+  "#finanzaspersonales",
+  "#abonoschiquitos",
+  "#ahorro",
+  "#mexico"
+ ]
+}

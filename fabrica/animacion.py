@@ -7,7 +7,7 @@ animados, los invitados, la vida de los escenarios, las transiciones y los
 efectos de sonido."""
 import functools
 import math, multiprocessing, subprocess, wave
-from . import encuadre
+from . import comedia, encuadre
 from . import tomas as tomas_mod
 from pathlib import Path
 import numpy as np
@@ -123,7 +123,8 @@ def dirigir(guion):
     brazos y cámara. Garantiza que Tepalcate nunca repita lugar en dos escenas seguidas."""
     out, prev = [], None
     k_ciclo = k_ent = 0
-    for i, e0 in enumerate(_completar_accion(guion["escenas"])):
+    sketch = comedia.es(guion)
+    for i, e0 in enumerate(guion["escenas"] if sketch else _completar_accion(guion["escenas"])):
         e = dict(e0)
         b = e["bloque"]
         e["escenario"] = e.get("escenario") or "tienda"
@@ -149,7 +150,9 @@ def dirigir(guion):
             if not mismo_invitado and anterior in ("izquierda", "lejos_izq"):
                 lado = "der"
             pos = {"izq": "izquierda", "der": "derecha"}[lado]
-            if pos == anterior:
+            if sketch:                               # plática: cada quien en su lugar, como en un sketch
+                pos = "izquierda"
+            elif pos == anterior:
                 pos = "lejos_" + lado
         elif pos is None or pos == anterior:
             for _ in range(len(CICLO)):
@@ -224,6 +227,7 @@ def planear(guion, linea, ajustes):
     """Une al director con los tiempos de la voz y calcula los efectos de sonido."""
     notas = tomas_mod.dirigir_tomas(guion)        # cada frase con su lista de tomas
     tema = tomas_mod.objeto_del_tema(guion)
+    sketch = comedia.es(guion)
     esc = dirigir(guion)
     for e in esc:
         e["tema"] = tema                          # lo que Tepalcate carga o enseña es lo del video, no siempre una tele
@@ -249,6 +253,10 @@ def planear(guion, linea, ajustes):
             sfx.append((t0 + 0.2, "pop", 0.5))
         if e["expresion"] == "enojo":
             e["temblores"].append((0.45, 9))
+        if e.get("gag"):
+            e["fin_voz"] = e["palabras"][-1][1]
+            e["t_gag"] = round(comedia.cuando(e, e["fin_voz"]), 3)
+            sfx.append((t0 + e["t_gag"], comedia.GAGS[e["gag"]][1], 1.0))
         if e["bloque"] == "ticket" and guion.get("ticket"):
             e["t_imprime"] = (0.15, min(1.6, max(0.6, dur - 0.7)))
             a, b = e["t_imprime"]
@@ -300,11 +308,15 @@ def planear(guion, linea, ajustes):
         if son and t["plano"] in ("detalle", "medio", "al_ras", "desde_arriba") and not t.get("partida"):
             sfx.append((t["ini"] + 0.05, son, 0.55))
     rev = next((e for e in esc if e.get("parte") == "revelacion"), None)
-    if rev:
-        sfx.append((rev["ini"], "boom", 1.0))
-    sfx.append((max(0.0, total - 0.45), "boom", 0.9))
+    if sketch:                                # el último chiste se remata con batería
+        sfx = [s for s in sfx if s[1] not in ("whoosh",)]
+        sfx.append((max(0.0, total - 0.75), "redoble", 0.9))
+    else:
+        if rev:
+            sfx.append((rev["ini"], "boom", 1.0))
+        sfx.append((max(0.0, total - 0.45), "boom", 0.9))
     return {"escenas": esc, "total": total, "sfx": [s for s in sfx if 0 <= s[0] < total], "tomas": tomas, "notas_tomas": notas,
-            "tema": tema, "ticket": guion.get("ticket"), "ajustes": ajustes.get("animacion", {}), "cifras": cif}
+            "formato": guion.get("formato"), "cartel": guion.get("cartel"), "tema": tema, "ticket": guion.get("ticket"), "ajustes": ajustes.get("animacion", {}), "cifras": cif}
 
 
 # ------------------------------------------------------------------ piezas en caché
@@ -1048,6 +1060,9 @@ SR = 44100
 
 
 def _sonido(nombre):
+    comico = comedia.sonido(nombre)
+    if comico is not None:
+        return comico
     def env(n, caida):
         return np.exp(-np.arange(n) / (SR * caida))
     def seno(f, dur, caida):
@@ -1183,10 +1198,13 @@ def escribir_cama(plan, destino, ajustes):
             i1 = i0 + int(j * compas / 8 * SR)
             musica[i1:i1 + len(nota)] += nota[:max(0, n - i1)]
         k += 1
-    pausa = plan.get("pausa")
-    if pausa:
-        a, b = int(pausa[0] * SR), int(pausa[1] * SR)
-        musica[a:b] *= 0.5
+    pausas = [p for p in plan.get("pausas") or [] if p]
+    if plan.get("formato") == "comedia":                 # otra música: alegre, y se calla para que caiga el chiste
+        musica = comedia.musica(total, pausas)[:n]
+        musica = np.pad(musica, (0, n - len(musica)))
+    else:
+        for p in pausas:
+            musica[int(p[0] * SR):int(p[1] * SR)] *= 0.5
     amb = np.zeros(n)
     for e in plan["escenas"]:
         a, b = int(e["ini"] * SR), min(n, int((e["fin"] + 0.3) * SR))

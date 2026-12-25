@@ -2,7 +2,7 @@
 import argparse, datetime, json, os, re, shutil, subprocess, sys, tempfile, unicodedata
 from pathlib import Path
 import yaml
-from . import voz, subtitulos, animacion, supervisores, modelo, encuadre, graficos, numeros
+from . import comedia, voz, subtitulos, animacion, supervisores, modelo, encuadre, graficos, numeros
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -23,6 +23,8 @@ def preparar(g, textos=True):
     if textos:                                     # con la voz ya grabada las palabras no se tocan
         for e in g["escenas"]:
             e["texto"] = numeros.juntar_cientos(e["texto"])
+    if comedia.es(g):
+        comedia.ordenar(g)
     return numeros.cuadrar(g)
 
 
@@ -52,7 +54,7 @@ def guion_con_jefe(tema, formato, ajustes, estandares, etapa, resultados, bitaco
         n += 1
         try:
             g = modelo.escribir_guion(tema, ajustes, RAIZ, formato=formato, **pedido)
-            if formato in ("curiosidad", "historia"):
+            if formato in ("curiosidad", "historia", "comedia"):
                 g["formato"] = formato
             notas = preparar(g)
             res = supervisores.guion(g, ajustes, estandares)
@@ -90,7 +92,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--guion", help="archivo de guion ya escrito")
     ap.add_argument("--tema", default="", help="tema para que el guionista escriba")
-    ap.add_argument("--formato", default=os.environ.get("FABRICA_FORMATO") or "abonos", help="abonos (normal), curiosidad o historia")
+    ap.add_argument("--formato", default=os.environ.get("FABRICA_FORMATO") or "", help="comedia, abonos, curiosidad o historia (vacío = el de ajustes.yaml)")
     ap.add_argument("--simular-voz", action="store_true")
     ap.add_argument("--voz", help="carpeta con voz.flac y tiempos.json de una corrida anterior (no vuelve a pedir la voz)")
     ap.add_argument("--cuadros", help="carpeta donde guardar los cuadros 3D (permite retomar un video a medias)")
@@ -104,6 +106,7 @@ def main():
 
     ajustes = yaml.safe_load(open(RAIZ / "ajustes.yaml", encoding="utf-8"))
     estandares = yaml.safe_load(open(RAIZ / "estandares.yaml", encoding="utf-8"))
+    a.formato = a.formato or ajustes["guion"].get("formato", "abonos")
     if os.environ.get("FABRICA_ESTILO"):                # prueba rápida pedida desde la nube
         ajustes["imagen"]["estilo"] = os.environ["FABRICA_ESTILO"]
         estandares = [e for e in estandares if e["clave"] != "estilo_3d"]
@@ -145,6 +148,9 @@ def main():
     carpeta = RAIZ / "salida" / (previo["carpeta"] if previo else f"{hoy}-{_slug(g['titulo'])}")
     carpeta.mkdir(parents=True, exist_ok=True)
     (carpeta / "guion.json").write_text(json.dumps(g, ensure_ascii=False, indent=1), encoding="utf-8")
+    if a.voz and a.continuar:                      # la voz se entrega junto con el video, para poder rehacer la imagen
+        for n in ("voz.flac", "tiempos.json"):
+            shutil.copy(Path(a.voz) / n, carpeta / n)
     video, modo_voz, duracion = None, "", 0
     notas_tomas, minutos_render = [], 0
 
@@ -159,16 +165,22 @@ def main():
                 linea, modo_voz = json.loads((Path(a.voz) / "tiempos.json").read_text(encoding="utf-8")), previo["voz"] if previo else "google"
                 print("  [voz] uso la voz ya grabada")
             else:
-                audio, linea, modo_voz = voz.narrar(g["escenas"], ajustes, tmp, simulada=a.simular_voz)
+                audio, linea, modo_voz = voz.narrar(g["escenas"], ajustes, tmp, simulada=a.simular_voz, dialogo=comedia.es(g))
                 if modo_voz.startswith("google") or a.preparar:      # se guarda para poder rehacer la imagen sin volver a pedir la voz
                     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(audio), str(carpeta / "voz.flac")], check=True)
                     (carpeta / "tiempos.json").write_text(json.dumps(linea, ensure_ascii=False), encoding="utf-8")
             # pausa dramática antes de la revelación (el único silencio largo)
-            pausa = None
+            pausa, pausas = None, []
             seg = float(ajustes.get("tomas", {}).get("pausa_dramatica", 0) or 0)
             irev = next((i for i, e in enumerate(g["escenas"]) if e.get("parte") == "revelacion"), None)
-            if seg > 0 and irev:
+            if comedia.es(g):                       # silencios cómicos: el chiste necesita aire para caer
+                for i, e in enumerate(g["escenas"][:-1]):
+                    if comedia.silencio(e):
+                        linea, p = voz.insertar_pausa(audio, linea, i + 1, comedia.silencio(e))
+                        pausas.append(p)
+            elif seg > 0 and irev:
                 linea, pausa = voz.insertar_pausa(audio, linea, irev, seg)
+                pausas = [pausa]
             aprobado &= etapa("Voz", "Supervisor de audio", supervisores.voz(linea, estandares))
             # 6. Subtítulos
             ass = Path(tmp) / "subs.ass"
@@ -176,7 +188,7 @@ def main():
             aprobado &= etapa("Subtítulos", "Supervisor de texto", supervisores.subtitulos(cards, g, ajustes, estandares))
             # 5 y 7. Escenas y montaje
             plan = animacion.planear(g, linea, ajustes)     # el director decide posiciones, brazos, cámara y efectos
-            plan["pausa"] = pausa
+            plan["pausas"] = pausas
             notas_tomas = plan.get("notas_tomas", [])
             aprobado &= etapa("Animación", "Supervisor de imagen", supervisores.animacion(plan, estandares, ajustes))
             aprobado &= etapa("Tomas", "Supervisor de tomas", supervisores.tomas(plan, g, linea, cards, estandares))

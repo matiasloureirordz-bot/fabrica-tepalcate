@@ -14,9 +14,9 @@ on:
         required: false
         default: ""
       formato:
-        description: "abonos (normal), curiosidad (tema libre, sin ticket) o historia (Tepalcate cuenta algo que le pasó)"
+        description: "vacío = comedia (sketch con dos voces); también: abonos, historia o curiosidad"
         required: false
-        default: "abonos"
+        default: ""
       prueba_rapida:
         description: "Prueba rápida en 2D (3 minutos) para revisar guion y voz sin esperar el 3D"
         type: boolean

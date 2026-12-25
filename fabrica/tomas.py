@@ -261,7 +261,7 @@ def dirigir_tomas(guion):
         # palabras de emoción: primer plano de la cara justo en esa palabra
         ws = [normal(w) for w in e["texto"].split()]
         pegado = normal(e["texto"]).replace(" ", "")
-        for j, w in enumerate(ws):
+        for j, w in enumerate([] if guion.get("formato") == "comedia" else ws):      # en la comedia la cara la decide el guion
             frase2 = "".join(ws[j:j + 3])
             if any(w.startswith(p) or frase2.startswith(p) for p in PALABRAS_EMOCION) or ("nolopodia" in pegado and w == "no" and "".join(ws[j:j+4]).startswith("nolopodia")):
                 dentro = [t for t in nuevas if t["i_palabra"] <= j]
@@ -360,6 +360,9 @@ def cronometrar(escenas, linea, ajustes):
         for k, tk in enumerate(e["tomas"]):
             ini = e["ini"] if k == 0 else ws[min(tk["i_palabra"], len(ws) - 1)]["inicio"]
             planas.append({**tk, "escena": i, "ini": ini})
+    sketch = any(e.get("habla") for e in escenas)
+    if sketch:                                    # un chiste necesita tomas más largas
+        tmin = int(c.get("minimas_comedia", 36))
     planas = _las_que_caben(planas, escenas, max(tmin + 1, min(tmax, int(escenas[-1]["fin"] / 1.18))))
     # repartir: cada toma empieza lo más cerca posible de su palabra, dura al menos lo mínimo y nunca se sale de su frase
     for i, e in enumerate(escenas):
@@ -392,14 +395,27 @@ def cronometrar(escenas, linea, ajustes):
             otro["cosa_fondo"] = t["cosa"]
         t["fin"] = mitad
         planas.insert(k + 1, otro)
+    for i, e in enumerate(escenas):               # el silencio del gag tiene su propia toma
+        ult = max((t for t in planas if t["escena"] == i), key=lambda t: t["ini"])
+        corte = e["ini"] + e["t_gag"] if e.get("gag") in TOMA_DEL_GAG else 0
+        if corte and e["fin"] - corte > 0.9:
+            plano, camara, emo = TOMA_DEL_GAG[e["gag"]]
+            nueva = {**ult, "cosa": "cochi", "plano": plano, "camara": camara, "emocion": emo, "ini": corte, "gag": e["gag"],
+                     "muestra": f"gag: {e['gag']}"}
+            nueva.pop("texto", None)
+            suyas = [t for t in planas if t["escena"] == i and t["ini"] < corte - 0.6]
+            planas = [t for t in planas if t["escena"] != i or t in suyas]
+            suyas[-1]["fin"] = corte
+            planas.append(nueva)
+            planas.sort(key=lambda t: t["ini"])
     k = 0
     while k < len(planas):
-        if dur(planas[k]) > dmax + 0.4 and dur(planas[k]) / 2 >= dmin - 0.1:
+        if not planas[k].get("gag") and dur(planas[k]) > dmax + (0.9 if sketch else 0.4) and dur(planas[k]) / 2 >= dmin - 0.1:
             partir(k)
             continue
         k += 1
     while len(planas) < tmin:
-        larga = max(range(len(planas)), key=lambda j: dur(planas[j]))
+        larga = max(range(len(planas)), key=lambda j: 0 if planas[j].get("gag") else dur(planas[j]))
         if dur(planas[larga]) / 2 < 1.0:
             break
         partir(larga)
@@ -414,7 +430,7 @@ def cronometrar(escenas, linea, ajustes):
         a, b = planas[j - 1], planas[j]
         if a["plano"] != b["plano"]:
             continue
-        k = j - 1 if b.get("regreso") or (b.get("auto_emocion") and not a.get("auto_emocion")) else j
+        k = j - 1 if b.get("gag") or b.get("regreso") or (b.get("auto_emocion") and not a.get("auto_emocion")) else j
         t = planas[k]
         vecinos = {planas[x]["plano"] for x in (k - 1, k + 1) if 0 <= x < len(planas)}
         cara = t["cosa"] in ("cochi", "ojos", "lagrima") + INVITADOS or t.get("partida")      # de una cosa no se hace primer plano: saldría la cara
@@ -422,6 +438,11 @@ def cronometrar(escenas, linea, ajustes):
     for k, t in enumerate(planas):
         t["n"] = k
     return planas
+
+
+# el gag que pasa en silencio: (plano, cámara, cara de Tepalcate)
+TOMA_DEL_GAG = {"grillos": ("general", "quieta", "desconfiado"), "telenovela": ("primer_plano", "telenovela", "shock"),
+                "desmayo": ("medio", "quieta", "shock")}
 
 
 # Código de color de las cifras: (color del número, color del cartel)

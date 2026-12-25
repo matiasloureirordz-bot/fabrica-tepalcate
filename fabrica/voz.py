@@ -1,6 +1,7 @@
 """Obrero de voz: convierte cada escena en audio y anota cuándo suena cada palabra."""
 import asyncio, base64, difflib, json, os, re, subprocess, unicodedata, urllib.error, urllib.request
 from pathlib import Path
+from . import comedia
 
 
 def _duracion(archivo):
@@ -73,7 +74,8 @@ def _google(texto, v, destino):
     Prueba el modelo de ajustes.yaml y, si no está, los modelos de voz que la llave sí tenga."""
     from . import modelo
     base = "https://generativelanguage.googleapis.com/v1beta"
-    entrada = f"Lee en voz alta únicamente el guion (no leas estas instrucciones). Estilo: {v['estilo']}.\n\nGuion:\n{texto}"
+    entrada = ("Synthesize speech for the transcript below. Do not read these directions aloud. Speak in Mexican Spanish.\n"
+               f"Style: {v['estilo']}\n\n#### TRANSCRIPT\n{texto}")
     otros = modelo.modelos(lambda n, m: "tts" in n)
     datos, errores = None, []
     for nombre in [v["google_modelo"]] + [n for n in otros if n != v["google_modelo"]][:4]:
@@ -218,14 +220,84 @@ def _narrar_google(escenas, v, carpeta):
     return final, linea, ("google" if oidas else "google (tiempos estimados)")
 
 
-def narrar(escenas, ajustes, carpeta, simulada=False):
+def _cortes(audio, trozos):
+    """Dónde empieza y termina cada frase dentro del audio: a media pausa, en el punto más callado."""
+    import numpy as np
+    crudo = subprocess.run(["ffmpeg", "-v", "error", "-i", str(audio), "-f", "f32le", "-ac", "1", "-ar", "16000", "-"], capture_output=True, check=True).stdout
+    onda = np.frombuffer(crudo, dtype=np.float32)
+    fuerza = np.sqrt(np.convolve(onda ** 2, np.ones(480) / 480, mode="same"))
+    out = [0.0]
+    for a, b in zip(trozos, trozos[1:]):
+        i, f = int(max(0, a[-1][1] - 0.12) * 16000), int((b[0][0] + 0.06) * 16000)
+        out.append((i + int(np.argmin(fuerza[i:f]))) / 16000 if f - i > 200 else (a[-1][1] + b[0][0]) / 2)
+    return out + [len(onda) / 16000]
+
+
+def _narrar_dialogo(escenas, v, carpeta):
+    """Una petición de voz por personaje (así nunca se confunden las voces); luego se intercalan las frases como plática."""
+    piezas, aprox = [None] * len(escenas), False
+    for quien in dict.fromkeys(comedia.quien(e) for e in escenas):
+        suyas = [i for i, e in enumerate(escenas) if comedia.quien(e) == quien]
+        nombre, estilo = comedia.VOCES[quien]
+        nombre, estilo = (v.get("voces") or {}).get(quien, nombre), estilo
+        audio = carpeta / f"voz_{quien}.wav"
+        _google("\n\n".join(f"{escenas[i].get('actua', '')} {escenas[i]['texto']}".strip() for i in suyas), {**v, "google_voz": nombre, "estilo": estilo}, audio)
+        dur, todas = _duracion(audio), [p for i in suyas for p in escenas[i]["texto"].split()]
+        oidas = _oir_palabras(audio)
+        aprox = aprox or not oidas
+        oidas, dur = _recortar_sobrante(audio, todas, oidas, dur)
+        tiempos, trozos, k = alinear(todas, oidas, dur), [], 0
+        for i in suyas:
+            n = len(escenas[i]["texto"].split())
+            trozos.append(tiempos[k:k + n])
+            k += n
+        cortes = _cortes(audio, trozos)
+        for i, ts, a, b in zip(suyas, trozos, cortes, cortes[1:]):
+            a, b = max(a, ts[0][0] - 0.12), min(b, ts[-1][1] + 0.35)      # la risa o el suspiro del final cabe
+            wav = carpeta / f"frase_{i:02d}.wav"
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(audio), "-af",
+                            f"atrim={a:.3f}:{b:.3f},asetpts=N/SR/TB,afade=t=in:d=0.01,afade=t=out:st={max(0, b - a - 0.03):.3f}:d=0.03",
+                            "-ar", "44100", "-ac", "1", str(wav)], check=True)
+            r = subprocess.run(["ffmpeg", "-v", "info", "-i", str(wav), "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
+            m = re.search(r"mean_volume: (-?[\d.]+)", r)
+            piezas[i] = {"wav": wav, "dur": _duracion(wav), "ts": [(max(0, x - a), max(0, y - a)) for x, y in ts], "db": float(m.group(1)) if m else -20.0}
+        print(f"  [voz] {quien}: {len(suyas)} frases con la voz {nombre}")
+    habla = sum(p["dur"] for p in piezas)
+    callado = sum(comedia.silencio(e) for e in escenas)
+    aire = min(0.32, max(0.05, (float(v.get("duracion_minima", 56)) - habla - callado) / max(1, len(piezas) - 1)))
+    ritmo = max(1.0, min(1.18, (habla + aire * (len(piezas) - 1)) / max(1.0, 72.0 - callado)))      # más de 75 s ya no cumple: se apura un poco
+    if ritmo > 1.0:
+        print(f"  [voz] la plática salió larga; la apuré {round((ritmo - 1) * 100)}%")
+    linea, t, partes, filtros = [], 0.0, [], []
+    for i, (e, p) in enumerate(zip(escenas, piezas)):
+        ws = [{"texto": w, "inicio": round(t + a / ritmo, 3), "fin": round(t + max(b, a + 0.05) / ritmo, 3)} for w, (a, b) in zip(e["texto"].split(), p["ts"])]
+        for x, y in zip(ws, ws[1:]):                     # la palabra se queda en pantalla durante la pausa
+            if y["inicio"] - x["fin"] > 0.3:
+                x["fin"] = round(y["inicio"] - 0.3, 3)
+        d = p["dur"] / ritmo + (aire if i + 1 < len(piezas) else 0.95)      # al final cabe el redoble
+        linea.append({"indice": i, "palabras": ws, "inicio": round(t, 3), "fin": round(t + d, 3)})
+        sube = max(-8.0, min(10.0, -19.0 - p["db"]))     # todos se oyen igual de fuerte
+        filtros.append(f"[{i}:a]atempo={ritmo:.4f},volume={sube:.1f}dB,alimiter=limit=0.9,aresample=44100,apad=whole_dur={d:.3f},atrim=0:{d:.3f}[p{i}]")
+        partes += ["-i", str(p["wav"])]
+        t += d
+    for a, b in zip(linea, linea[1:]):
+        if a["palabras"][-1]["fin"] < b["palabras"][0]["inicio"] - 0.55:
+            a["palabras"][-1]["fin"] = round(b["palabras"][0]["inicio"] - 0.5, 3)
+    final = carpeta / "voz.wav"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", *partes, "-filter_complex",
+                    ";".join(filtros) + ";" + "".join(f"[p{i}]" for i in range(len(piezas))) + f"concat=n={len(piezas)}:v=0:a=1[o]",
+                    "-map", "[o]", "-ar", "44100", "-ac", "1", str(final)], check=True)
+    return final, linea, "google (tiempos estimados)" if aprox else "google"
+
+
+def narrar(escenas, ajustes, carpeta, simulada=False, dialogo=False):
     """Devuelve (audio_final, lista de escenas con inicio, fin y palabras con tiempos, modo)."""
     carpeta = Path(carpeta); carpeta.mkdir(parents=True, exist_ok=True)
     v = ajustes["voz"]
     if not simulada and v.get("proveedor") == "google":
         if os.environ.get("GEMINI_API_KEY"):
             try:
-                final, linea, modo = _narrar_google(escenas, v, carpeta)
+                final, linea, modo = (_narrar_dialogo if dialogo else _narrar_google)(escenas, v, carpeta)
                 (carpeta / "tiempos.json").write_text(json.dumps(linea, ensure_ascii=False, indent=1))
                 return final, linea, modo
             except Exception as e:

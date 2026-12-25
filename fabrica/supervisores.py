@@ -1,7 +1,7 @@
 """Supervisores por código: revisan cada etapa contra estandares.yaml.
 Lo que se puede medir se revisa aquí, sin gastar modelo."""
 import json, re, subprocess, unicodedata
-from . import numeros, tomas as tomas_mod
+from . import comedia, numeros, tomas as tomas_mod
 
 
 def _norm(t):
@@ -27,6 +27,7 @@ def guion(g, ajustes, estandares):
         out.append(_res(r["gancho_palabras_max"], esc[0]["bloque"] == "gancho" and k <= r["gancho_palabras_max"]["valor"], f"{k} palabras"))
     if "guion_palabras" in r:
         a, b = r["guion_palabras"]["valor"]
+        a, b = (150, b) if comedia.es(g) else (a, b)         # los silencios cómicos también ocupan tiempo
         out.append(_res(r["guion_palabras"], a <= n <= b, f"{n} palabras"))
     bloques = [e["bloque"] for e in esc]
     if "guion_bloques" in r:
@@ -53,6 +54,22 @@ def guion(g, ajustes, estandares):
     if "firma_final" in r:
         ok = _norm(esc[-1]["texto"]) == _norm(ajustes["personaje"]["firma"])
         out.append(_res(r["firma_final"], ok, esc[-1]["texto"]))
+    if "sketch" in r and comedia.es(g):
+        v = r["sketch"]["valor"]
+        otras = sum(comedia.quien(e) != "tepalcate" for e in esc)
+        gags = [e["gag"] for e in esc if e.get("gag") in comedia.GAGS]
+        mal = []
+        if not v["frases_invitado"] <= otras <= len(esc) - v["frases_invitado"]:
+            mal.append(f"el invitado habla en {otras} de {len(esc)} escenas")
+        if len({comedia.quien(e) for e in esc}) != 2:
+            mal.append("tienen que hablar dos: Tepalcate y un invitado")
+        if len(set(gags)) < v["gags"] or len(gags) > v["gags_max"]:
+            mal.append(f"{len(gags)} gags, {len(set(gags))} distintos")
+        if any(a.get("gag") and b.get("gag") for a, b in zip(esc, esc[1:]) if comedia.silencio(a) and comedia.silencio(b)):
+            mal.append("dos silencios cómicos seguidos")
+        if not (g.get("cartel") or {}).get("grande"):
+            mal.append("falta el cartel con la premisa")
+        out.append(_res(r["sketch"], not mal, f"{otras} frases del invitado; gags: {', '.join(gags)}" if not mal else "; ".join(mal)))
     if "ticket" in r and g.get("formato") != "curiosidad":       # las curiosidades no llevan ticket
         t = g.get("ticket") or {}
         ok = "ticket" in bloques and t.get("abonos", 0) > t.get("contado", 0) > 0
@@ -76,7 +93,7 @@ def animacion(plan, estandares, ajustes=None):
         mal = [f"{i} ({q:.1f} s)" for i, q in quietas if q < r["cifra_quieta_min"]["valor"] - 0.05]
         menor = min((q for _, q in quietas), default=0)
         out.append(_res(r["cifra_quieta_min"], not mal, f"mínimo {menor:.1f} s" if not mal else "muy poco tiempo en escenas: " + ", ".join(mal)))
-    if "cochi_se_mueve" in r:
+    if "cochi_se_mueve" in r and plan.get("formato") != "comedia":      # en el sketch platican parados; se mueven con los gags
         rep = [i + 1 for i in range(1, len(esc)) if esc[i]["posicion"] == esc[i - 1]["posicion"]]
         out.append(_res(r["cochi_se_mueve"], not rep, "cambia en todas" if not rep else f"repite lugar en escenas: {rep}"))
     if "escenas_con_accion" in r:
@@ -149,12 +166,13 @@ def tomas(plan, g, linea, cards, estandares):
     dur = [t["fin"] - t["ini"] for t in tk]
     if "tomas_cantidad" in r:
         a, b = r["tomas_cantidad"]["valor"]
+        a = 36 if plan.get("formato") == "comedia" else a
         out.append(_res(r["tomas_cantidad"], a <= len(tk) <= b, f"{len(tk)} tomas"))
     if "toma_segundos" in r:
         a, b = r["toma_segundos"]["valor"]
-        pausa = plan.get("pausa")
+        pausas = [p for p in plan.get("pausas") or [] if p]
         mal = [f"{t['n'] + 1} ({d:.1f} s)" for t, d in zip(tk, dur)
-               if not (a - 0.05 <= d <= b + 0.05) and not (pausa and t["ini"] <= pausa[1] and t["fin"] >= pausa[0] and d <= b + 1.3)]
+               if not (a - 0.05 <= d <= b + 0.05) and not (d <= b + 1.3 and any(t["ini"] <= p[1] and t["fin"] >= p[0] for p in pausas))]
         out.append(_res(r["toma_segundos"], not mal, f"de {min(dur):.1f} a {max(dur):.1f} s" if not mal else "fuera de rango: " + ", ".join(mal[:6])))
     if "toma_en_su_frase" in r:
         esc = plan["escenas"]
@@ -175,7 +193,7 @@ def tomas(plan, g, linea, cards, estandares):
         lit = sum(1 for t in tk if not t.get("sustituida"))
         pct = round(100 * lit / len(tk))
         out.append(_res(r["tomas_literales"], pct >= r["tomas_literales"]["valor"], f"{lit} de {len(tk)} tomas enseñan lo que se dice ({pct}%)"))
-    if "emocion_primer_plano" in r:
+    if "emocion_primer_plano" in r and plan.get("formato") != "comedia":
         mal, n = [], 0
         for e in linea:
             for w in e["palabras"]:

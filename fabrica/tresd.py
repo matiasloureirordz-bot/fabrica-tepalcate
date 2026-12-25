@@ -331,7 +331,7 @@ def hacer_cochi():
             cilindro((sx * 0.6, y, 0.22), 0.2, 0.5, barro_osc)
         cono((sx * 0.72, -0.22, 1.93), 0.3, 0.6, barro, (math.radians(-10), math.radians(sx * 20), 0))
         cono((sx * 0.71, -0.33, 1.9), 0.17, 0.4, barro_osc, (math.radians(-10), math.radians(sx * 20), 0))
-        esfera((sx * 0.48, -0.86, 1.27), (0.25, 0.13, 0.25), blanco)
+        C[f"ojo{sx}"] = esfera((sx * 0.48, -0.86, 1.27), (0.25, 0.13, 0.25), blanco)
         C[f"pupila{sx}"] = esfera((0, 0, 0), (0.1, 0.05, 0.1), tinta, 24)
         C[f"brillo{sx}"] = esfera((0, 0, 0), 0.03, mat((255, 255, 255), "luz", 0.3, 1.5), 12)
         C[f"parpado{sx}"] = esfera((0, 0, 0), (0.275, 0.15, 0.2), barro_luz, 32)
@@ -366,6 +366,7 @@ def hacer_cochi():
     C["boca"] = esfera((0, -0.93, 0.47), (0.16, 0.06, 0.03), tinta, 24)
     C["lengua"] = esfera((0, -0.97, 0.42), (0.09, 0.03, 0.04), mat((230, 90, 90)), 16)
     C["gota"] = esfera((0.95, -0.5, 1.75), (0.08, 0.08, 0.13), mat((120, 200, 255), "liso", 0.1), 16)
+    C["vapor"] = [esfera(LEJOS, 0.1, mat((250, 250, 252), "liso", 0.9), 16) for _ in range(16)]
     for n, sx in (("i", -1), ("d", 1)):                                               # brazos
         C[f"brazo1{n}"] = cilindro((0, 0, 0), 0.085, 1, barro, redondo=0)
         C[f"brazo2{n}"] = cilindro((0, 0, 0), 0.085, 1, barro, redondo=0)
@@ -403,7 +404,10 @@ def mover_cochi(C, e, tl, t, prev_lugar):
             sq = 1 - 0.25 * math.sin(min(1, u * 2) * math.pi)
     elif ent == "asomar":
         x = lerp(-5.5, x, rebote(k))
-    expr = e["expresion"]
+    gag, gt = e.get("gag"), tl - e["t_gag"] if e.get("gag") else -1.0
+    if gt < 0:
+        gag = None
+    expr = "shock" if gag in ("ojos_saltones", "desmayo") else "enojo" if gag == "vapor" else e["expresion"]
     shock = expr == "shock"
     if shock:
         expr = "susto"
@@ -421,13 +425,22 @@ def mover_cochi(C, e, tl, t, prev_lugar):
             giro += 0.06 * math.sin(u * 2.2)
     r = C["raiz"]
     E = 0.82
+    caida = 0.0
+    if gag == "desmayo":                          # se queda tieso, se va de lado y rebota una vez
+        u = clamp((gt - 0.25) / 0.45)
+        caida = u * u - 0.07 * math.sin(math.pi * clamp((gt - 0.7) / 0.25))
+        x += 0.35 * caida
+        z = 1.02 * E * caida
+    elif gag == "vapor":
+        x += 0.05 * math.sin(gt * 70)
+        z += 0.03 * abs(math.sin(gt * 55))
     r.location = (x, y, z)
-    r.rotation_euler = (0, 0, giro)
+    r.rotation_euler = (0, math.radians(88) * caida, giro * (1 - caida))
     r.scale = (E * (1 + (1 - sq) * 0.6), E * (1 + (1 - sq) * 0.6), E * sq)
     # cara
-    hablando = any(a <= t < b for a, b in e["palabras"])
+    hablando = e.get("habla") in (None, "tepalcate") and any(a <= t < b for a, b in e["palabras"])
     abierta = hablando and int(t * 6) % 2 == 0
-    parpadeo = expr != "risa" and (t % 2.9) < 0.14
+    parpadeo = expr != "risa" and (t % 2.9) < 0.14 and not gag
     cerrado = {"desconfiado": 0.5, "sorpresa": 0.0, "enojo": 0.35, "risa": 1.0, "satisfecho": 0.6, "susto": 0.0}[expr]
     if parpadeo:
         cerrado = 1.0
@@ -454,7 +467,23 @@ def mover_cochi(C, e, tl, t, prev_lugar):
         C[f"ceja{sx}"].location = (ex, -0.98, 1.66 + alto)
         C[f"ceja{sx}"].rotation_euler = (0, math.pi / 2 + sx * inc * (1 if expr == "enojo" else -1) * (1 if expr != "desconfiado" else -sx), 0)
         C[f"aro{sx}"].location = (ex, -1.0, 1.25 - baja)
+        # los ojos se le salen de los lentes y se quedan temblando
+        sale = (rebote(gt / 0.3) * (0.62 + 0.05 * math.sin(gt * 40)) * (1 - 0.75 * suave((gt - 1.5) / 0.4))) if gag == "ojos_saltones" else 0.0
+        C[f"ojo{sx}"].scale = (0.25 * (1 + 0.3 * sale), 0.13 + 0.42 * sale, 0.25 * (1 + 0.3 * sale))
+        C[f"ojo{sx}"].location = (ex, -0.86 - 0.28 * sale, 1.27)
+        if sale:
+            for k in ("pupila", "brillo"):
+                C[f"{k}{sx}"].location.y = -0.86 - 0.28 * sale - (0.13 + 0.42 * sale) - (0.0 if k == "pupila" else 0.045)
+            C[f"aro{sx}"].location.z -= 0.0
     C["puente"].location = (0, -1.0, 1.27 - baja)
+    for j, o in enumerate(C["vapor"]):              # vapor por las orejas
+        u = (gt * 1.6 - j * 0.09) % 0.72 / 0.72
+        if gag == "vapor" and gt * 1.6 > j * 0.09:
+            sx = -1 if j % 2 else 1
+            o.location = (sx * (0.95 + 1.0 * u), -0.3 + 0.12 * math.sin(j * 3), 2.1 + 0.75 * u + 0.1 * math.sin(j * 5))
+            o.scale = (0.08 + 0.24 * u * (1.25 - u),) * 3
+        else:
+            o.location = LEJOS
     risa = expr in ("risa", "satisfecho")
     if abierta or expr in ("sorpresa", "susto") or (expr == "risa" and hablando):
         C["boca"].scale = (0.17 if not risa else 0.24, 0.07, 0.13 if abierta else 0.09)
@@ -510,13 +539,17 @@ def hacer_invitado(tipo):
     pelo = mat({"vendedor": (40, 30, 30), "cobrador": (30, 30, 40), "tia": (90, 60, 40),
                 "mama": (50, 30, 25), "vecino": (70, 70, 70)}[tipo], "tela")
     tinta = mat(TINTA, "liso", 0.3)
+    brazos, cuernos = [], []
     for sx in (-1, 1):
         cilindro((sx * 0.2, 0, 0.42), 0.11, 0.8, mat((50, 60, 110), "tela"), redondo=0.5)
         esfera((sx * 0.2, -0.08, 0.08), (0.16, 0.24, 0.09), tinta, 16)
         esfera((sx * 0.17, -0.44, 2.02), (0.05, 0.03, 0.065), tinta, 16)
         b = cilindro((0, 0, 0), 0.085, 1, ropa, redondo=0)
+        brazos.append((sx, b, esfera((sx * 0.58, -0.12, 0.82), 0.1, piel, 16)))
         tubo(b, (sx * 0.42, 0, 1.45), (sx * 0.58, -0.12, 0.85))
-        esfera((sx * 0.58, -0.12, 0.82), 0.1, piel, 16)
+        rojo = mat((190, 20, 25), "liso", 0.3)
+        c = cono((sx * 0.27, -0.12, 2.52), 0.1, 0.36, rojo, (0, math.radians(sx * 22), 0))
+        cuernos.append(c)
     cilindro((0, 0, 1.15), 0.46, 0.95, ropa, redondo=0.8)
     esfera((0, 0, 1.98), (0.48, 0.46, 0.48), piel, 40)
     esfera((0, -0.47, 1.9), (0.06, 0.05, 0.05), piel, 12)
@@ -545,7 +578,19 @@ def hacer_invitado(tipo):
         cubo((0, -0.42, 1.05), (0.3, 0.04, 0.36), mat((255, 240, 245), "tela"), 0.02)
     hijos(raiz, antes)
     raiz.location = LEJOS
-    return {"raiz": raiz, "boca": boca}
+    return {"raiz": raiz, "boca": boca, "brazos": brazos, "cuernos": cuernos}
+
+
+def _bola_de_paja():
+    antes = set(bpy.context.scene.objects)
+    raiz = vacio("paja")
+    antes.add(raiz)
+    m = [mat(c, "tela") for c in ((196, 152, 84), (170, 126, 66), (216, 176, 104))]
+    for k in range(17):
+        toro((0.05 * math.sin(k * 7), 0.05 * math.cos(k * 5), 0.05 * math.sin(k * 3)), 0.3 + 0.1 * azar(k, 1), 0.012, m[k % 3], (k * 0.9, k * 1.7, k * 0.4))
+    hijos(raiz, antes)
+    raiz.location = LEJOS
+    return raiz
 
 
 # ------------------------------------------------------------------ escenarios
@@ -1049,8 +1094,23 @@ def poner_invitado(I, e, tl, t, cx):
         g["raiz"].location = (gx, 0.5, 0.05 * abs(math.sin(t * 5)))
         g["raiz"].rotation_euler = (0, 0, -lado * 0.45 + 0.08 * math.sin(t * 2.3))
         g["raiz"].scale = (0.92,) * 3
-        habla = tipo != "cobrador" and int(t * 5) % 2 == 0
-        g["boca"].scale = (0.13, 0.04, 0.09 if habla else 0.03)
+        if e.get("habla"):                           # comedia: mueve la boca y las manos solo cuando le toca hablar
+            dice = e["habla"] == tipo and any(a <= t < b for a, b in e["palabras"])
+            habla = dice and int(t * 7) % 2 == 0
+            k = suave(tl / 0.25) if e["habla"] == tipo else 0.0
+            for sx, brazo, mano in g["brazos"]:
+                abajo, arriba = Vector((sx * 0.58, -0.12, 0.85)), Vector((sx * (0.86 + 0.05 * math.sin(t * 9 + sx)), -0.42, 1.5 + 0.17 * math.sin(t * 8 + 1.6 * sx)))
+                p = abajo.lerp(arriba, k)
+                tubo(brazo, Vector((sx * 0.42, 0, 1.45)), p)
+                mano.location = p
+            g["boca"].scale = (0.15, 0.04, 0.11 if habla else 0.03)
+        else:
+            habla = tipo != "cobrador" and int(t * 5) % 2 == 0
+            g["boca"].scale = (0.13, 0.04, 0.09 if habla else 0.03)
+        crece = rebote((tl - e["t_gag"]) / 0.3) if e.get("gag") == "cuernos" and tl >= e["t_gag"] else 0.0
+        for c in g["cuernos"]:
+            c.hide_render = crece <= 0.01
+            c.scale = (max(0.01, crece),) * 3
 
 
 # ------------------------------------------------------------------ cámara y luces
@@ -2039,6 +2099,8 @@ def camara_toma(M, tk, tlt, c, O, tam):
     pos = tgt + d * f
     pos.z = max(pos.z, 0.16)                      # al alejarse nunca se mete bajo el piso
     perp = Vector((-d.y, d.x, 0)).normalized() if d.length > 0.01 else Vector((1, 0, 0))
+    if mov == "telenovela":                        # tan, tan, TAAAN: tres acercamientos de golpe
+        pos = tgt + d * f * (1.7 if tlt < 0.38 else 1.32 if tlt < 0.76 else 1.0 - 0.03 * clamp((tlt - 0.76) / 0.5))
     if mov in ("paneo_izq", "paneo_der", "seguir"):
         s = (1 if mov == "paneo_der" else -1) * lerp(-0.5, 0.5, k) * d.length * 0.12
         if mov == "seguir":
@@ -2126,6 +2188,8 @@ def construir(plan, carpeta):
     quienes |= {x["cosa"] for x in plan.get("tomas", []) if x["cosa"] in ("vendedor", "cobrador", "tia", "mama", "vecino")}
     M["I"] = {t: hacer_invitado(t) for t in sorted(quienes)}
     M["U"] = hacer_utileria(plan, carpeta)
+    if any(e.get("gag") == "grillos" for e in plan["escenas"]):
+        M["paja"] = _bola_de_paja()
     M["H"] = hacer_hormigas(carpeta) if (any(e.get("hormigas") for e in plan["escenas"]) or
                                           any(x["cosa"] == "hormigas" for x in plan.get("tomas", []))) else None
     M["B"] = hacer_biblioteca(plan, carpeta) if plan.get("tomas") else {}
@@ -2205,7 +2269,10 @@ def poner(M, t):
         e = dict(e)
         e["expresion"] = tk.get("emocion") or e["expresion"]
         es_inv = tk["cosa"] in M["I"]
-        e["invitado"] = tk["cosa"] if es_inv else None
+        duo = e.get("invitado") if e.get("habla") and tk["cosa"] in ("cochi",) + tomas_mod.PARTES_COCHI and tk["plano"] in ("medio", "general", "al_ras", "desde_arriba") else None
+        e["invitado"] = tk["cosa"] if es_inv else duo
+        if e.get("gag") == "cuernos" and tl >= e["t_gag"]:
+            tk = dict(tk, luz="tension")
         e["invitado_sigue"] = bool(tk.get("invitado_sigue"))
         e["hormigas"] = tk.get("hormigas") if tk["cosa"] == "hormigas" else None
         if tk["cosa"] == "calendario":           # el calendario que se enseña lleva la cuenta; no flota otro enfrente
@@ -2242,7 +2309,7 @@ def poner(M, t):
     poner_letrero(M["U"], e, t, M["aj"].get(tk["n"], {}).get("letrero", (0.0, 0.0)) if tk else (0.0, 0.0))
     if tk:
         O, tam = poner_cosa(M, tk, tlt, t, c, e)
-        if e["invitado"]:
+        if e["invitado"] and tk["cosa"] not in tomas_mod.PARTES_COCHI:
             O, tam = M["I"][e["invitado"]]["raiz"].location + Vector((0, 0, 1.6)), 1.2
         camara_toma(M, tk, tlt, c, O, tam)
         poner_objetos(M["U"], M["C"], e, tl, t, c, plan, M["cam"])
@@ -2257,6 +2324,13 @@ def poner(M, t):
         poner_objetos(M["U"], M["C"], e, tl, t, c, plan, M["cam"])
     if M.get("H"):
         poner_hormigas(M["H"], e, tl if not tk else tlt, t, c)
+    if M.get("paja"):                              # la bola de paja del silencio incómodo
+        o, u = M["paja"], (tl - e["t_gag"]) / 1.5 if e.get("gag") == "grillos" else -1
+        if 0 <= u <= 1:
+            o.location = (lerp(4.2, -4.2, u), -1.5, 0.42 + 0.3 * abs(math.sin(u * math.pi * 3)))
+            o.rotation_euler = (0.3, -u * 14, 0.4)
+        else:
+            o.location = LEJOS
 
 
 # ------------------------------------------------------------------ ensayo: encuadre de cada toma antes de dibujar
@@ -2328,8 +2402,7 @@ def _cajas_ahora(M, tk):
         completas.append(c)
     if not _guardado(U["cartel"]):
         textos.append((_proyectar(cam, _esquinas(U["borde"])), True))
-    if tk["cosa"] in M["I"]:
-        r = M["I"][tk["cosa"]]["raiz"]
+    for r in [g["raiz"] for g in M["I"].values() if not _guardado(g["raiz"])]:
         completas.append(_proyectar(cam, [_mundo(r) @ Vector((x, 0, z)) for x in (-0.5, 0.5) for z in (1.4, 2.6)]))
     r = M["C"]["raiz"]
     de_frente = (_mundo(r).to_3x3() @ Vector((0, -1, 0))).dot(cam.location - _mundo(r).translation) > 0

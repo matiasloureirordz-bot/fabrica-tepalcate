@@ -5,7 +5,7 @@ línea a lo más una palabra clave en color según el código de la fábrica:
 rojo = dinero que se va, verde = dinero que se queda, amarillo = la cifra clave, azul = precio normal,
 naranja = susto, morado = misterio. Puntos suspensivos cuando la voz hace pausa."""
 import re, unicodedata
-from . import encuadre
+from . import comedia, encuadre
 
 COLORES = {"rojo": "#FF3B30", "verde": "#34C759", "amarillo": "#FFD21E", "azul": "#3FA9FF", "naranja": "#FF9500", "morado": "#B36BFF"}
 AUTO = [("rojo", ("interes", "abono", "deuda", "debe", "debia", "pag", "cobr", "vencid", "recargo", "multa", "intereses", "doble", "perd")),
@@ -120,8 +120,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     cards = cards or lineas(linea, escenas, int(s.get("palabras_por_tarjeta", 3)))
     filas = []
     base = _ass_color(s.get("color", "#FFFFFF"))
+    normal = base
     for c in cards:
-        partes = []
+        habla = comedia.quien(escenas[c["escena"]]) if escenas else "tepalcate"
+        base = _ass_color(comedia.COLOR_VOZ[habla]) if habla in comedia.COLOR_VOZ else normal      # se sabe quién habla por el color
+        partes = [f"{{\\c{base}&}}"] if base != normal else []
         for j, w in enumerate(c["palabras"]):
             w = w.upper() if s.get("mayusculas") else w
             if j == c["clave"]:
@@ -133,6 +136,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         k = encuadre.escala_sub(" ".join(c["palabras"]), ajustes)       # si no cabe a lo ancho, se hace más chico
         a, b, z = int(70 * k), int(108 * k), int(100 * k)
         filas.append(f"Dialogue: 0,{_t(c['inicio'])},{_t(c['fin'])},Tepalcate,,0,0,0,,"
-                     f"{{\\pos(540,{y})\\fscx{a}\\fscy{a}\\t(0,70,\\fscx{b}\\fscy{b})\\t(70,130,\\fscx{z}\\fscy{z})}}" + " ".join(partes))
+                     f"{{\\pos(540,{y})\\fscx{a}\\fscy{a}\\t(0,70,\\fscx{b}\\fscy{b})\\t(70,130,\\fscx{z}\\fscy{z})}}" + (partes.pop(0) if partes and base != normal else "") + " ".join(partes))
     open(destino, "w", encoding="utf-8").write(cab + "\n".join(filas) + "\n")
     return cards

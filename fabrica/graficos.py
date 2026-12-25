@@ -30,6 +30,11 @@ def _dice(e, n):
 
 def _gancho(plan):
     t, e = plan["ticket"], plan["escenas"][0]
+    c = plan.get("cartel") or {}
+    if plan.get("formato") == "comedia" and c.get("grande"):       # la premisa del chiste, no la cifra
+        texto = str(c["grande"])[:20]
+        return {"tipo": "gancho", "ini": 0.12, "fin": round(min(e["fin"], 3.4), 3), "caja": CAJA_GANCHO,
+                "texto": texto, "tamano": min(120, int(720 / (0.66 * len(texto)))), "chico": str(c.get("chico", ""))[:24]}
     texto = _pesos(t["abonos"] - t["contado"])
     return {"tipo": "gancho", "ini": 0.12, "fin": round(min(e["fin"], 3.0), 3), "caja": CAJA_GANCHO,
             "texto": texto, "tamano": min(150, int(720 / (0.62 * len(texto)))), "chico": "PAGADOS DE MÁS"}
@@ -93,7 +98,7 @@ def planear(plan, dos_d):
     """Decide qué gráficos lleva el video. Van arriba (gancho y cuenta) o en el lugar de los carteles (2D)."""
     piezas = []
     if plan.get("tomas") and plan.get("ticket") and plan["ticket"]["abonos"] > plan["ticket"]["contado"]:
-        piezas += [x for x in (_gancho(plan), _cuenta(plan)) if x]
+        piezas += [x for x in (_gancho(plan), None if plan.get("formato") == "comedia" else _cuenta(plan)) if x]
     if dos_d and plan.get("tomas"):
         piezas += _cifras(plan)
     plan["graficos"] = piezas
