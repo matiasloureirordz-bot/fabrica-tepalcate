@@ -130,7 +130,7 @@
    "area": "Cifras",
    "regla": "El número final se queda quieto 1.2 s o más",
    "ok": true,
-   "detalle": "mínimo 1.6 s"
+   "detalle": "mínimo 1.3 s"
   },
   {
    "id": 33,
@@ -270,7 +270,7 @@
  "vueltas_jefe": [],
  "notas_numeros": [],
  "notas_tomas": [],
- "minutos_render": 1.3,
+ "minutos_render": 1.4,
  "bitacora": [
   {
    "etapa": "Guion",
