@@ -1,8 +1,8 @@
 {
  "fecha": "2026-12-25",
  "titulo": "El vendedor que no puede mentir",
- "estado": "RECHAZADO",
- "duracion": 73.0,
+ "estado": "APROBADO por los supervisores",
+ "duracion": 72.4,
  "voz": "google",
  "origen_guion": "archivo",
  "estandares": [
@@ -88,14 +88,14 @@
    "area": "Duración",
    "regla": "55 a 75 segundos",
    "ok": true,
-   "detalle": "73.0 s"
+   "detalle": "72.4 s"
   },
   {
    "id": 17,
    "area": "Voz",
    "regla": "Ningún silencio de más de 0.6 s",
    "ok": true,
-   "detalle": "silencio más largo: 0.51 s"
+   "detalle": "silencio más largo: 0.50 s"
   },
   {
    "id": 23,
@@ -123,7 +123,7 @@
    "area": "Cifras",
    "regla": "El número final se queda quieto 1.2 s o más",
    "ok": true,
-   "detalle": "mínimo 1.4 s"
+   "detalle": "mínimo 1.6 s"
   },
   {
    "id": 33,
@@ -144,14 +144,14 @@
    "area": "Tomas",
    "regla": "Entre 45 y 70 tomas por video",
    "ok": true,
-   "detalle": "41 tomas"
+   "detalle": "40 tomas"
   },
   {
    "id": 41,
    "area": "Tomas",
    "regla": "Cada toma dura de 1 a 3 segundos",
    "ok": true,
-   "detalle": "de 1.0 a 2.9 s"
+   "detalle": "de 1.0 a 2.8 s"
   },
   {
    "id": 57,
@@ -171,15 +171,15 @@
    "id": 55,
    "area": "Tomas",
    "regla": "El objeto del tema sale en el gancho y en 4 tomas o más",
-   "ok": false,
-   "detalle": "laptop en 3 tomas"
+   "ok": true,
+   "detalle": "laptop en 4 tomas"
   },
   {
    "id": 43,
    "area": "Tomas",
    "regla": "80% o más de tomas enseñan literal lo que se dice",
    "ok": true,
-   "detalle": "41 de 41 tomas enseñan lo que se dice (100%)"
+   "detalle": "40 de 40 tomas enseñan lo que se dice (100%)"
   },
   {
    "id": 47,
@@ -255,13 +255,14 @@
  "jefe": {
   "calificacion": 8.0,
   "bien": [
-   "La aritmética es exacta y transparente: los cálculos de 52 semanas a $250 ($13,000) frente a 32 semanas de contado ($8,000) son reales y contundentes.",
-   "El remate del vendedor sobre sus 'vacaciones en Cancún' resuelve perfecto el misterio del sobreprecio con un toque cómico impecable.",
-   "El tono logra transmitir un consejo financiero claro usando jerga mexicana cercana y amable."
+   "La premisa se entiende de inmediato y el tropo del vendedor que no puede mentir encaja perfecto con la dinámica de abonos chiquitos en México.",
+   "La aritmética es 100% exacta y transparente: 52 x 250 = 13,000; 8,000 / 250 = 32 semanas; diferencia de 20 semanas y 5,000 pesos.",
+   "El remate con el vendedor pidiendo copia porque él también debe la suya cierra el ciclo con empatía sin burlarse del cliente.",
+   "Tiene al menos 5 remates visuales y verbales potentes que generan risa genuina (las vacaciones en Cancún, la tienda triste, la llorada en el estacionamiento)."
   ],
   "mejorar": [
-   "Cambiar la Frase 1: 'Este vendedor amaneció sin poder decir mentiras, compa.' por '¿Qué pasaría si el vendedor de los abonos no pudiera echarte mentiras, compa?' para abrir con una pregunta directa que fuerce la retención inmediata.",
-   "Cambiar la Frase 21: '¿Me saca una copia? Es que yo también debo la mía.' por '¿Me saca una copia? Para acordarme de no caer en mentiras la próxima vez.' para enlazar directamente la penúltima frase con la premisa del vendedor sincero antes de la firma."
+   "Cambiar la frase 'vendedor: Cincuenta y dos semanas. Lo escribimos chiquito para que no se espantara.' por 'vendedor: Cincuenta y dos semanotas. Lo pusimos con letra microscópica para que no le diera el soponcio antes de firmar.'",
+   "Cambiar la frase final 'tepalcate: Cuida el varo, que el varo no te cuida a ti.' por 'tepalcate: Cuida el varo, compa, que si te descuidas te lo sacan en pesitos.'"
   ],
   "cifras_dudosas": []
  },
@@ -269,21 +270,20 @@
   {
    "calificacion": 8.0,
    "bien": [
-    "La aritmética es exacta y transparente: los cálculos de 52 semanas a $250 ($13,000) frente a 32 semanas de contado ($8,000) son reales y contundentes.",
-    "El remate del vendedor sobre sus 'vacaciones en Cancún' resuelve perfecto el misterio del sobreprecio con un toque cómico impecable.",
-    "El tono logra transmitir un consejo financiero claro usando jerga mexicana cercana y amable."
+    "La premisa se entiende de inmediato y el tropo del vendedor que no puede mentir encaja perfecto con la dinámica de abonos chiquitos en México.",
+    "La aritmética es 100% exacta y transparente: 52 x 250 = 13,000; 8,000 / 250 = 32 semanas; diferencia de 20 semanas y 5,000 pesos.",
+    "El remate con el vendedor pidiendo copia porque él también debe la suya cierra el ciclo con empatía sin burlarse del cliente.",
+    "Tiene al menos 5 remates visuales y verbales potentes que generan risa genuina (las vacaciones en Cancún, la tienda triste, la llorada en el estacionamiento)."
    ],
    "mejorar": [
-    "Cambiar la Frase 1: 'Este vendedor amaneció sin poder decir mentiras, compa.' por '¿Qué pasaría si el vendedor de los abonos no pudiera echarte mentiras, compa?' para abrir con una pregunta directa que fuerce la retención inmediata.",
-    "Cambiar la Frase 21: '¿Me saca una copia? Es que yo también debo la mía.' por '¿Me saca una copia? Para acordarme de no caer en mentiras la próxima vez.' para enlazar directamente la penúltima frase con la premisa del vendedor sincero antes de la firma."
+    "Cambiar la frase 'vendedor: Cincuenta y dos semanas. Lo escribimos chiquito para que no se espantara.' por 'vendedor: Cincuenta y dos semanotas. Lo pusimos con letra microscópica para que no le diera el soponcio antes de firmar.'",
+    "Cambiar la frase final 'tepalcate: Cuida el varo, que el varo no te cuida a ti.' por 'tepalcate: Cuida el varo, compa, que si te descuidas te lo sacan en pesitos.'"
    ],
    "cifras_dudosas": []
   }
  ],
  "notas_numeros": [],
- "notas_tomas": [
-  "\"Eso dicen todos. Luego los veo llorando ...\": puse laptop en la toma, porque es de lo que trata el video"
- ],
+ "notas_tomas": [],
  "minutos_render": 2.1,
  "bitacora": [
   {
@@ -313,10 +313,8 @@
   {
    "etapa": "Tomas",
    "supervisor": "Supervisor de tomas",
-   "aprobado": false,
-   "fallas": [
-    "El objeto del tema sale en el gancho y en 4 tomas o más: laptop en 3 tomas"
-   ]
+   "aprobado": true,
+   "fallas": []
   },
   {
    "etapa": "Encuadre",
@@ -434,6 +432,7 @@
    "videos_por_dia": 1,
    "calificacion_minima_jefe": 9,
    "reescrituras_del_jefe": 2,
+   "minutos_para_guion": 15,
    "reintentos_por_etapa": 2,
    "visto_bueno_del_dueno": true
   },
