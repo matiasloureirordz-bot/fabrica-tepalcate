@@ -548,7 +548,8 @@ def hacer_invitado(tipo):
         brazos.append((sx, b, esfera((sx * 0.58, -0.12, 0.82), 0.1, piel, 16)))
         tubo(b, (sx * 0.42, 0, 1.45), (sx * 0.58, -0.12, 0.85))
         rojo = mat((190, 20, 25), "liso", 0.3)
-        c = cono((sx * 0.27, -0.12, 2.52), 0.1, 0.36, rojo, (0, math.radians(sx * 22), 0))
+        x, z = (0.49, 2.56) if tipo == "cobrador" else (0.27, 2.52)      # con sombrero, salen por el ala
+        c = cono((sx * x, -0.12, z), 0.1, 0.36, rojo, (0, math.radians(sx * 22), 0))
         cuernos.append(c)
     cilindro((0, 0, 1.15), 0.46, 0.95, ropa, redondo=0.8)
     esfera((0, 0, 1.98), (0.48, 0.46, 0.48), piel, 40)
@@ -1107,7 +1108,7 @@ def poner_invitado(I, e, tl, t, cx):
         else:
             habla = tipo != "cobrador" and int(t * 5) % 2 == 0
             g["boca"].scale = (0.13, 0.04, 0.09 if habla else 0.03)
-        crece = rebote((tl - e["t_gag"]) / 0.3) if e.get("gag") == "cuernos" and tl >= e["t_gag"] else 0.0
+        crece = rebote((t - e["ini"] - e["t_gag"]) / 0.3) if e.get("gag") == "cuernos" and t - e["ini"] >= e["t_gag"] else 0.0
         for c in g["cuernos"]:
             c.hide_render = crece <= 0.01
             c.scale = (max(0.01, crece),) * 3
@@ -2059,7 +2060,7 @@ def camara_toma(M, tk, tlt, c, O, tam):
     elif plano in ("hombro", "desde_atras") and tk["cosa"] in PEGADAS_AL_PISO:    # lo que está en el piso quedaría tapado por la espalda
         plano = "medio"
     O = O if O is not None else B
-    if tk["cosa"] == "ticket" and plano == "medio":             # desde la derecha, para que Tepalcate no tape la cifra
+    if tk["cosa"] == "ticket" and plano in ("medio", "general"):             # desde la derecha, para que Tepalcate no tape la cifra
         tgt = O.lerp(B, 0.35); tgt.z = O.z; pos = tgt + Vector((2.2, -5.6, 0.4)); lens, fst = 32, 8
     elif plano == "general":
         tgt = Vector(((B.x + O.x) * 0.5, B.y, 0.35)); pos = tgt + Vector((lado * 1.2, -11.5, 4.0)); lens, fst = 34, 11
