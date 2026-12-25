@@ -25,10 +25,14 @@ on:
 permissions:
   contents: write
 
+# El 3D se hace en tres pasos: "fabricar" escribe el guion y graba la voz, "dibujar" reparte los cuadros
+# entre 20 máquinas y "montar" arma el video. El 2D sale completo en el primer paso.
 jobs:
   fabricar:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 60
+    outputs:
+      listo: ${{ steps.producir.outputs.listo }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -63,12 +67,111 @@ jobs:
           TEMA: ${{ inputs.tema }}
           GUION: ${{ inputs.guion }}
           FABRICA_FORMATO: ${{ inputs.formato }}
-          # repositorio público = minutos gratis sin límite y máquina de 4 núcleos: el diario sale en 3D.
-          # si el repositorio vuelve a ser privado, el diario sale en 2D solo (en privado el 3D tarda casi 4 horas)
+          # repositorio público = máquinas gratis: sale en 3D. En privado, el diario sale en 2D para no gastar los minutos del mes
           FABRICA_ESTILO: ${{ (inputs.prueba_rapida || (github.event_name == 'schedule' && github.event.repository.private)) && '2d' || '' }}
         run: |
           set +e
-          if [ -n "$GUION" ]; then python -m fabrica.fabricar --guion "$GUION"; else python -m fabrica.fabricar --tema "$TEMA"; fi
+          args=(--tema "$TEMA")
+          if [ -n "$GUION" ]; then args=(--guion "$GUION"); fi
+          if [ "$FABRICA_ESTILO" != "2d" ]; then args+=(--preparar trabajo); fi
+          python -m fabrica.fabricar "${args[@]}"
+          echo "codigo=$?" >> "$GITHUB_OUTPUT"
+          if [ -f trabajo/estado.json ]; then
+            echo "listo=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "carpeta=$(ls -d salida/*/ | head -1)" >> "$GITHUB_OUTPUT"
+            cat salida/*/informe.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Pasar el plan a las máquinas que dibujan
+        if: steps.producir.outputs.listo == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: trabajo
+          path: trabajo/
+          retention-days: 7
+      - name: Guardar el video
+        if: steps.producir.outputs.carpeta != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: salida/
+          retention-days: 30
+      - name: Publicar en Entregas y guardar historial
+        if: steps.producir.outputs.carpeta != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/publicar.sh "${{ steps.producir.outputs.carpeta }}"
+      - name: Detener si los supervisores rechazaron
+        if: steps.producir.outputs.codigo != '0' && steps.producir.outputs.codigo != ''
+        run: exit 1
+
+  dibujar:
+    needs: fabricar
+    if: needs.fabricar.outputs.listo == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false                   # si una máquina falla, "montar" dibuja lo que le faltó
+      matrix:
+        parte: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: trabajo
+          path: trabajo
+      - name: Dibujar la parte ${{ matrix.parte }}
+        run: python -W ignore -m fabrica.tresd trabajo/plan.json cuadros ${{ matrix.parte }}/20
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cuadros-${{ matrix.parte }}
+          path: cuadros/
+          compression-level: 0
+          retention-days: 1
+
+  montar:
+    needs: [fabricar, dibujar]
+    if: always() && needs.fabricar.outputs.listo == 'true' && !cancelled()
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q -r requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Instalar gráficos (HyperFrames)
+        continue-on-error: true          # son un adorno: sin ellos el video sale con los carteles de siempre
+        run: npm ci --prefix graficos --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: trabajo
+          path: trabajo
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cuadros-*
+          path: cuadros
+          merge-multiple: true
+      - name: Armar el video
+        id: producir
+        run: |
+          set +e
+          echo "cuadros dibujados: $(ls cuadros/[0-9]*.png | wc -l)"
+          python -m fabrica.fabricar --continuar trabajo --cuadros cuadros
           echo "codigo=$?" >> "$GITHUB_OUTPUT"
           echo "carpeta=$(ls -d salida/*/ | head -1)" >> "$GITHUB_OUTPUT"
           cat salida/*/informe.md >> "$GITHUB_STEP_SUMMARY"
@@ -83,14 +186,7 @@ jobs:
         if: steps.producir.outputs.carpeta != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          nombre=$(basename "${{ steps.producir.outputs.carpeta }}")
-          etiqueta="video-$nombre-${{ github.run_number }}"
-          archivos=$(ls salida/$nombre/video.mp4 salida/$nombre/portada.jpg salida/$nombre/publicacion.txt salida/$nombre/guion.json salida/$nombre/voz.flac salida/$nombre/tiempos.json 2>/dev/null)
-          gh release create "$etiqueta" $archivos --title "$nombre" --notes-file "salida/$nombre/informe.md"
-          git config user.name "fabrica"
-          git config user.email "fabrica@users.noreply.github.com"
-          git add historial && git commit -q -m "Historial: $nombre" && git push -q || true
+        run: bash .github/scripts/publicar.sh "${{ steps.producir.outputs.carpeta }}"
       - name: Detener si los supervisores rechazaron
-        if: steps.producir.outputs.codigo != '0' && steps.producir.outputs.codigo != ''
+        if: steps.producir.outputs.codigo != '0'
         run: exit 1

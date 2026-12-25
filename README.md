@@ -72,3 +72,10 @@ Si falta o falla, el video sale con los carteles de siempre. Se apaga con `grafi
 
 La madera, la tela, el yeso, la loseta y el barro del 3D usan texturas fotografiadas de [Poly Haven](https://polyhaven.com) (CC0, uso comercial libre),
 guardadas en `texturas/`; no se descarga nada al fabricar. La fábrica les pone su propio color. Ver `texturas/LICENCIA.md`.
+
+## 3D repartido entre 20 máquinas
+
+En la nube el video diario en 3D (1080 x 1920) se hace en tres pasos: `fabricar` escribe el guion y graba la voz
+(`--preparar trabajo`), `dibujar` reparte los cuadros entre 20 máquinas (`python -m fabrica.tresd plan.json cuadros 3/20`)
+y `montar` arma el video (`--continuar trabajo --cuadros cuadros`). Si una máquina falla, el último paso dibuja lo que faltó.
+Solo conviene con el repositorio público, porque ahí las máquinas son gratis; en privado el diario sale en 2D.

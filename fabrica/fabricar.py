@@ -93,7 +93,13 @@ def main():
     ap.add_argument("--simular-voz", action="store_true")
     ap.add_argument("--voz", help="carpeta con voz.flac y tiempos.json de una corrida anterior (no vuelve a pedir la voz)")
     ap.add_argument("--cuadros", help="carpeta donde guardar los cuadros 3D (permite retomar un video a medias)")
+    ap.add_argument("--preparar", help="escribe el guion, graba la voz y deja el plan en esta carpeta, sin dibujar (para repartir el 3D)")
+    ap.add_argument("--continuar", help="arma el video con lo que dejó --preparar en esta carpeta")
     a = ap.parse_args()
+    previo = None
+    if a.continuar:
+        previo = json.loads((Path(a.continuar) / "estado.json").read_text(encoding="utf-8"))
+        a.guion, a.voz = str(Path(a.continuar) / "guion.json"), a.continuar
 
     ajustes = yaml.safe_load(open(RAIZ / "ajustes.yaml", encoding="utf-8"))
     estandares = yaml.safe_load(open(RAIZ / "estandares.yaml", encoding="utf-8"))
@@ -120,7 +126,11 @@ def main():
     else:
         print("Sin llave de modelo: uso el guion de ejemplo.")
         g, origen = json.load(open(RAIZ / "guiones" / "ejemplo.json", encoding="utf-8")), "ejemplo"
-    if origen == "modelo":
+    if previo:                                     # ya lo revisaron el supervisor y el jefe
+        origen, jefe, vueltas_jefe, notas_numeros, aprobado = (previo[k] for k in ("origen", "jefe", "vueltas_jefe", "notas_numeros", "aprobado"))
+        resultados += previo["resultados"]
+        bitacora += previo["bitacora"]
+    elif origen == "modelo":
         g, jefe, vueltas_jefe, notas_numeros, aprobado = guion_con_jefe(a.tema, a.formato, ajustes, estandares, etapa, resultados, bitacora)
     else:
         notas_numeros = preparar(g, textos=not a.voz)
@@ -129,23 +139,25 @@ def main():
         vueltas_jefe = [jefe] if jefe else []
 
     hoy = datetime.datetime.now().strftime("%Y-%m-%d")
-    carpeta = RAIZ / "salida" / f"{hoy}-{_slug(g['titulo'])}"
+    carpeta = RAIZ / "salida" / (previo["carpeta"] if previo else f"{hoy}-{_slug(g['titulo'])}")
     carpeta.mkdir(parents=True, exist_ok=True)
     (carpeta / "guion.json").write_text(json.dumps(g, ensure_ascii=False, indent=1), encoding="utf-8")
     video, modo_voz, duracion = None, "", 0
     notas_tomas, minutos_render = [], 0
 
+    estado_guion = {"origen": origen, "jefe": jefe, "vueltas_jefe": vueltas_jefe, "notas_numeros": notas_numeros, "aprobado": aprobado,
+                    "resultados": list(resultados), "bitacora": list(bitacora), "carpeta": carpeta.name}
     if aprobado:
         with tempfile.TemporaryDirectory() as tmp:
             # 4. Voz
             if a.voz and (Path(a.voz) / "tiempos.json").exists():
                 audio = Path(tmp) / "voz.wav"
                 subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(Path(a.voz) / "voz.flac"), str(audio)], check=True)
-                linea, modo_voz = json.loads((Path(a.voz) / "tiempos.json").read_text(encoding="utf-8")), "google"
+                linea, modo_voz = json.loads((Path(a.voz) / "tiempos.json").read_text(encoding="utf-8")), previo["voz"] if previo else "google"
                 print("  [voz] uso la voz ya grabada")
             else:
                 audio, linea, modo_voz = voz.narrar(g["escenas"], ajustes, tmp, simulada=a.simular_voz)
-                if modo_voz.startswith("google"):      # se guarda para poder rehacer la imagen sin volver a pedir la voz
+                if modo_voz.startswith("google") or a.preparar:      # se guarda para poder rehacer la imagen sin volver a pedir la voz
                     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(audio), str(carpeta / "voz.flac")], check=True)
                     (carpeta / "tiempos.json").write_text(json.dumps(linea, ensure_ascii=False), encoding="utf-8")
             # pausa dramática antes de la revelación (el único silencio largo)
@@ -171,7 +183,7 @@ def main():
             if graficos.disponible(ajustes) and graficos.planear(plan, str(ajustes["imagen"].get("estilo", "3d")).lower() != "3d"):
                 try:
                     t_g = datetime.datetime.now()
-                    encima = graficos.dibujar(plan, tmp, animacion.FPS)
+                    encima = None if a.preparar else graficos.dibujar(plan, tmp, animacion.FPS)
                     print(f"  [gráficos] {len(plan['graficos'])} piezas en {(datetime.datetime.now() - t_g).total_seconds():.0f} s")
                 except Exception as ex:               # son un adorno: sin ellos el video sale con los carteles de siempre
                     print(f"  [gráficos] no se pudieron dibujar, sigo sin ellos: {ex}")
@@ -183,6 +195,15 @@ def main():
                 dir3 = Path(a.cuadros) if a.cuadros else Path(tmp) / "cuadros3d"
                 dir3.mkdir(parents=True, exist_ok=True)
                 (dir3 / "plan.json").write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+                if a.preparar:
+                    sale = Path(a.preparar)
+                    sale.mkdir(parents=True, exist_ok=True)
+                    shutil.copy(dir3 / "plan.json", sale / "plan.json")
+                    for n in ("guion.json", "voz.flac", "tiempos.json"):
+                        shutil.copy((Path(a.voz) if a.voz and n != "guion.json" else carpeta) / n, sale / n)
+                    (sale / "estado.json").write_text(json.dumps({**estado_guion, "voz": modo_voz}, ensure_ascii=False), encoding="utf-8")
+                    print(f"[preparar] listo para dibujar {round(plan['total'] * plan['tresd']['fps'])} cuadros: {sale}")
+                    return
                 prueba = int(os.environ.get("FABRICA_3D_PRUEBA") or 0)      # solo medir: dibuja unos cuadros y termina
                 orden = [sys.executable, "-W", "ignore", "-m", "fabrica.tresd", str(dir3 / "plan.json"), str(dir3)]
                 if prueba:

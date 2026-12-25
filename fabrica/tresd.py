@@ -3,6 +3,7 @@ figuras simples y materiales con textura, y dibuja cada cuadro con cámara real,
 zoom y fondo desenfocado. Usa el mismo plan del director que el motor 2D.
 
 Uso:  python -m fabrica.tresd plan.json carpeta_cuadros [primer_cuadro ultimo_cuadro]
+      python -m fabrica.tresd plan.json carpeta_cuadros 3/20      (la parte 3 de 20, para repartir entre máquinas)
 Los cuadros que ya existen no se vuelven a dibujar (se puede retomar)."""
 import json, math, os, sys, time
 from pathlib import Path
@@ -2371,9 +2372,12 @@ def main():
     carpeta.mkdir(parents=True, exist_ok=True)
     fps = int(plan.get("tresd", {}).get("fps", 12))
     total = round(plan["total"] * fps)
+    parte = [int(x) for x in sys.argv.pop(3).split("/")] if len(sys.argv) > 3 and "/" in sys.argv[3] else None
     a = int(sys.argv[3]) if len(sys.argv) > 3 else 0
     b = int(sys.argv[4]) if len(sys.argv) > 4 else total
     sueltos = [int(x) for x in sys.argv[5].split(",")] if len(sys.argv) > 5 else None
+    if parte:                                 # salteados, para que a todas las máquinas les toque trabajo parecido
+        sueltos = list(range(parte[0], total, parte[1]))
     pendientes = [n for n in (sueltos or range(a, min(b, total))) if not (carpeta / f"{n:05d}.png").exists()]
     if not pendientes and (carpeta / "cajas.json").exists():
         return

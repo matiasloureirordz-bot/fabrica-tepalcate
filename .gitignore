@@ -2,3 +2,5 @@ salida/
 __pycache__/
 *.pyc
 node_modules/
+trabajo/
+cuadros/
