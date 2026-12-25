@@ -274,6 +274,8 @@ def planear(guion, linea, ajustes):
             e["t_cuenta"] = (0.2, min(seg, max(0.6, dur - 1.3)))
             if e.get("gag") and e.get("gag_palabra"):      # el resultado sale cuando lo grita, no antes
                 e["t_cuenta"] = (0.2, max(0.6, min(e["t_gag"], dur - 1.25)))
+            elif e.get("cifra_palabra"):
+                e["t_cuenta"] = (0.2, max(0.6, min(comedia.al_decir(e, e["cifra_palabra"], seg), dur - 1.25)))
             a, b = e["t_cuenta"]
             n = len(e["cuenta"])
             sfx += [(t0 + a + k * (b - a) / n, "tic", 0.4) for k in range(n)]
@@ -286,8 +288,9 @@ def planear(guion, linea, ajustes):
             sfx.append((t0 + b, "ding", 0.55))
             e["golpes"].append(b)
         elif e.get("cifra"):
-            sfx.append((t0 + 0.3, "pop", 0.8))
-            e["golpes"].append(0.34)
+            e["t_cartel"] = comedia.al_decir(e, e.get("cifra_palabra", ""), 0.3)      # la cifra sale cuando se dice, para no contar el chiste antes
+            sfx.append((t0 + e["t_cartel"], "pop", 0.8))
+            e["golpes"].append(e["t_cartel"] + 0.04)
         ob = e["objeto"]
         if ob == "pantalla":
             sfx.append((t0 + 0.42, "golpe", 0.45))
@@ -840,6 +843,7 @@ CERCA = {"primer_plano": 1.5, "detalle": 1.72, "ojos": 2.05}
 EN_PARED = ("calendario", "reloj")
 EN_PISO = tuple(c for c in tomas_mod.GRANDES if c != "television")
 OJOS = 385 / 900                # altura de los ojos sobre los pies, en tamaños de Tepalcate
+OJOS_BOCA, BOCA = 455 / 900, 780 / 900      # ojos y orilla de abajo de la boca, medidos desde arriba del dibujo
 MARGEN = 45                     # lo importante queda por lo menos a esta distancia de la orilla
 
 
@@ -1053,8 +1057,8 @@ def _rotulos(im, d, e, tl, plan, grande=False):
         n = int(len(txt) * clamp((tl - a) / (b - a)))
         s = rebote(tl / 0.22) * (1 + 0.12 * clamp(1 - (tl - b) / 0.22) * (tl >= b))
         _pegar(im, _cuenta(txt, n), zx, zy, s)
-    elif cifra_2d(e) and tl >= 0.3:
-        _pegar(im, _cartel(cifra_2d(e), 150, 800, tomas_mod.color_cifra(e), 0), zx, zy + 5 * math.sin(tl * 4), rebote((tl - 0.3) / 0.24))
+    elif cifra_2d(e) and tl >= e.get("t_cartel", 0.3):
+        _pegar(im, _cartel(cifra_2d(e), 150, 800, tomas_mod.color_cifra(e), 0), zx, zy + 5 * math.sin(tl * 4), rebote((tl - e.get("t_cartel", 0.3)) / 0.24))
 
 
 # ------------------------------------------------------------------ cámara y cuadro
@@ -1135,9 +1139,12 @@ def _encuadre_2d(tk, tlt, pu):
     cerca = 0.09 if pu["modo"] == "cara" else 0.05
     z = base * (1 + cerca * (k if mov == "acercar" else 1 - k if mov == "alejar" else 0.5))
     if mov == "telenovela":                       # tan, tan, TAAAN
+        tlt -= tk.get("gag_desde", 0.0)
         z = max(1.0, base * (0.7 if tlt < 0.38 else 0.95 if tlt < 0.76 else 1.25 + 0.06 * clamp((tlt - 0.76) / 0.5)))
     if mov in ("paneo_izq", "paneo_der"):
         cx += (1 if mov == "paneo_der" else -1) * lerp(-12, 12, k)
+    if pu["modo"] == "cara":                     # la boca siempre arriba del subtítulo
+        py = min(py, 0.612 * AL - z * (BOCA - OJOS_BOCA) * 840)
     ox, oy = cx - px / z, cy - py / z
     if mov == "temblor":
         ox += 7 * math.sin(tlt * 61)
@@ -1213,7 +1220,9 @@ def _medir_cajas(plan):
                 cx, pies, tam, aire = _estado_cochi(e, tl)
                 x0, y0, k = cx - tam / 2, pies - aire - 0.933 * tam, tam / 900
                 pon("ojos", (x0 + 232 * k, y0 + 345 * k, x0 + 668 * k, y0 + 565 * k))
-                if pu["modo"] != "cara":
+                if pu["modo"] == "cara":
+                    pon("boca", (x0 + 368 * k, y0 + 690 * k, x0 + 532 * k, y0 + 780 * k))
+                else:
                     lejos = 0.62 if e["brazos"] in ("pagar", "calculadora") else 0.0      # lo que sale por el lado de la mano
                     izq, der = (max(0.5, lejos), 0.5) if e["espejo"] else (0.5, max(0.5, lejos))
                     pon("personaje", (cx - izq * tam, y0 + 190 * k, cx + der * tam, pies))
@@ -1246,7 +1255,7 @@ def _medir_cajas(plan):
             x, y, w, h = _caja_ticket(pu["grande"])
             cajas.append({"clase": "texto", "caja": norma((x - 24, y - 30, x + w + 24, y + h))})
         elif carteles[i]:
-            cajas.append({"clase": "texto", "caja": norma(carteles[i])})
+            cajas.append({"clase": "texto", "caja": norma(carteles[i]), "desde": plan["escenas"][i].get("t_cartel", 0.0) + plan["escenas"][i]["ini"] - tk["ini"]})
         out.append({"n": tk["n"], "ini": tk["ini"], "fin": tk["fin"], "cajas": cajas, "cara": pu["modo"] == "cara", "manos_en_ojos": False})
     return out
 
@@ -1560,7 +1569,7 @@ def filmar(plan, voz, ass, ajustes, destino, carpeta, cuadros=None, graficos=Non
         entradas += ["-i", str(graficos)]
         filtro[0] = f"[0:v][{n}:v]overlay=eof_action=pass:format=auto[g];[g]ass={ass}:fontsdir={RAIZ / 'fuentes'}[v]"
         n += 1
-    filtro.append(f"{''.join(pistas)}amix=inputs={len(pistas)}:duration=first:normalize=0,alimiter=limit=0.95[a]")
+    filtro.append(f"{''.join(pistas)}amix=inputs={len(pistas)}:duration=first:normalize=0,volume=3dB,alimiter=limit=0.84:level=false[a]")
     cmd = ["ffmpeg", "-y", "-v", "error", *entradas, "-filter_complex", ";".join(filtro), "-map", "[v]", "-map", "[a]",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k",
            "-t", f"{plan['total']:.3f}", "-movflags", "+faststart", str(destino)]

@@ -78,12 +78,15 @@ def cuando(e, fin_voz):
     _, _, _, al_final = GAGS[e["gag"]]
     if al_final:
         return max(0.0, fin_voz - e["ini"] + 0.1)
+    return al_decir(e, e.get("gag_palabra", ""), 0.3)
+
+
+def al_decir(e, palabra, si_no):
+    """Segundo (dentro de la escena) en que se dice la palabra, o "si_no" cuando no está en el texto."""
     from .tomas import normal
-    ws, meta = e["texto"].split(), normal(e.get("gag_palabra", ""))
+    ws, meta = e["texto"].split(), normal(palabra or "")
     k = next((i for i, w in enumerate(ws) if meta and normal(w) == meta), None)
-    if k is None:
-        return 0.3
-    return max(0.0, e["palabras"][k][0] - e["ini"])
+    return si_no if k is None or k >= len(e["palabras"]) else max(0.0, e["palabras"][k][0] - e["ini"])
 
 
 def lista_para_guionista():

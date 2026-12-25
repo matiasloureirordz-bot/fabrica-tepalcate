@@ -77,7 +77,7 @@ def _cifras(plan):
         if not c or e["bloque"] == "ticket":
             continue
         cfg = e.get("contador")
-        base = {"tipo": "cifra", "ini": round(e["ini"] + (0.0 if cfg or e.get("cuenta") else 0.3), 3), "fin": round(e["fin"], 3), "caja": c,
+        base = {"tipo": "cifra", "ini": round(e["ini"] + (0.0 if cfg or e.get("cuenta") else e.get("t_cartel", 0.3)), 3), "fin": round(e["fin"], 3), "caja": c,
                 "color": tomas_mod.color_cifra(e)}
         if cfg:
             texto, modo = f"{cfg.get('prefijo', '$')}{float(cfg.get('hasta', 0)):,.0f}{cfg.get('sufijo', '')}", "rueda"

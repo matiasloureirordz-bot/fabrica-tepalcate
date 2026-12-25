@@ -157,7 +157,8 @@
     }
    ],
    "cuenta": "9 x 3,000 = 27,000",
-   "color": "rojo"
+   "color": "rojo",
+   "cifra_palabra": "A"
   },
   {
    "bloque": "1",
@@ -298,7 +299,8 @@
     }
    ],
    "cuenta": "1,000 x 10=10,000",
-   "color": "rojo"
+   "color": "rojo",
+   "cifra_palabra": "A"
   },
   {
    "bloque": "2",
@@ -420,7 +422,8 @@
    "cifra": "$370,000",
    "color": "rojo",
    "gag": "ojos_saltones",
-   "gag_palabra": "trescientos"
+   "gag_palabra": "trescientos",
+   "cifra_palabra": "trescientos"
   },
   {
    "bloque": "2",
@@ -585,11 +588,25 @@
     {
      "palabra": "¿Y",
      "cosa": "abuela",
-     "muestra": "la abuela, implacable",
-     "plano": "primer_plano",
+     "muestra": "la abuela le cobra a la mamá, que se congela",
+     "plano": "general",
      "camara": "acercar",
      "emocion": "desconfiado",
-     "luz": "dia"
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama",
+      "abuela"
+     ],
+     "caras": {
+      "tepalcate": "sorpresa",
+      "mama": "susto",
+      "abuela": "enojo"
+     },
+     "poses": {
+      "mama": "arriba",
+      "abuela": "mostrar"
+     }
     }
    ]
   },
@@ -673,7 +690,8 @@
     }
    ],
    "cifra": "+30 años",
-   "color": "rojo"
+   "color": "rojo",
+   "cifra_palabra": "treinta"
   },
   {
    "bloque": "remate",

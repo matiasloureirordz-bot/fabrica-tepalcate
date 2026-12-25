@@ -412,6 +412,9 @@ def cronometrar(escenas, linea, ajustes):
             suyas = [t for t in planas if t["escena"] == i and (t["ini"] <= e["ini"] + 0.01 or t["ini"] < corte - 1.0)]      # la anterior alcanza a verse
             planas = [t for t in planas if t["escena"] != i or t in suyas]
             suyas[-1]["fin"] = corte
+            if len(suyas) == 1 and dur(suyas[0]) < min(1.0, dmin):      # frase cortísima ("¿Mamá?"): se dice ya dentro de la toma del gag
+                nueva.update(ini=suyas[0]["ini"], gag_desde=corte - suyas[0]["ini"])
+                planas.remove(suyas[0])
             planas.append(nueva)
             planas.sort(key=lambda t: t["ini"])
     k = 0
