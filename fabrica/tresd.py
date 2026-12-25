@@ -1593,7 +1593,7 @@ def _cosa_celular(texto):
     return _grupo("celular", hacer)
 
 
-def _cosa_laptop(texto):
+def _cosa_laptop(texto, dice="Oferta de hoy"):
     def hacer():
         gris = mat((175, 178, 186), "liso", 0.25)
         cubo((0, 0, 0.43), (0.52, 0.34, 0.025), gris, 0.02)                          # base con teclado
@@ -1604,7 +1604,7 @@ def _cosa_laptop(texto):
         d.rectangle((0, 0, 900, 70), fill=(40, 110, 220))
         d.text((450, 35), "Tienda en línea", font=f(40), fill=(255, 255, 255), anchor="mm")
         d.text((450, 200), "Laptop", font=f(70), fill=(40, 40, 50), anchor="mm")
-        d.text((450, 330), texto or "12 meses sin intereses", font=_cabe(d, f, texto or "12 meses sin intereses", 64, 840), fill=(210, 30, 30), anchor="mm")
+        d.text((450, 330), texto or dice, font=_cabe(d, f, texto or dice, 64, 840), fill=(210, 30, 30), anchor="mm")
         d.rounded_rectangle((300, 420, 600, 500), radius=20, fill=(30, 160, 70))
         d.text((450, 460), "Comprar", font=f(40), fill=(255, 255, 255), anchor="mm")
         o = plano((0, 0.305, 0.76), (0.98, 0.6), _material_imagen(f"laptop_{_limpio(texto)}", im, brillo=1.1, rough=0.1), (math.pi / 2 + a, 0, 0))
@@ -1778,8 +1778,7 @@ def hacer_biblioteca(plan, carpeta):
         pedidas.add(plan.get("tema"))
     textos = {}
     for t in plan.get("tomas", []):
-        if t.get("texto"):
-            textos.setdefault(t["cosa"], []).append(str(t["texto"]))
+        textos.setdefault(t["cosa"], []).append(str(t.get("texto") or ""))       # sin texto también cuenta: no toma el de otra toma
     B = {}
     hechura = {"tarjeta": _cosa_tarjeta, "sobre": _cosa_sobre, "llave": _cosa_llave, "candado": _cosa_candado,
                "refrigerador": _cosa_refri, "lavadora": _cosa_lavadora, "colchon": _cosa_colchon, "moto": _cosa_moto, "puerta": _cosa_puerta,
@@ -1787,7 +1786,7 @@ def hacer_biblioteca(plan, carpeta):
                "monton_recibos": lambda: _cosa_monton("monton_recibos"), "monton_monedas": lambda: _cosa_monton("monton_monedas"),
                "monton_cajas": lambda: _cosa_monton("monton_cajas")}
     con_texto = {"recibo": lambda x: _cosa_papel("recibo", "PAGARÉ", x or "IIII IIII"), "celular": _cosa_celular,
-                 "laptop": _cosa_laptop, "etiqueta": _cosa_etiqueta, "reloj": _cosa_reloj}
+                 "laptop": lambda x: _cosa_laptop(x, "Llévatela en abonos" if plan.get("ticket") else "Oferta de hoy"), "etiqueta": _cosa_etiqueta, "reloj": _cosa_reloj}
     for k in pedidas:
         if k in con_texto:                    # una pieza por cada texto: la etiqueta dice lo que se oye en esa toma
             varios = list(dict.fromkeys(textos.get(k, [])))
@@ -1797,11 +1796,17 @@ def hacer_biblioteca(plan, carpeta):
         elif k in hechura:
             B[k] = hechura[k]()
     B["mesa"] = _cosa_mesa()
+    bpy.context.view_layer.update()
+    for k, g in B.items():                    # dónde empieza y termina cada cosa chica, para apoyarla en la mesa y no en el aire
+        if k.split("#")[0] in CHICAS:
+            zs = [p.z - g["raiz"].location.z for h in g["raiz"].children_recursive if h.type == "MESH" and not h.hide_render for p in _esquinas(h)]
+            g["base"], g["alto"] = min(zs), max(zs) - min(zs)
     B["lagrima"] = esfera(LEJOS, (0.07, 0.05, 0.1), mat((140, 210, 255), "liso", 0.05), 16)
     _COL[0] = None
     return B
 
 
+MESA = 0.59                       # altura de la mesita
 PEGADAS_AL_PISO = ("lavadora", "monedas", "monton_recibos", "monton_monedas", "colchon")
 CHICAS = ("laptop", "reloj", "recibo", "tarjeta", "celular", "sobre", "llave", "candado", "etiqueta", "billetes", "calculadora", "calendario")
 
@@ -1825,7 +1830,7 @@ def lugar_de_cosa(tk, c, e):
     """Dónde va la cosa de la toma: al lado libre de Tepalcate, o frente a él si Tepalcate da la espalda."""
     lado = -1 if c["x"] > 0.3 else 1
     if tk["plano"] in ("hombro", "desde_atras"):
-        return Vector((c["x"] + lado * 0.7, c["y"] + 2.2, 0)), lado
+        return Vector((c["x"] + lado * 1.9, c["y"] + 0.7, 0)), lado          # a un lado: si queda detrás de él, su espalda la tapa
     return Vector((c["x"] + lado * 1.75, c["y"] - 0.55, 0)), lado
 
 
@@ -1901,22 +1906,22 @@ def poner_cosa(M, tk, tlt, t, c, e):
         raiz.location = P + Vector((lado * 0.3, 0.2, 0))
         nivel = tk.get("nivel", 1)
         cuanto = clamp((0.4 + 0.25 * (nivel - 1)) + 0.2 * suave(tlt / 0.8), 0.1, 1.0)
-        piezas = g["piezas"]
+        piezas = g["piezas"]                         # cuelgan de la raíz: su lugar se mide desde ella
         vis = int(len(piezas) * cuanto)
         for j, o in enumerate(piezas):
             if j >= vis:
                 o.location = LEJOS
                 continue
             if cosa == "monton_recibos":
-                o.location = raiz.location + Vector((0.04 * math.sin(j * 1.7), 0.04 * math.cos(j * 2.3), 0.012 + j * 0.026))
+                o.location = Vector((0.04 * math.sin(j * 1.7), 0.04 * math.cos(j * 2.3), 0.012 + j * 0.026))
                 o.rotation_euler = (0, 0, 0.25 * math.sin(j * 0.9))
             elif cosa == "monton_monedas":
                 torre, alto = j % 7, j // 7
                 ang = torre * 0.9
-                o.location = raiz.location + Vector((math.cos(ang) * 0.45 * (torre > 0), math.sin(ang) * 0.45 * (torre > 0), 0.03 + alto * 0.062))
+                o.location = Vector((math.cos(ang) * 0.45 * (torre > 0), math.sin(ang) * 0.45 * (torre > 0), 0.03 + alto * 0.062))
             else:
                 fila, col = divmod(j, 3)
-                o.location = raiz.location + Vector(((col - 1) * 0.82, 0.03 * (fila % 2), 0.3 + fila * 0.6))
+                o.location = Vector(((col - 1) * 0.82, 0.03 * (fila % 2), 0.3 + fila * 0.6))
                 o.rotation_euler = (0, 0, 0.06 * math.sin(j))
         alto = {"monton_recibos": vis * 0.026, "monton_monedas": (vis // 7) * 0.062, "monton_cajas": (vis // 3 + 1) * 0.6}[cosa]
         return raiz.location + Vector((0, 0, max(0.4, alto * 0.6))), max(0.8, alto * 0.6)
@@ -1933,14 +1938,14 @@ def poner_cosa(M, tk, tlt, t, c, e):
         return prod.location + Vector((0, 0, centro)), ancho
     if cosa in CHICAS:
         B["mesa"]["raiz"].location = P
-        raiz.location = P + Vector((0, 0, (0.22 if cosa == "etiqueta" else 0.6) + 0.12 * (1 - rebote(u))))
+        raiz.location = P + Vector((0, 0, MESA - g["base"] + 0.12 * (1 - rebote(u))))
         raiz.scale = (1.0,) * 3
         if cosa == "reloj":
             h = g["h"] + tlt * 0.05
             g["minuto"].rotation_euler = (0, math.radians((h % 1) * 360 + tlt * 40), 0)
             g["hora"].rotation_euler = (0, math.radians((h % 12) * 30), 0)
             raiz.rotation_euler.y = 0.05 * math.sin(tlt * 30) * (tlt < 0.6)
-        return P + Vector((0, 0, 1.25)), 0.55
+        return P + Vector((0, 0, MESA + max(0.2, g["alto"] / 2))), 0.55
     if cosa == "puerta":
         raiz.location = P + Vector((0, 0.4, 0))
         g["bisagra"].rotation_euler = (0, 0, -1.3 * suave(tlt / 0.8))
@@ -2008,7 +2013,7 @@ def camara_toma(M, tk, tlt, c, O, tam):
             O, tam = F, 1.15
         tgt = O.copy(); pos = O + Vector((lado * 0.35 * tam, -2.3 * tam - 0.4, 0.8 * tam)); lens, fst = 55, 2.4
     elif plano == "desde_arriba":
-        tgt = O.lerp(B, 0.12) if tk["cosa"] != "cochi" else B.copy()     # picado alto: se ve la cosa y su tamaño
+        tgt = O.lerp(B, 0.5 if tk["cosa"] in CHICAS else 0.12) if tk["cosa"] != "cochi" else B.copy()     # picado alto: se ve la cosa y su tamaño
         tgt.z = max(0.3, tgt.z * 0.8)
         dist = 3.0 + 4.5 * min(tam, 1.6)
         pos = tgt + Vector((lado * 0.4, -0.62 * dist, 0.78 * dist)); lens, fst = 38, 8
@@ -2017,6 +2022,8 @@ def camara_toma(M, tk, tlt, c, O, tam):
         pos = tgt + Vector((lado * 0.6, -(2.2 + 2.4 * min(tam, 1.5)), 0)); pos.z = 0.16; lens, fst = 25, 4.0
     elif plano == "hombro":
         tgt = O.copy(); hacia = -1 if O.x > c["x"] else 1
+        if tk["cosa"] in CHICAS:
+            tgt = O + Vector((hacia * 0.35, 0, 0)); hacia = -hacia * 0.75
         pos = Vector((c["x"] + hacia * max(0.5 * abs(O.x - c["x"]), 1.25 * E), c["y"] - 1.1 - 1.2 * E, 2.3 * E + c["z"])); lens, fst = 30, 4.0
     else:  # desde_atras
         tgt = Vector((c["x"] * 0.6 + O.x * 0.4, c["y"] + 3.0, 1.4)); pos = Vector((c["x"] + lado * 0.3, c["y"] - 4.2, 2.0)); lens, fst = 28, 8.0
@@ -2214,8 +2221,8 @@ def poner(M, t):
                 e["brazos"] = "cadera"               # ya hay algo que ver a su lado
             if tk["cosa"] == "pezuna":
                 e["brazos"] = e["brazos_prev"] = "pagar"
-            elif tk["cosa"] == "calculadora" and e["brazos"] == "calculadora":
-                e["brazos"] = e["brazos_prev"] = "abajo"     # la calculadora está en la mesa: no hay dos
+            elif e["brazos"] == "calculadora":
+                e["brazos"] = e["brazos_prev"] = "abajo"     # la calculadora está en la mesa, o la toma enseña otra cosa
     for nombre, s in M["S"].items():
         s["col"].hide_render = nombre != e["escenario"]
     if tk:
@@ -2230,7 +2237,7 @@ def poner(M, t):
     prev = esc[i - 1]["posicion"] if (i > 0 and not e["corte"]) else None
     c = mover_cochi(M["C"], e, tl, t, prev)
     if tk and tk["plano"] in ("hombro", "desde_atras") and tk["cosa"] not in ("cochi", "ojos") + PEGADAS_AL_PISO:      # Tepalcate voltea hacia lo que está viendo
-        M["C"]["raiz"].rotation_euler.z += math.pi
+        M["C"]["raiz"].rotation_euler.z += math.pi - (0.5 * lugar_de_cosa(tk, c, e)[1] if tk["cosa"] in CHICAS else 0)
     poner_invitado(M["I"], e, tl if not tk else 1.0, t, c["x"])
     poner_letrero(M["U"], e, t, M["aj"].get(tk["n"], {}).get("letrero", (0.0, 0.0)) if tk else (0.0, 0.0))
     if tk:
@@ -2241,6 +2248,8 @@ def poner(M, t):
         poner_objetos(M["U"], M["C"], e, tl, t, c, plan, M["cam"])
         poner_cosa(M, tk, tlt, t, c, e)
         cargar_tema(M, e, tk, c)
+        if tk["cosa"] == "ticket" and tk["plano"] == "detalle":
+            M["C"]["raiz"].location = LEJOS      # la cuenta de cerca se lee sola, sin media cara de Tepalcate en la orilla
         if "ticket" in M["U"] and tk["cosa"] != "ticket" and tk["plano"] in ("primer_plano", "detalle"):
             M["U"]["ticket"].location = M["U"]["impresora"].location = LEJOS      # detrás de una cara saldría a la mitad
     else:
@@ -2299,6 +2308,8 @@ def _cajas_ahora(M, tk):
     cam, U, B = M["cam"], M["U"], M["B"]
     textos, completas = [], []
     raices = [g["raiz"] for k, g in B.items() if isinstance(g, dict) and k != "mesa" and not k.startswith("monton") and k != "pezuna"]
+    completas += [_proyectar(cam, [p for o in g["piezas"] if not _guardado(o) for p in _esquinas(o)])
+                  for k, g in B.items() if k.startswith("monton_") and not _guardado(g["raiz"])]
     raices += [U["pantalla"], U["calculadora"], U["calendario"]]
     for raiz in dict.fromkeys(raices):
         if _guardado(raiz):
@@ -2322,7 +2333,7 @@ def _cajas_ahora(M, tk):
         completas.append(_proyectar(cam, [_mundo(r) @ Vector((x, 0, z)) for x in (-0.5, 0.5) for z in (1.4, 2.6)]))
     r = M["C"]["raiz"]
     de_frente = (_mundo(r).to_3x3() @ Vector((0, -1, 0))).dot(cam.location - _mundo(r).translation) > 0
-    ojos = _proyectar(cam, [_mundo(r) @ Vector((x, -1.02, z)) for x in (-0.81, 0.81) for z in (0.92, 1.6)]) if de_frente else None
+    ojos = _proyectar(cam, [_mundo(r) @ Vector((x, -1.02, z)) for x in (-0.81, 0.81) for z in (0.92, 1.6)]) if de_frente and not _guardado(r) else None
     cuerpo = _proyectar(cam, [_mundo(r) @ Vector((x, y, z)) for x in (-1.12, 1.12) for y in (-0.8, 0.8) for z in (0.0, 1.9)])
     letrero, puntos = None, []
     if not _guardado(U["letrero"]):
@@ -2388,11 +2399,20 @@ def ensayar(M):
                 break
             aj["f"] *= 1.09
             vistas = ver()
+        if abierto and aj["f"] == 1.0:                  # y acercarse si sobra piso: lo que se cuenta llena el cuadro
+            llena = 0.7 if tk["plano"] == "general" else 0.84
+            for _ in range(10):
+                antes, aj["f"] = (aj["f"], vistas), aj["f"] * 0.94
+                vistas = ver()
+                if any(c[0] < 0.06 or c[2] > 0.94 or c[3] - c[1] > 0.45 for v in vistas for c in deben(v)) or any(
+                        max(c[2] for c in q) - min(c[0] for c in q) > llena for q in map(deben, vistas) if q):
+                    aj["f"], vistas = antes
+                    break
         # subir la escena para que quede un renglón libre entre 55 y 75% de la altura
         fijas = [c for v in vistas for c, flota in v["textos"] if flota]
         mueven = [c for v in vistas for c, flota in v["textos"] if not flota] + ([v["ojos"] for v in vistas if v["ojos"]] if cara else [])
 
-        ensena = [c for v in vistas for c in v["completas"]]
+        ensena = [c for v in vistas for c in v["completas"] + ([v["cuerpo"]] if abierto and v["cuerpo"] else [])]
 
         def estorbo(sube):
             cs = fijas + [(a, b - sube, c, d - sube) for a, b, c, d in mueven]
@@ -2401,7 +2421,7 @@ def ensayar(M):
             abajo = sum(max(0.0, c[3] - 0.98) for c in cs)
             tapa = sum(encuadre.encima(f, (a, b - sube, c, d - sube)) for f in fijas for a, b, c, d in ensena)      # la cifra no tapa lo que se enseña
             return mejor + 1.5 * tapa / len(vistas) + 5 * arriba + 5 * abajo + 0.25 * abs(sube)
-        aj["sube"] = min([0.02 * k for k in range(-4, 17)], key=estorbo) if mueven else 0.0
+        aj["sube"] = min([0.02 * k for k in range(-4, 17)], key=estorbo) if mueven or (fijas and ensena) else 0.0
         # letrero: completo o nada
         aj["letrero"] = (0.0, 0.0)
         vistas = ver()

@@ -1,0 +1,791 @@
+{
+    "titulo": "La laptop en abonos semanales",
+    "tema": "El verdadero costo de sacar una laptop en abonos chiquitos",
+    "aviso": "VIDEO DE PRUEBA TÉCNICA. Las cifras son un ejemplo aritmético, no datos verificados de una tienda. No publicar.",
+    "escenas": [
+        {
+            "bloque": "gancho",
+            "texto": "Esa laptop en abonos no te cuesta ocho mil, compa.",
+            "escenario": "tienda",
+            "letrero": "Gran Oferta",
+            "expresion": "desconfiado",
+            "posicion": "cerca",
+            "objeto": "pantalla",
+            "claves": {
+                "abonos": "rojo"
+            },
+            "tomas": [
+                {
+                    "palabra": "Esa",
+                    "cosa": "laptop",
+                    "muestra": "laptop encendida sobre el mostrador de la tienda",
+                    "plano": "medio",
+                    "camara": "acercar",
+                    "emocion": "sorpresa",
+                    "luz": "dia"
+                },
+                {
+                    "palabra": "abonos",
+                    "cosa": "etiqueta",
+                    "muestra": "etiqueta colgante promocionando el abono semanal",
+                    "plano": "detalle",
+                    "camara": "ladeada",
+                    "emocion": "desconfiado",
+                    "luz": "tension"
+                },
+                {
+                    "palabra": "compa.",
+                    "cosa": "ojos",
+                    "muestra": "ojos de Tepalcate observando con total desconfianza",
+                    "plano": "primer_plano",
+                    "camara": "temblor",
+                    "emocion": "shock",
+                    "luz": "tension"
+                }
+            ]
+        },
+        {
+            "bloque": "1",
+            "texto": "Paso uno: te enganchan con un pago semanal bien bajito.",
+            "escenario": "tienda",
+            "letrero": "Llévatela Hoy",
+            "expresion": "sorpresa",
+            "posicion": "izquierda",
+            "invitado": "vendedor",
+            "brazos": "senalar_arriba",
+            "claves": {
+                "bajito": "azul"
+            },
+            "tomas": [
+                {
+                    "palabra": "Paso",
+                    "cosa": "vendedor",
+                    "muestra": "vendedor sonriendo y señalando la vitrina iluminada",
+                    "plano": "general",
+                    "camara": "seguir",
+                    "emocion": "sorpresa",
+                    "luz": "dia"
+                },
+                {
+                    "palabra": "pago",
+                    "cosa": "etiqueta",
+                    "muestra": "letrero fosforescente promocionando los pagos pequeños",
+                    "plano": "hombro",
+                    "camara": "paneo_der",
+                    "emocion": "satisfecho",
+                    "luz": "dia"
+                },
+                {
+                    "palabra": "bajito.",
+                    "cosa": "monedas",
+                    "muestra": "un par de monedas sobre el mostrador",
+                    "plano": "al_ras",
+                    "camara": "acercar",
+                    "emocion": "desconfiado",
+                    "luz": "dia"
+                }
+            ]
+        },
+        {
+            "bloque": "1",
+            "texto": "Te piden solo doscientos cincuenta pesos a la semana.",
+            "escenario": "tienda",
+            "letrero": "Pagos Faciles",
+            "expresion": "desconfiado",
+            "posicion": "derecha",
+            "cifra": "$250 a la semana",
+            "color": "azul",
+            "invitado": "vendedor",
+            "brazos": "senalar_abajo",
+            "claves": {
+                "cincuenta": "azul"
+            },
+            "tomas": [
+                {
+                    "palabra": "Te",
+                    "cosa": "etiqueta",
+                    "muestra": "cifra de abono destacada en papel amarillo",
+                    "plano": "desde_arriba",
+                    "camara": "acercar",
+                    "emocion": "desconfiado",
+                    "luz": "dia"
+                },
+                {
+                    "palabra": "pesos",
+                    "cosa": "pezuna",
+                    "muestra": "pezuña tocando el letrero con duda",
+                    "plano": "detalle",
+                    "camara": "paneo_izq",
+                    "emocion": "desconfiado",
+                    "luz": "tension"
+                },
+                {
+                    "palabra": "semana.",
+                    "cosa": "cochi",
+                    "muestra": "Tepalcate negando con la cabeza despacio",
+                    "plano": "medio",
+                    "camara": "alejar",
+                    "emocion": "enojo",
+                    "luz": "dia"
+                }
+            ]
+        },
+        {
+            "bloque": "1",
+            "texto": "Suena re bonito pero ocultan la deuda completa, mi compa.",
+            "escenario": "calle",
+            "letrero": "Facilidades",
+            "expresion": "enojo",
+            "posicion": "lejos_izq",
+            "invitado": "vendedor",
+            "brazos": "cadera",
+            "claves": {
+                "ocultan": "naranja"
+            },
+            "tomas": [
+                {
+                    "palabra": "Suena",
+                    "cosa": "vendedor",
+                    "muestra": "vendedor haciendo gestos persuasivos con las manos",
+                    "plano": "primer_plano",
+                    "camara": "seguir",
+                    "emocion": "enojo",
+                    "luz": "dia"
+                },
+                {
+                    "palabra": "deuda",
+                    "cosa": "recibo",
+                    "muestra": "contrato doblado con letras pequeñas ilegibles",
+                    "plano": "hombro",
+                    "camara": "acercar",
+                    "emocion": "susto",
+                    "luz": "tension"
+                },
+                {
+                    "palabra": "compa.",
+                    "cosa": "ojos",
+                    "muestra": "ojos de Tepalcate entrecerrados examinando la hoja",
+                    "plano": "detalle",
+                    "camara": "ladeada",
+                    "emocion": "desconfiado",
+                    "luz": "tension"
+                }
+            ]
+        },
+        {
+            "bloque": "2",
+            "texto": "Paso dos: saca la matemática real que te esconden.",
+            "escenario": "oficina",
+            "letrero": "Cuentas",
+            "expresion": "desconfiado",
+            "posicion": "centro",
+            "brazos": "calculadora",
+            "claves": {
+                "matemática": "morado"
+            },
+            "tomas": [
+                {
+                    "palabra": "Paso",
+                    "cosa": "calculadora",
+                    "muestra": "dedos presionando los botones de la calculadora",
+                    "plano": "al_ras",
+                    "camara": "paneo_der",
+                    "emocion": "desconfiado",
+                    "luz": "dia"
+                },
+                {
+                    "palabra": "esconden.",
+                    "cosa": "recibo",
+                    "muestra": "pagaré guardado en una carpeta oscura",
+                    "plano": "general",
+                    "camara": "alejar",
+                    "emocion": "susto",
+                    "luz": "tension"
+                }
+            ]
+        },
+        {
+            "bloque": "2",
+            "texto": "Son cincuenta y dos semanas completas firmadas en contrato.",
+            "escenario": "oficina",
+            "letrero": "Plazo Largo",
+            "expresion": "susto",
+            "posicion": "lejos_der",
+            "cifra": "52 semanas",
+            "color": "rojo",
+            "calendario": 52,
+            "brazos": "pensar",
+            "claves": {
+                "semanas": "rojo"
+            },
+            "tomas": [
+                {
+                    "palabra": "Son",
+                    "cosa": "calendario",
+                    "muestra": "hojas de calendario desprendiéndose rápidamente una tras otra",
+                    "plano": "desde_arriba",
+                    "camara": "seguir",
+                    "emocion": "susto",
+                    "luz": "tension"
+                },
+                {
+                    "palabra": "firmadas",
+                    "cosa": "candado",
+                    "muestra": "candado de metal cerrado sobre el contrato",
+                    "plano": "primer_plano",
+                    "camara": "ladeada",
+                    "emocion": "susto",
+                    "luz": "tension"
+                },
+                {
+                    "palabra": "contrato.",
+                    "cosa": "cochi",
+                    "muestra": "Tepalcate agarrándose la cabeza con preocupación",
+                    "plano": "medio",
+                    "camara": "temblor",
+                    "emocion": "shock",
+                    "luz": "tension"
+                }
+            ]
+        },
+        {
+            "bloque": "2",
+            "texto": "Doscientos cincuenta por cincuenta y dos son trece mil pesos.",
+            "escenario": "oficina",
+            "letrero": "Total Real",
+            "expresion": "sorpresa",
+            "posicion": "cerca",
+            "cifra": "$13,000",
+            "color": "amarillo",
+            "cuenta": "250 x 52 = 13,000",
+            "brazos": "arriba",
+            "claves": {
+                "trece": "amarillo"
+            },
+            "tomas": [
+                {
+                    "palabra": "Doscientos",
+                    "cosa": "calculadora",
+                    "muestra": "pantalla de calculadora marcando la multiplicación total",
+                    "plano": "detalle",
+                    "camara": "acercar",
+                    "emocion": "sorpresa",
+                    "luz": "revelacion"
+                },
+                {
+                    "palabra": "son",
+                    "cosa": "monton_recibos",
+                    "muestra": "torre de recibos semanales amontonándose en la mesa",
+                    "plano": "hombro",
+                    "camara": "paneo_izq",
+                    "emocion": "shock",
+                    "luz": "revelacion"
+                },
+                {
+                    "palabra": "pesos.",
+                    "cosa": "recibo",
+                    "muestra": "la suma final encendida en letras brillantes",
+                    "plano": "al_ras",
+                    "camara": "alejar",
+                    "emocion": "sorpresa",
+                    "luz": "revelacion"
+                }
+            ]
+        },
+        {
+            "bloque": "2",
+            "texto": "De contado salía en ocho mil pesos en la tienda.",
+            "escenario": "tienda",
+            "letrero": "Precio Real",
+            "expresion": "desconfiado",
+            "posicion": "izquierda",
+            "cifra": "$8,000",
+            "color": "azul",
+            "objeto": "pantalla",
+            "brazos": "senalar_arriba",
+            "claves": {
+                "contado": "azul"
+            },
+            "tomas": [
+                {
+                    "palabra": "De",
+                    "cosa": "etiqueta",
+                    "muestra": "etiqueta original con el precio de contado",
+                    "plano": "general",
+                    "camara": "seguir",
+                    "emocion": "desconfiado",
+                    "luz": "dia"
+                },
+                {
+                    "palabra": "ocho",
+                    "cosa": "laptop",
+                    "muestra": "laptop cerrada junto a su caja original",
+                    "plano": "primer_plano",
+                    "camara": "acercar",
+                    "emocion": "desconfiado",
+                    "luz": "dia"
+                },
+                {
+                    "palabra": "tienda.",
+                    "cosa": "cochi",
+                    "muestra": "Tepalcate señalando la etiqueta con mirada firme",
+                    "plano": "medio",
+                    "camara": "paneo_der",
+                    "emocion": "desconfiado",
+                    "luz": "dia"
+                }
+            ]
+        },
+        {
+            "bloque": "2",
+            "texto": "Terminas regalando cinco mil pesos de puro interés al banco.",
+            "escenario": "banco",
+            "letrero": "Intereses",
+            "expresion": "enojo",
+            "posicion": "derecha",
+            "cifra": "+$5,000",
+            "color": "rojo",
+            "invitado": "cobrador",
+            "contador": {
+                "desde": 0,
+                "hasta": 5000,
+                "prefijo": "$"
+            },
+            "brazos": "abajo",
+            "claves": {
+                "interés": "rojo"
+            },
+            "tomas": [
+                {
+                    "palabra": "Terminas",
+                    "cosa": "billetes",
+                    "muestra": "fajo de billetes volando lejos de la pezuña",
+                    "plano": "hombro",
+                    "camara": "temblor",
+                    "emocion": "enojo",
+                    "luz": "tension"
+                },
+                {
+                    "palabra": "pesos",
+                    "cosa": "cobrador",
+                    "muestra": "cobrador sonriendo mientras anota en su libreta",
+                    "plano": "detalle",
+                    "camara": "acercar",
+                    "emocion": "enojo",
+                    "luz": "tension"
+                },
+                {
+                    "palabra": "banco.",
+                    "cosa": "recibo",
+                    "muestra": "desglose de intereses cobrados en marcado rojo",
+                    "plano": "desde_arriba",
+                    "camara": "alejar",
+                    "emocion": "enojo",
+                    "luz": "tension"
+                }
+            ]
+        },
+        {
+            "bloque": "2",
+            "texto": "Con esa lana tirada te comprabas otra cosa buena.",
+            "escenario": "calle",
+            "letrero": "Tu Dinero",
+            "expresion": "risa",
+            "posicion": "lejos_izq",
+            "objeto": "billetes_salen",
+            "brazos": "cargar",
+            "claves": {
+                "tirada": "naranja"
+            },
+            "tomas": [
+                {
+                    "palabra": "Con",
+                    "cosa": "billetes",
+                    "muestra": "varios billetes de quinientos pesos en la pezuña",
+                    "plano": "al_ras",
+                    "camara": "acercar",
+                    "emocion": "risa",
+                    "luz": "dia"
+                },
+                {
+                    "palabra": "buena.",
+                    "cosa": "monton_cajas",
+                    "muestra": "cajas de productos nuevos apiladas ordenadamente",
+                    "plano": "general",
+                    "camara": "alejar",
+                    "emocion": "satisfecho",
+                    "luz": "dia"
+                }
+            ]
+        },
+        {
+            "bloque": "3",
+            "texto": "Paso tres: cambia el juego y guarda tu propio dinero.",
+            "escenario": "mercado",
+            "letrero": "Plan Sabio",
+            "expresion": "satisfecho",
+            "posicion": "centro",
+            "invitado": "tia",
+            "brazos": "senalar_abajo",
+            "claves": {
+                "guarda": "verde"
+            },
+            "tomas": [
+                {
+                    "palabra": "Paso",
+                    "cosa": "sobre",
+                    "muestra": "sobre de papel donde se guarda dinero en efectivo",
+                    "plano": "primer_plano",
+                    "camara": "seguir",
+                    "emocion": "satisfecho",
+                    "luz": "calida_recuerdo"
+                },
+                {
+                    "palabra": "juego",
+                    "cosa": "tia",
+                    "muestra": "la tía asintiendo con aprobación y sonriendo",
+                    "plano": "hombro",
+                    "camara": "paneo_der",
+                    "emocion": "satisfecho",
+                    "luz": "calida_recuerdo"
+                },
+                {
+                    "palabra": "dinero.",
+                    "cosa": "pezuna",
+                    "muestra": "pezuña guardando billetes dentro del sobre",
+                    "plano": "detalle",
+                    "camara": "acercar",
+                    "emocion": "satisfecho",
+                    "luz": "calida_recuerdo"
+                }
+            ]
+        },
+        {
+            "bloque": "3",
+            "texto": "Junta esos doscientos cincuenta pesos cada semana en tu alcancía.",
+            "escenario": "casa",
+            "letrero": "Mi Alcancía",
+            "expresion": "satisfecho",
+            "posicion": "lejos_der",
+            "cifra": "$250 a la semana",
+            "color": "verde",
+            "objeto": "monedas_entran",
+            "brazos": "abajo",
+            "claves": {
+                "alcancía": "verde"
+            },
+            "tomas": [
+                {
+                    "palabra": "Junta",
+                    "cosa": "ranura",
+                    "muestra": "moneda metálica cayendo por la ranura del marranito",
+                    "plano": "desde_arriba",
+                    "camara": "acercar",
+                    "emocion": "satisfecho",
+                    "luz": "dia"
+                },
+                {
+                    "palabra": "pesos",
+                    "cosa": "monedas",
+                    "muestra": "monedas organizadas en pequeñas torres",
+                    "plano": "al_ras",
+                    "camara": "ladeada",
+                    "emocion": "satisfecho",
+                    "luz": "dia"
+                },
+                {
+                    "palabra": "alcancía.",
+                    "cosa": "cochi",
+                    "muestra": "Tepalcate observando el ahorro con tranquilidad",
+                    "plano": "medio",
+                    "camara": "alejar",
+                    "emocion": "satisfecho",
+                    "luz": "dia"
+                }
+            ]
+        },
+        {
+            "bloque": "3",
+            "texto": "En treinta y dos semanas ya juntaste los ocho mil.",
+            "escenario": "casa",
+            "letrero": "Meta Lograda",
+            "expresion": "risa",
+            "posicion": "cerca",
+            "cifra": "32 semanas",
+            "color": "verde",
+            "calendario": 32,
+            "brazos": "arriba",
+            "claves": {
+                "juntaste": "verde"
+            },
+            "tomas": [
+                {
+                    "palabra": "En",
+                    "cosa": "calendario",
+                    "muestra": "hoja del calendario marcando la semana treinta y dos",
+                    "plano": "general",
+                    "camara": "paneo_izq",
+                    "emocion": "risa",
+                    "luz": "revelacion"
+                },
+                {
+                    "palabra": "semanas",
+                    "cosa": "monton_monedas",
+                    "muestra": "marranito repleto rodeado de fajos de billetes",
+                    "plano": "primer_plano",
+                    "camara": "acercar",
+                    "emocion": "satisfecho",
+                    "luz": "revelacion"
+                },
+                {
+                    "palabra": "mil.",
+                    "cosa": "billetes",
+                    "muestra": "fajo de billetes completo listo para usar",
+                    "plano": "hombro",
+                    "camara": "alejar",
+                    "emocion": "risa",
+                    "luz": "revelacion"
+                }
+            ]
+        },
+        {
+            "bloque": "3",
+            "texto": "Pagas de contado y te ahorras veinte semanas de abonos.",
+            "escenario": "tienda",
+            "letrero": "Pago Único",
+            "expresion": "satisfecho",
+            "posicion": "izquierda",
+            "invitado": "vendedor",
+            "brazos": "cadera",
+            "claves": {
+                "ahorras": "verde"
+            },
+            "tomas": [
+                {
+                    "palabra": "Pagas",
+                    "cosa": "pezuna",
+                    "muestra": "pezuña entregando el pago en efectivo exacto",
+                    "plano": "detalle",
+                    "camara": "seguir",
+                    "emocion": "satisfecho",
+                    "luz": "dia"
+                },
+                {
+                    "palabra": "contado",
+                    "cosa": "laptop",
+                    "muestra": "laptop empacada entregada directamente en caja",
+                    "plano": "al_ras",
+                    "camara": "paneo_der",
+                    "emocion": "risa",
+                    "luz": "dia"
+                },
+                {
+                    "palabra": "abonos.",
+                    "cosa": "vendedor",
+                    "muestra": "vendedor entregando la nota de pagado",
+                    "plano": "medio",
+                    "camara": "acercar",
+                    "emocion": "satisfecho",
+                    "luz": "dia"
+                }
+            ]
+        },
+        {
+            "bloque": "3",
+            "texto": "Así no le regalas tus ganancias a la tienda departamental.",
+            "escenario": "calle",
+            "letrero": "Libertad",
+            "expresion": "satisfecho",
+            "posicion": "derecha",
+            "objeto": "monedas_caen",
+            "brazos": "cargar",
+            "claves": {
+                "ganancias": "verde"
+            },
+            "tomas": [
+                {
+                    "palabra": "Así",
+                    "cosa": "llave",
+                    "muestra": "llave dorada abriendo un candado simbólico",
+                    "plano": "desde_arriba",
+                    "camara": "acercar",
+                    "emocion": "satisfecho",
+                    "luz": "dia"
+                },
+                {
+                    "palabra": "tienda",
+                    "cosa": "puerta",
+                    "muestra": "puerta de la tienda cerrándose a lo lejos",
+                    "plano": "general",
+                    "camara": "paneo_izq",
+                    "emocion": "satisfecho",
+                    "luz": "dia"
+                }
+            ]
+        },
+        {
+            "bloque": "remate",
+            "texto": "El abono pequeñito solo es el cebo del gancho.",
+            "escenario": "noche",
+            "letrero": "Alerta",
+            "expresion": "enojo",
+            "posicion": "asomado",
+            "brazos": "senalar_arriba",
+            "claves": {
+                "cebo": "naranja"
+            },
+            "tomas": [
+                {
+                    "palabra": "El",
+                    "cosa": "etiqueta",
+                    "muestra": "etiqueta con anzuelo dibujado sutilmente",
+                    "plano": "primer_plano",
+                    "camara": "seguir",
+                    "emocion": "enojo",
+                    "luz": "tension"
+                },
+                {
+                    "palabra": "gancho.",
+                    "cosa": "recibo",
+                    "muestra": "recibo colgando de un gancho de metal",
+                    "plano": "hombro",
+                    "camara": "temblor",
+                    "emocion": "susto",
+                    "luz": "tension"
+                }
+            ]
+        },
+        {
+            "bloque": "remate",
+            "texto": "El total completo es el golpe que te deja temblando.",
+            "escenario": "noche",
+            "letrero": "Cuidado",
+            "expresion": "susto",
+            "posicion": "centro",
+            "brazos": "tapar_ojos",
+            "claves": {
+                "golpe": "rojo"
+            },
+            "tomas": [
+                {
+                    "palabra": "El",
+                    "cosa": "ojos",
+                    "muestra": "ojos de Tepalcate abriéndose desmesuradamente",
+                    "plano": "detalle",
+                    "camara": "acercar",
+                    "emocion": "shock",
+                    "luz": "noche"
+                },
+                {
+                    "palabra": "temblando.",
+                    "cosa": "recibo",
+                    "muestra": "cifra final resaltada con marcador rojo fosforescente",
+                    "plano": "al_ras",
+                    "camara": "ladeada",
+                    "emocion": "susto",
+                    "luz": "noche"
+                }
+            ]
+        },
+        {
+            "bloque": "ticket",
+            "texto": "Guarda la cuenta del Tepalcate para no caer en trampas.",
+            "escenario": "oficina",
+            "letrero": "",
+            "expresion": "satisfecho",
+            "posicion": "cerca",
+            "brazos": "abajo",
+            "claves": {
+                "cuenta": "amarillo"
+            },
+            "tomas": [
+                {
+                    "palabra": "Guarda",
+                    "cosa": "ticket",
+                    "muestra": "ticket La cuenta del Tepalcate saliendo de la impresora",
+                    "plano": "hombro",
+                    "camara": "paneo_der",
+                    "emocion": "satisfecho",
+                    "luz": "dia"
+                },
+                {
+                    "palabra": "para",
+                    "cosa": "recibo",
+                    "muestra": "hoja con la comparación del ahorro bien desglosada",
+                    "plano": "primer_plano",
+                    "camara": "seguir",
+                    "emocion": "satisfecho",
+                    "luz": "dia"
+                },
+                {
+                    "palabra": "trampas.",
+                    "cosa": "laptop",
+                    "muestra": "laptop encendida sobre el mostrador de la tienda",
+                    "plano": "medio",
+                    "camara": "acercar",
+                    "emocion": "satisfecho",
+                    "luz": "dia"
+                }
+            ]
+        },
+        {
+            "bloque": "firma",
+            "texto": "Cuida el varo, que el varo no te cuida a ti.",
+            "escenario": "noche",
+            "letrero": "",
+            "expresion": "risa",
+            "posicion": "asomado",
+            "brazos": "abajo",
+            "claves": {
+                "cuida": "verde"
+            },
+            "tomas": [
+                {
+                    "palabra": "Cuida",
+                    "cosa": "cochi",
+                    "muestra": "Tepalcate guiñando el ojo con picardía a la cámara",
+                    "plano": "primer_plano",
+                    "camara": "acercar",
+                    "emocion": "risa",
+                    "luz": "noche"
+                },
+                {
+                    "palabra": "ti.",
+                    "cosa": "monedas",
+                    "muestra": "moneda girando sobre la mesa hasta quedar plana",
+                    "plano": "general",
+                    "camara": "alejar",
+                    "emocion": "risa",
+                    "luz": "noche"
+                }
+            ]
+        }
+    ],
+    "ticket": {
+        "concepto": "Laptop en 52 pagos semanales",
+        "contado": 8000,
+        "abonos": 13000
+    },
+    "fuentes": [
+        {
+            "dato": "250 x 52 = 13,000",
+            "fuente": "Operación aritmética del ejemplo"
+        },
+        {
+            "dato": "8,000 / 250 = 32 semanas",
+            "fuente": "Operación aritmética del ejemplo"
+        },
+        {
+            "dato": "13,000 - 8,000 = 5,000 de intereses",
+            "fuente": "Operación aritmética del ejemplo"
+        }
+    ],
+    "descripcion": "¿Cuánto pagaste en total por lo último que sacaste a abonos? Cuida el varo, que el varo no te cuida a ti.",
+    "hashtags": [
+        "#finanzaspersonales",
+        "#mexico",
+        "#abonoschiquitos",
+        "#ahorro",
+        "#credito"
+    ]
+}
