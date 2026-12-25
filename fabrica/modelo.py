@@ -1,6 +1,6 @@
 """Obreros que usan modelo (guionista). Solo trabajan si existe la llave GEMINI_API_KEY."""
 import json, os, time, urllib.error, urllib.request
-from . import tomas as tomas_mod
+from . import comedia, tomas as tomas_mod
 
 BASE = "https://generativelanguage.googleapis.com/v1beta"
 
@@ -66,7 +66,7 @@ def _pedir(prompt, ajustes, que="guion"):
 
 def escribir_guion(tema, ajustes, raiz, correcciones=None, anterior=None, formato="abonos", notas_jefe=None):
     p, t, g = ajustes["personaje"], ajustes["tono"], ajustes["guion"]
-    ejemplo = open(raiz / "guiones" / ("ejemplo-historia.json" if formato == "historia" else "ejemplo.json"), encoding="utf-8").read()
+    ejemplo = open(raiz / "guiones" / {"historia": "ejemplo-historia.json", "comedia": "ejemplo-comedia.json"}.get(formato, "ejemplo.json"), encoding="utf-8").read()
     usados = sorted(f.stem for f in (raiz / "historial").glob("*.json"))[-30:]
     prompt = f"""Eres el guionista de una fábrica de videos verticales para TikTok en México.
 Personaje narrador: {p['nombre']}. Personalidad: {p['personalidad']}.
@@ -128,9 +128,37 @@ Los "bloque" siguen igual (gancho, 1, 2, 3, remate, ticket, firma) para que el s
 La historia puede ser inventada como ejemplo, pero las cifras deben ser verdaderas o aritmética comprobable; anota "aviso" si los precios son ilustrativos.
 Agrega al JSON el campo "formato": "historia".
 """
+    if formato == "comedia":
+        prompt += f"""
+FORMATO "COMEDIA" (manda sobre lo anterior donde choque). Es un SKETCH: Tepalcate platica con UN invitado que le contesta. Nadie da clase; la cuenta sale de la discusión.
+LA PREMISA es lo más importante. Una sola idea absurda, que se entienda en 3 segundos, y todo el sketch la exprime hasta el final.
+ Piensa primero cinco premisas, descarta las que ya hayas visto en otro lado y quédate con la más rara que siga siendo clara. Sirven las que:
+ ponen a alguien a decir la verdad que nunca se dice, tratan una deuda como si fuera otra cosa (un noviazgo, una mascota, un fantasma, un parto, una boda, un examen),
+ ponen a un objeto o a un trámite a portarse como persona, o llevan una costumbre mexicana al extremo.
+ El ejemplo de abajo (un vendedor que no puede mentir) YA SE USÓ: copia su ritmo y su forma, nunca su premisa, sus chistes ni su remate.
+CÓMO SE HACE REÍR:
+- El chiste está en la RESPUESTA: uno pregunta algo normal y el otro contesta algo horrible con toda naturalidad. Frases cortas; la palabra chistosa va al final.
+- Detalles concretos, no generalidades: "los veo llorando en el estacionamiento" y no "luego se arrepienten".
+- Escala: cada vuelta es peor que la anterior. Siembra un detalle al principio y hazlo regresar en el remate.
+- El remate voltea la situación (el que se burlaba también debe, el cobrador pide fiado). Nada de moraleja: la lección va escondida en el chiste.
+- Prohibido: explicar el chiste, frases de motivación, chistes de suegras, burlarse de quien no tiene dinero, memes ya vistos.
+CÓMO SE ESCRIBE:
+- Entre 160 y 195 palabras, en 18 a 23 escenas. Cada escena es UNA réplica de 3 a 13 palabras. Es diálogo hablado: nada de "Paso uno:".
+- "bloque" es solo una etiqueta: la primera escena "gancho" (Tepalcate le cuenta la premisa al espectador, máximo 10 palabras); luego "1" (la oferta), "2" (la cuenta que duele) y "3" (la salida), cada uno con una "cifra";
+  después "remate", una escena "ticket", otra "remate" con el último chiste, y la "firma" con su texto exacto, dicha por Tepalcate.
+- "habla" en cada escena: "tepalcate" o el invitado: {', '.join(comedia.QUIENES[1:])}. Uno solo en todo el video; el invitado dice de 8 a 13 escenas. "invitado" va igual en todas, menos en la firma.
+- "actua" en cada escena: cómo se dice, en inglés y entre corchetes, por ejemplo [whispers, conspiratorial], [shouting with joy, like a game show host], [deadpan], [voice breaking]. Cambia mucho de una frase a otra.
+- "gag": de 5 a 7 escenas, por lo menos 4 distintos, nunca en dos escenas seguidas. Los que existen:
+{comedia.lista_para_guionista()}
+  "grillos", "telenovela" y "desmayo" ocurren en silencio DESPUÉS de la frase: ponlos tras el chiste más fuerte. En los otros, "gag_palabra" es la palabra donde empiezan. "cuernos" solo cuando habla el invitado; "ojos_saltones" y "vapor" solo cuando habla Tepalcate.
+- "premisa": la idea en una frase. "cartel": {{"grande": "2 a 4 palabras", "chico": "2 a 4 palabras"}}, el letrero del primer segundo.
+- Las cuentas son un ejemplo: anota "aviso". Mismos precios en todo el sketch, operación exacta (abono por semanas = total) y el "ticket" con esos números.
+- De 36 a 48 tomas (1 o 2 por escena). Quien habla se ve; la reacción del otro también es chiste: enséñala. Usa "medio" y "general" para verlos juntos y "primer_plano" para la cara.
+- Agrega al JSON "formato": "comedia".
+"""
     prompt += f"""
-TOMAS (obligatorio en todos los formatos): cada escena lleva "tomas", una lista de 2 a 4 tomas que ENSEÑAN LITERAL lo que se dice.
-Entre todas, de 45 a 70 tomas. Cada toma dura de 1.2 a 2.2 s (unas 3 a 6 palabras de voz).
+TOMAS (obligatorio en todos los formatos): cada escena lleva "tomas", una lista de {"1 o 2" if formato == "comedia" else "2 a 4"} tomas que ENSEÑAN LITERAL lo que se dice.
+Entre todas, de {"36 a 48" if formato == "comedia" else "45 a 70"} tomas. Cada toma dura de 1.2 a 2.2 s (unas 3 a 6 palabras de voz).
 Campos de cada toma:
  "palabra": la palabra de la frase donde empieza la toma (escrita igual que en "texto"; la primera toma empieza en la primera palabra).
  "cosa": una de esta biblioteca (si no existe, usa la más parecida):
@@ -160,22 +188,34 @@ Versión anterior: {json.dumps(anterior, ensure_ascii=False)}
     return _pedir(prompt, ajustes)
 
 
-def jefe(g, resumen, ajustes):
-    """El jefe califica el guion, antes de grabar la voz, en lo que no se puede medir con código."""
-    prompt = f"""Eres el jefe de calidad de una fábrica de videos de TikTok en México. Revisa el guion y la lista de tomas.
-Califica de 1 a 10 lo que el código no puede medir:
-- ¿El gancho abre una pregunta que obliga a quedarse?
+_CRITERIOS = """- ¿El gancho abre una pregunta que obliga a quedarse?
 - ¿El misterio sembrado se resuelve en la revelación?
 - ¿Cada toma enseña literal lo que dice la frase?
 - ¿El regreso cambia el sentido del gancho?
 - ¿Las cifras son creíbles y no exageran? (marca cualquier cifra dudosa)
 - ¿El tono es de compa que regaña con cariño, sin humillar?
-- ¿La última frase antes de la firma conecta con el gancho, para que den ganas de verlo otra vez?
+- ¿La última frase antes de la firma conecta con el gancho, para que den ganas de verlo otra vez?"""
+_HUMOR = """- ¿Da risa de verdad? Cuenta los chistes que harían reír en voz alta a alguien cansado en el camión: con menos de 4, no pasa de 7.
+- ¿La premisa es original y se entiende en 3 segundos? Si se parece a un chiste que ya circula, no pasa de 7.
+- ¿Las respuestas sorprenden, son concretas y terminan en la palabra chistosa?
+- ¿Cada vuelta es peor que la anterior y el remate regresa algo sembrado al principio?
+- ¿Suena a dos personas platicando en México y no a un comercial ni a una clase?
+- ¿Los gags caen en el chiste correcto y la reacción del otro se ve?
+- ¿Sale la cuenta completa, correcta y clara, sin sermón? (marca cualquier cifra dudosa)
+- ¿Se ríe de los abonos y de sus trampas, nunca de quien no tiene dinero?"""
+
+
+def jefe(g, resumen, ajustes):
+    """El jefe califica el guion, antes de grabar la voz, en lo que no se puede medir con código."""
+    criterios = _HUMOR if g.get("formato") == "comedia" else _CRITERIOS
+    prompt = f"""Eres el jefe de calidad de una fábrica de videos de TikTok en México. Revisa el guion y la lista de tomas.
+Califica de 1 a 10 lo que el código no puede medir:
+{criterios}
 En "mejorar" di qué frase cambiar y escribe cómo quedaría. Un 9 es un guion que publicarías hoy sin tocarlo; no regales puntos.
 En "cifras_dudosas" pon solo números equivocados o exagerados, no los que ya están bien calculados.
 Devuelve solo JSON: {{"calificacion": 1-10, "bien": ["..."], "mejorar": ["..."], "cifras_dudosas": ["..."]}}
 Guion: {json.dumps({k: v for k, v in g.items() if k != "escenas"}, ensure_ascii=False)}
-Frases: {json.dumps([e["texto"] for e in g["escenas"]], ensure_ascii=False)}
+Frases: {json.dumps([(e["habla"] + ": " if e.get("habla") else "") + e["texto"] + (f" ({e['gag']})" if e.get("gag") else "") for e in g["escenas"]], ensure_ascii=False)}
 Tomas: {json.dumps(resumen, ensure_ascii=False)}
 """
     return _pedir(prompt, ajustes, "revisión del jefe")

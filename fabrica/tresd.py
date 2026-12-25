@@ -1088,7 +1088,7 @@ def poner_invitado(I, e, tl, t, cx):
             g["raiz"].location = LEJOS
             continue
         lado = 1 if cx <= 0 else -1
-        gx = lado * 1.55
+        gx = lado * (1.2 if e.get("habla") else 1.55)      # en el sketch platican de cerca
         if not e["invitado_sigue"]:
             gx = lerp(lado * 6, gx, rebote(tl / 0.4))
         g["raiz"].location = (gx, 0.5, 0.05 * abs(math.sin(t * 5)))
@@ -2473,7 +2473,7 @@ def ensayar(M):
             aj["f"] *= 1.09
             vistas = ver()
         if abierto and aj["f"] == 1.0:                  # y acercarse si sobra piso: lo que se cuenta llena el cuadro
-            llena = 0.7 if tk["plano"] == "general" else 0.84
+            llena = 0.7 if tk["plano"] == "general" and plan.get("formato") != "comedia" else 0.84
             for _ in range(10):
                 antes, aj["f"] = (aj["f"], vistas), aj["f"] * 0.94
                 vistas = ver()

@@ -210,8 +210,8 @@
    "tomas": [
     {
      "palabra": "Ah",
-     "cosa": "cochi",
-     "muestra": "Tepalcate confiado y sonriente",
+     "cosa": "laptop",
+     "muestra": "Tepalcate confiado junto a la laptop",
      "plano": "medio",
      "camara": "acercar",
      "emocion": "satisfecho",
@@ -377,7 +377,7 @@
      "palabra": "¡Felicidades!",
      "cosa": "vendedor",
      "muestra": "vendedor aplaudiendo",
-     "plano": "medio",
+     "plano": "general",
      "camara": "acercar",
      "emocion": "shock",
      "luz": "dia"
