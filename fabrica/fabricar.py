@@ -18,6 +18,15 @@ def _tabla(resultados):
     return "\n".join(f)
 
 
+def siguiente_pendiente():
+    """El primer guion de guiones/pendientes que todavía no tiene video en el historial."""
+    hechos = [f.stem[11:] for f in (RAIZ / "historial").glob("*.json")]
+    for f in sorted((RAIZ / "guiones" / "pendientes").glob("*.json")):
+        if _slug(json.loads(f.read_text(encoding="utf-8"))["titulo"]) not in hechos:
+            return f
+    return None
+
+
 def preparar(g, textos=True):
     """Arregla lo que no necesita al modelo: cifras que contradicen a la voz y "ocho cientos" separado."""
     if textos:                                     # con la voz ya grabada las palabras no se tocan
@@ -128,6 +137,10 @@ def main():
     # 1 y 2. Tema y guion
     if a.guion:
         g, origen = json.load(open(a.guion, encoding="utf-8")), "archivo"
+    elif not a.tema and siguiente_pendiente():      # guiones ya revisados que esperan su turno
+        f = siguiente_pendiente()
+        print(f"[Guion] uso el que estaba pendiente: {f.name}")
+        g, origen = json.load(open(f, encoding="utf-8")), "archivo"
     elif modelo.disponible():
         g, origen = None, "modelo"
     else:
@@ -142,7 +155,7 @@ def main():
     else:
         notas_numeros = preparar(g, textos=not a.voz)
         aprobado = etapa("Guion", "Supervisor de guion", supervisores.guion(g, ajustes, estandares))
-        jefe = calificar(g, ajustes) if aprobado else None
+        jefe = calificar(g, ajustes) if aprobado and not a.voz else None      # con la voz ya grabada no hay nada que reescribir
         vueltas_jefe = [jefe] if jefe else []
 
     hoy = datetime.datetime.now().strftime("%Y-%m-%d")

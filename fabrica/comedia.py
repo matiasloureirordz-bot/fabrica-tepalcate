@@ -50,6 +50,13 @@ def ordenar(guion):
             e.pop("gag", None)
         if e.get("bloque") not in ("ticket", "firma"):
             e["invitado"] = e["habla"] if e["habla"] != "tepalcate" else (e.get("invitado") if e.get("invitado") in QUIENES[1:] else pareja)
+    letrero, callada = "La cuenta", False
+    for e in guion["escenas"]:                  # lo que al guionista se le olvida seguido
+        if e.get("bloque") not in ("ticket", "firma"):
+            letrero = e["letrero"] = e.get("letrero") or letrero
+        if callada and silencio(e):
+            e.pop("gag")                        # dos silencios seguidos matan el ritmo
+        callada = bool(silencio(e))
     return guion
 
 

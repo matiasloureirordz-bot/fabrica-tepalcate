@@ -1,0 +1,688 @@
+{
+ "titulo": "Mi cobrador se quiere casar conmigo",
+ "formato": "comedia",
+ "premisa": "Un cobrador en moto visita a Tepalcate y trata una deuda de celular como si fuera un matrimonio de cincuenta y dos semanas.",
+ "tema": "Un celular a crédito semanal contra comprarlo de contado",
+ "aviso": "Los precios son un ejemplo con aritmética comprobable, no los de una tienda real.",
+ "cartel": {
+  "grande": "SE QUIERE CASAR",
+  "chico": "MI COBRADOR"
+ },
+ "escenas": [
+  {
+   "bloque": "gancho",
+   "habla": "tepalcate",
+   "actua": "[whispers, conspiratorial]",
+   "texto": "Mi cobrador cree que esta deuda es un noviazgo, compa.",
+   "escenario": "casa",
+   "letrero": "En la puerta",
+   "expresion": "desconfiado",
+   "posicion": "centro",
+   "brazos": "senalar_abajo",
+   "invitado": "cobrador",
+   "claves": {
+    "noviazgo": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Mi",
+     "cosa": "cobrador",
+     "muestra": "el cobrador mirando con amor a la cámara",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    },
+    {
+     "palabra": "deuda",
+     "cosa": "celular",
+     "muestra": "el celular que se compró a crédito",
+     "plano": "detalle",
+     "camara": "quieta",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "cobrador",
+   "actua": "[madly in love, sing-song]",
+   "texto": "¡Mi amor! Ya vine por mis doscientos pesos de la semana.",
+   "escenario": "casa",
+   "letrero": "El cobro",
+   "expresion": "risa",
+   "posicion": "derecha",
+   "invitado": "cobrador",
+   "cifra": "$200 semanales",
+   "color": "azul",
+   "claves": {
+    "amor": "naranja"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Mi",
+     "cosa": "cobrador",
+     "muestra": "el cobrador sonriendo con su casco puesto",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "risa",
+     "luz": "dia"
+    },
+    {
+     "palabra": "doscientos",
+     "cosa": "recibo",
+     "muestra": "el recibo con el abono marcado",
+     "plano": "detalle",
+     "camara": "seguir",
+     "emocion": "sorpresa",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "tepalcate",
+   "actua": "[annoyed]",
+   "texto": "¿Otra vez aquí? Apenas saqué este celular ayer.",
+   "escenario": "casa",
+   "letrero": "La visita",
+   "expresion": "enojo",
+   "posicion": "izquierda",
+   "brazos": "cadera",
+   "invitado": "cobrador",
+   "claves": {
+    "celular": "azul"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Otra",
+     "cosa": "cochi",
+     "muestra": "Tepalcate con cara de pocos amigos",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "enojo",
+     "luz": "dia"
+    },
+    {
+     "palabra": "celular",
+     "cosa": "celular",
+     "muestra": "Tepalcate sosteniendo el celular nuevo",
+     "plano": "hombro",
+     "camara": "alejar",
+     "emocion": "enojo",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "cobrador",
+   "actua": "[flirty, deep voice]",
+   "texto": "De contado eran seis mil, pero yo buscaba algo serio.",
+   "escenario": "casa",
+   "letrero": "Precio real",
+   "expresion": "satisfecho",
+   "posicion": "derecha",
+   "invitado": "cobrador",
+   "cifra": "$6,000",
+   "color": "azul",
+   "gag": "cuernos",
+   "claves": {
+    "contado": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "De",
+     "cosa": "etiqueta",
+     "muestra": "etiqueta del precio de contado",
+     "plano": "al_ras",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    },
+    {
+     "palabra": "yo",
+     "cosa": "cobrador",
+     "muestra": "cobrador guiñando un ojo a la cámara",
+     "plano": "primer_plano",
+     "camara": "seguir",
+     "emocion": "risa",
+     "luz": "dia"
+    }
+   ],
+   "gag_palabra": "serio"
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[suspicious, nervous]",
+   "texto": "¿Y cuánto va a durar esta relación?",
+   "escenario": "casa",
+   "letrero": "El plazo",
+   "expresion": "desconfiado",
+   "posicion": "centro",
+   "brazos": "pensar",
+   "invitado": "cobrador",
+   "claves": {
+    "durar": "morado"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Y",
+     "cosa": "cochi",
+     "muestra": "Tepalcate nervioso junto al cobrador",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "cobrador",
+   "actua": "[dramatic, passionate]",
+   "texto": "Cincuenta y dos hermosas semanas... ¡hasta que el último pagaré nos separe!",
+   "escenario": "casa",
+   "letrero": "El contrato",
+   "expresion": "satisfecho",
+   "posicion": "cerca",
+   "invitado": "cobrador",
+   "cifra": "52 semanas",
+   "color": "rojo",
+   "calendario": 52,
+   "claves": {
+    "pagaré": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Cincuenta",
+     "cosa": "calendario",
+     "muestra": "las hojas del calendario volando rápido",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "sorpresa",
+     "luz": "dia"
+    },
+    {
+     "palabra": "último",
+     "cosa": "cobrador",
+     "muestra": "el cobrador jurando con la mano en el pecho",
+     "plano": "primer_plano",
+     "camara": "seguir",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[counting, then screaming in shock]",
+   "texto": "Doscientos por cincuenta y dos... ¡son diez mil cuatrocientos pesos!",
+   "escenario": "casa",
+   "letrero": "La cuenta",
+   "expresion": "susto",
+   "posicion": "izquierda",
+   "brazos": "calculadora",
+   "invitado": "cobrador",
+   "cifra": "$10,400",
+   "color": "rojo",
+   "cuenta": "200 x 52 = 10,400",
+   "gag": "ojos_saltones",
+   "gag_palabra": "diez",
+   "claves": {
+    "cuatrocientos": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "Doscientos",
+     "cosa": "calculadora",
+     "muestra": "pantalla de la calculadora mostrando la suma",
+     "plano": "desde_arriba",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    },
+    {
+     "palabra": "¡son",
+     "cosa": "ojos",
+     "muestra": "ojos de Tepalcate saltando de los lentes",
+     "plano": "primer_plano",
+     "camara": "temblor",
+     "emocion": "shock",
+     "luz": "tension"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "cobrador",
+   "actua": "[sweet, condescending]",
+   "texto": "Claro, mi cielo. ¿Quién crees que paga la luna de miel?",
+   "escenario": "casa",
+   "letrero": "Romance",
+   "expresion": "risa",
+   "posicion": "derecha",
+   "invitado": "cobrador",
+   "claves": {
+    "miel": "naranja"
+   },
+   "tomas": [
+    {
+     "palabra": "Claro",
+     "cosa": "cobrador",
+     "muestra": "el cobrador enamorado",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    },
+    {
+     "palabra": "paga",
+     "cosa": "recibo",
+     "muestra": "el pagaré con el total",
+     "plano": "detalle",
+     "camara": "alejar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[furious, shouting]",
+   "texto": "¡Cuatro mil cuatrocientos varos nomás de puro aire, encajoso!",
+   "escenario": "casa",
+   "letrero": "El robo",
+   "expresion": "enojo",
+   "posicion": "cerca",
+   "brazos": "arriba",
+   "invitado": "cobrador",
+   "cifra": "+$4,400",
+   "color": "rojo",
+   "gag": "vapor",
+   "gag_palabra": "¡Cuatro",
+   "claves": {
+    "encajoso": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Cuatro",
+     "cosa": "cochi",
+     "muestra": "vapor saliendo de las orejas de Tepalcate",
+     "plano": "primer_plano",
+     "camara": "temblor",
+     "emocion": "enojo",
+     "luz": "tension"
+    },
+    {
+     "palabra": "encajoso!",
+     "cosa": "celular",
+     "muestra": "el celular colocado sobre los billetes",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "enojo",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "cobrador",
+   "actua": "[shrugging, calm]",
+   "texto": "Es para la gasolina. ¿O creías que te visito gratis?",
+   "escenario": "casa",
+   "letrero": "Gasolina",
+   "expresion": "desconfiado",
+   "posicion": "lejos_der",
+   "invitado": "cobrador",
+   "claves": {
+    "gasolina": "naranja"
+   },
+   "tomas": [
+    {
+     "palabra": "Es",
+     "cosa": "moto",
+     "muestra": "la moto con el tanque medio vacío",
+     "plano": "al_ras",
+     "camara": "seguir",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    },
+    {
+     "palabra": "creías",
+     "cosa": "cobrador",
+     "muestra": "el cobrador encogiéndose de hombros tranquilo",
+     "plano": "medio",
+     "camara": "paneo_izq",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "tepalcate",
+   "actua": "[smug, having an idea]",
+   "texto": "¿Y si junto esos doscientos pesos en una alcancía?",
+   "escenario": "casa",
+   "letrero": "El plan",
+   "expresion": "satisfecho",
+   "posicion": "centro",
+   "invitado": "cobrador",
+   "objeto": "monedas_entran",
+   "claves": {
+    "junto": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Y",
+     "cosa": "ranura",
+     "muestra": "monedas cayendo dentro de la alcancía",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    },
+    {
+     "palabra": "alcancía",
+     "cosa": "cochi",
+     "muestra": "Tepalcate sonriendo con orgullo",
+     "plano": "primer_plano",
+     "camara": "seguir",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "cobrador",
+   "actua": "[gasping in horror, melodramatic]",
+   "texto": "¡Ni lo pienses! Estarías rompiendo nuestro nidito de amor.",
+   "escenario": "casa",
+   "letrero": "Traición",
+   "expresion": "susto",
+   "posicion": "derecha",
+   "invitado": "cobrador",
+   "gag": "telenovela",
+   "claves": {
+    "rompiendo": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Ni",
+     "cosa": "cobrador",
+     "muestra": "primer plano dramático del cobrador sufriendo",
+     "plano": "primer_plano",
+     "camara": "temblor",
+     "emocion": "susto",
+     "luz": "tension"
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "tepalcate",
+   "actua": "[clever, showing math]",
+   "texto": "En treinta semanas compro el mismo teléfono de contado.",
+   "escenario": "casa",
+   "letrero": "Ahorro",
+   "expresion": "satisfecho",
+   "posicion": "izquierda",
+   "brazos": "senalar_arriba",
+   "invitado": "cobrador",
+   "cifra": "30 semanas",
+   "color": "verde",
+   "calendario": 30,
+   "claves": {
+    "contado": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "En",
+     "cosa": "calendario",
+     "muestra": "el calendario marcando treinta semanas",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    },
+    {
+     "palabra": "teléfono",
+     "cosa": "monton_monedas",
+     "muestra": "torre de monedas juntadas para pagar",
+     "plano": "desde_arriba",
+     "camara": "quieta",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "cobrador",
+   "actua": "[heartbroken, about to cry]",
+   "texto": "¿Y las otras veintidós semanas, quién me va a abrazar?",
+   "escenario": "casa",
+   "letrero": "Tristeza",
+   "expresion": "desconfiado",
+   "posicion": "cerca",
+   "invitado": "cobrador",
+   "claves": {
+    "abrazar": "morado"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Y",
+     "cosa": "cobrador",
+     "muestra": "el cobrador a punto de llorar",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "sorpresa",
+     "luz": "dia"
+    },
+    {
+     "palabra": "quién",
+     "cosa": "cobrador",
+     "muestra": "los dos en la sala, incómodos",
+     "plano": "medio",
+     "camara": "quieta",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "tepalcate",
+   "actua": "[victorious, celebrating]",
+   "texto": "O sea que termino soltero, pero con celular propio.",
+   "escenario": "casa",
+   "letrero": "Libre",
+   "expresion": "satisfecho",
+   "posicion": "lejos_izq",
+   "invitado": "cobrador",
+   "claves": {
+    "soltero": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "O",
+     "cosa": "celular",
+     "muestra": "Tepalcate levantando el celular en victoria",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    },
+    {
+     "palabra": "soltero",
+     "cosa": "cochi",
+     "muestra": "Tepalcate feliz y libre",
+     "plano": "general",
+     "camara": "paneo_der",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "cobrador",
+   "actua": "[melodramatic, sobbing]",
+   "texto": "¿Y qué le digo a mi mamá? ¡Ya compró el vestido!",
+   "escenario": "casa",
+   "letrero": "Reclamo",
+   "expresion": "enojo",
+   "posicion": "derecha",
+   "invitado": "cobrador",
+   "claves": {
+    "vestido": "naranja"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Y",
+     "cosa": "cobrador",
+     "muestra": "el cobrador reclamando dolido",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "shock",
+     "luz": "dia"
+    },
+    {
+     "palabra": "mamá",
+     "cosa": "mama",
+     "muestra": "la mamá del cobrador, ilusionada",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "sorpresa",
+     "luz": "dia"
+    }
+   ],
+   "gag": "desmayo"
+  },
+  {
+   "bloque": "ticket",
+   "habla": "tepalcate",
+   "actua": "[helpful, smiling]",
+   "texto": "Mira la cuenta del Tepalcate antes de casarte a pagos.",
+   "escenario": "casa",
+   "letrero": "",
+   "expresion": "satisfecho",
+   "posicion": "centro",
+   "invitado": "cobrador",
+   "claves": {
+    "cuenta": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "Mira",
+     "cosa": "ticket",
+     "muestra": "la tira del ticket saliendo con los números",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    },
+    {
+     "palabra": "pagos",
+     "cosa": "cochi",
+     "muestra": "Tepalcate señalando la cuenta final",
+     "plano": "medio",
+     "camara": "seguir",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "cobrador",
+   "actua": "[hopeful whisper]",
+   "texto": "¿Me firmas el divorcio, o te veo el martes con flores?",
+   "escenario": "casa",
+   "letrero": "¿Divorcio?",
+   "expresion": "desconfiado",
+   "posicion": "derecha",
+   "invitado": "cobrador",
+   "gag": "grillos",
+   "claves": {
+    "divorcio": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Me",
+     "cosa": "recibo",
+     "muestra": "la hoja del pagaré con espacio para firmar",
+     "plano": "hombro",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    },
+    {
+     "palabra": "martes",
+     "cosa": "cochi",
+     "muestra": "Tepalcate mirando con desconfianza hacia la puerta",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "firma",
+   "habla": "tepalcate",
+   "actua": "[warm, advising]",
+   "texto": "Cuida el varo, que el varo no te cuida a ti.",
+   "escenario": "casa",
+   "letrero": "",
+   "expresion": "risa",
+   "posicion": "centro",
+   "brazos": "abajo",
+   "claves": {
+    "Cuida": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "Cuida",
+     "cosa": "cochi",
+     "muestra": "Tepalcate riendo despidiéndose con la mano",
+     "plano": "medio",
+     "camara": "alejar",
+     "emocion": "risa",
+     "luz": "dia"
+    },
+    {
+     "palabra": "no",
+     "cosa": "cochi",
+     "muestra": "Tepalcate guiñando a la cámara",
+     "plano": "primer_plano",
+     "camara": "quieta",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  }
+ ],
+ "ticket": {
+  "concepto": "Celular en 52 semanas de abono",
+  "contado": 6000,
+  "abonos": 10400
+ },
+ "fuentes": [
+  "200 x 52 = 10,400; 10,400 - 6,000 = 4,400 de intereses; 6,000 / 200 = 30 semanas de ahorro; 52 - 30 = 22 semanas de diferencia (ejemplo aritmético)"
+ ],
+ "descripcion": "¿Tu crédito ya duró más que tu última relación? (Cuentas de ejemplo)",
+ "hashtags": [
+  "#finanzaspersonales",
+  "#humormexicano",
+  "#abonoschiquitos",
+  "#deudas",
+  "#ahorro"
+ ]
+}

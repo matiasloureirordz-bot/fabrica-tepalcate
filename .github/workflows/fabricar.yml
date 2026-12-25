@@ -17,6 +17,10 @@ on:
         description: "vacío = comedia (sketch con dos voces); también: abonos, historia o curiosidad"
         required: false
         default: ""
+      voz:
+        description: "Etiqueta de una Entrega para usar la voz que ya se grabó (con el mismo guion)"
+        required: false
+        default: ""
       prueba_rapida:
         description: "Prueba rápida en 2D (3 minutos) para revisar guion y voz sin esperar el 3D"
         type: boolean
@@ -66,6 +70,8 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TEMA: ${{ inputs.tema }}
           GUION: ${{ inputs.guion }}
+          VOZ: ${{ inputs.voz }}
+          GH_TOKEN: ${{ github.token }}
           FABRICA_FORMATO: ${{ inputs.formato }}
           # repositorio público = máquinas gratis: sale en 3D. En privado, el diario sale en 2D para no gastar los minutos del mes
           FABRICA_ESTILO: ${{ (inputs.prueba_rapida || (github.event_name == 'schedule' && github.event.repository.private)) && '2d' || '' }}
@@ -73,6 +79,7 @@ jobs:
           set +e
           args=(--tema "$TEMA")
           if [ -n "$GUION" ]; then args=(--guion "$GUION"); fi
+          if [ -n "$VOZ" ]; then gh release download "$VOZ" -p voz.flac -p tiempos.json -D voz_lista && args+=(--voz voz_lista); fi
           if [ "$FABRICA_ESTILO" != "2d" ]; then args+=(--preparar trabajo); fi
           python -m fabrica.fabricar "${args[@]}"
           echo "codigo=$?" >> "$GITHUB_OUTPUT"

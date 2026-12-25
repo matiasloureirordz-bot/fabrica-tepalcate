@@ -94,6 +94,8 @@ Desde el 25 de diciembre el video diario es un **sketch**: Tepalcate platica con
 - **Cumbia y sonidos cómicos** hechos por código. La música se calla en los silencios.
 - La cuenta y el ticket siguen ahí, pero nadie da clase: la lección va dentro del chiste.
 
+Los guiones guardados en `guiones/pendientes/` salen primero, uno por día. Cuando se acaban, la fábrica escribe uno nuevo.
+
 Para volver al estilo anterior, en `ajustes.yaml` cambia `formato: comedia` por `formato: abonos`.
 
 ## 9. Cómo cambiar algo sin tocar código
