@@ -151,6 +151,8 @@ def _falla(e, sabidos):
     visto = e["cifra"] if que == "cifra" else e["cuenta"] if que == "cuenta" else f"{ns[0]:,.0f}"
     if que == "contador" and e.get("cifra") and not all(_esta(n, ns) for n in escritos(e["cifra"])):
         return f"el contador termina en {visto} y la frase habla de {e['cifra']}"
+    if que == "cuenta" and cuenta_correcta(e["cuenta"]) and all(_esta(n, aqui) for n in escritos(str(e["cuenta"]).rsplit("=", 1)[0])):
+        return ""                                        # la voz dice los números de la operación y el cartel pone el resultado
     if all(_esta(n, sabidos) for n in ns):
         return ""                                        # no se repite aquí, pero el video sí la explica
     return f"se ve {visto} y la voz nunca lo dice"

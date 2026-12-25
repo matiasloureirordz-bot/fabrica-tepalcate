@@ -7,7 +7,8 @@ Aquí vive lo que hace gracioso al video:
 import numpy as np
 
 SR = 44100
-QUIENES = ("tepalcate", "vendedor", "cobrador", "tia", "mama", "vecino")
+QUIENES = ("tepalcate", "vendedor", "cobrador", "tia", "mama", "abuela", "vecino")
+FAMILIA = ("mama", "abuela")          # también son de barro: se dibujan con el molde de Tepalcate y actúan igual que él
 
 # gag: (qué se ve, sonido, silencio después de la frase, ¿empieza en el silencio?)
 GAGS = {
@@ -16,6 +17,8 @@ GAGS = {
     "desmayo":       ("Tepalcate se cae de lado, tieso, con trompeta triste", "trombon", 1.6, True),
     "ojos_saltones": ("los ojos se le salen de los lentes", "boing", 0.0, False),
     "vapor":         ("le sale vapor de las orejas y tiembla", "silbato", 0.0, False),
+    "toquido":       ("tocan la puerta y todos se quedan helados; se corta la música", "toquido", 1.5, True),
+    "polilla":       ("a Tepalcate le sale una polilla por la ranura, porque está vacío", "polilla", 2.1, True),
     "cuernos":       ("al invitado le salen cuernitos de diablo y la luz se pone roja", "diablito", 0.0, False),
 }
 
@@ -25,10 +28,11 @@ VOCES = {      # el estilo va corto y en inglés; a cada frase se le suma su "ac
     "vendedor":  ("Puck", "over-the-top cheerful radio commercial salesman, fast"),
     "cobrador":  ("Charon", "dead serious, gloomy, like a horror movie narrator"),
     "tia":       ("Sulafat", "gossipy affectionate aunt, sing-song"),
-    "mama":      ("Gacrux", "scolding, sarcastic, loving mom"),
+    "mama":      ("Vindemiatrix", "sweet, tender, smiling Mexican mom, very affectionate voice"),
+    "abuela":    ("Gacrux", "very old Mexican grandmother, raspy, dry, unimpressed, slow"),
     "vecino":    ("Zubenelgenubi", "show-off, extremely laid-back"),
 }
-COLOR_VOZ = {"vendedor": "#8FE3FF", "cobrador": "#D9C2FF", "tia": "#FFC2E2", "mama": "#BFF5D0", "vecino": "#FFE0A8"}      # letras de quien no es Tepalcate
+COLOR_VOZ = {"vendedor": "#8FE3FF", "cobrador": "#D9C2FF", "tia": "#FFC2E2", "mama": "#FFC4DA", "abuela": "#D9C2FF", "vecino": "#FFE0A8"}      # letras de quien no es Tepalcate
 
 
 def es(guion):
@@ -58,6 +62,11 @@ def ordenar(guion):
             e.pop("gag")                        # dos silencios seguidos matan el ritmo
         callada = bool(silencio(e))
     return guion
+
+
+def seco(guion):
+    """¿Termina en el chiste, sin ticket ni despedida?"""
+    return es(guion) and guion.get("final") == "seco"
 
 
 def silencio(e):
@@ -129,6 +138,21 @@ def sonido(nombre):
             i = int(k * 0.17 * SR)
             a[i:i + len(c)] += c
         return a
+    if nombre == "toquido":                            # toc, toc, toc en madera
+        a = np.zeros(int(SR * 1.0))
+        for ini, v in ((0.0, 1.0), (0.2, 0.9), (0.4, 1.25)):
+            t = _t(0.14)
+            c = (np.sin(2 * np.pi * 190 * t) + 0.6 * np.sin(2 * np.pi * 410 * t) + 0.3 * rng.standard_normal(len(t)) * np.exp(-t * 120)) * np.exp(-t * 38) * v
+            i = int(ini * SR)
+            a[i:i + len(c)] += c * 1.3
+        return a
+    if nombre == "polilla":                            # rechinido de la ranura y aleteo
+        t = _t(0.3)
+        rechina = np.sin(2 * np.pi * np.cumsum(620 + 260 * t / 0.3 + 40 * np.sin(2 * np.pi * 27 * t)) / SR) * np.hanning(len(t)) * 0.35
+        t = _t(1.1)
+        r = rng.standard_normal(len(t))
+        aleteo = np.convolve(r, np.ones(18) / 18, mode="same") * (np.sin(2 * np.pi * 17 * t) > 0.1) * np.clip(t / 0.1, 0, 1) * np.clip((1.1 - t) / 0.5, 0, 1) * 1.5
+        return np.concatenate([rechina, aleteo])
     if nombre == "redoble":                            # pa-ra-pam, tssss
         a = np.zeros(int(SR * 1.0))
         for ini, f, v in ((0.0, 210, 0.8), (0.13, 210, 0.8), (0.3, 95, 1.2)):

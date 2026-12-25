@@ -393,3 +393,13 @@ def insertar_pausa(audio, linea, idx, seg):
     linea[idx - 1]["fin"] = linea[idx]["inicio"] = round(corte + seg, 3)
     linea[idx]["pausa_antes"] = seg
     return linea, (corte, corte + seg)
+
+
+def alargar_final(audio, linea, seg):
+    """Silencio al final, para el chiste que se ve después de la última frase."""
+    ini, total = linea[-1]["palabras"][-1]["fin"], round(linea[-1]["fin"] + seg, 3)
+    tmp = Path(str(audio) + ".final.wav")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(audio), "-af", f"apad=whole_dur={total:.3f}", "-ar", "44100", "-ac", "1", str(tmp)], check=True)
+    tmp.replace(audio)
+    linea[-1]["fin"] = total
+    return linea, (ini, total)

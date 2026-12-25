@@ -51,13 +51,18 @@ BIBLIOTECA = {
     "cobrador":       ("cobrador con su libreta", "cobrador cobrar cobro cobraba deuda", "pasos"),
     "tia":            ("la tía de Tepalcate", "tia", "pasos"),
     "mama":           ("la mamá de Tepalcate", "mama madre jefa", "pasos"),
+    "abuela":         ("la abuela de Tepalcate", "abuela abuelita", "pasos"),
+    # cosas de la mamá
+    "panza":          ("cuarto en renta adentro de la panza", "panza vientre embarazo", "pop"),
+    "chancla":        ("chancla voladora", "chancla chanclazo chanclazos", "golpe"),
+    "cuentota":       ("la cuenta larguísima que se desenrolla", "cuentota lista", "papel"),
     "vecino":         ("el vecino", "vecino vecina compadre", "pasos"),
     # especiales
     "hormigas":       ("hormigas (marchan, conquistan, planeta, monton, cargan, bascula o suben)", "hormiga hormigas", "pasos"),
     "ticket":         ("el ticket La cuenta del Tepalcate que se imprime", "ticket cuenta final total", "caja"),
     "cochi":          ("Tepalcate hablando (no cuenta como toma literal)", "cochi tepalcate yo", ""),
 }
-INVITADOS = ("vendedor", "cobrador", "tia", "mama", "vecino")
+INVITADOS = ("vendedor", "cobrador", "tia", "mama", "abuela", "vecino")
 PARTES_COCHI = ("pezuna", "ojos", "ranura", "lagrima")
 GRANDES = ("television", "refrigerador", "lavadora", "colchon", "moto", "puerta", "monton_recibos", "monton_monedas", "monton_cajas")
 # De qué trata el video: palabras del ticket o del título → la cosa que se tiene que ver
@@ -403,6 +408,7 @@ def cronometrar(escenas, linea, ajustes):
             nueva = {**ult, "cosa": "cochi", "plano": plano, "camara": camara, "emocion": emo, "ini": corte, "gag": e["gag"],
                      "muestra": f"gag: {e['gag']}"}
             nueva.pop("texto", None)
+            nueva.update(e.get("gag_toma") or {})
             suyas = [t for t in planas if t["escena"] == i and (t["ini"] <= e["ini"] + 0.01 or t["ini"] < corte - 1.0)]      # la anterior alcanza a verse
             planas = [t for t in planas if t["escena"] != i or t in suyas]
             suyas[-1]["fin"] = corte
@@ -442,7 +448,7 @@ def cronometrar(escenas, linea, ajustes):
 
 # el gag que pasa en silencio: (plano, cámara, cara de Tepalcate)
 TOMA_DEL_GAG = {"grillos": ("general", "quieta", "desconfiado"), "telenovela": ("primer_plano", "telenovela", "shock"),
-                "desmayo": ("medio", "quieta", "shock")}
+                "desmayo": ("medio", "quieta", "shock"), "toquido": ("general", "quieta", "susto"), "polilla": ("medio", "quieta", "desconfiado")}
 
 
 # Código de color de las cifras: (color del número, color del cartel)

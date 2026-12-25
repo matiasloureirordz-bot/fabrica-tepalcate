@@ -297,7 +297,28 @@ def pezuna(p, texto):
     p.raya([(140, 114), (136, 160)], None, 4)
 
 
-DIBUJOS = {f.__name__: f for f in (billetes, calculadora, calendario, monedas, recibo, tarjeta, laptop, celular, sobre, llave, candado, etiqueta, refrigerador, lavadora,
+def _liso(pts, vueltas=3):
+    """Redondea las esquinas de una forma cerrada."""
+    for _ in range(vueltas):
+        pts = [(a[0] * u + b[0] * (1 - u), a[1] * u + b[1] * (1 - u)) for a, b in zip(pts, pts[1:] + pts[:1]) for u in (0.75, 0.25)]
+    return pts
+
+
+def chancla(p, texto):
+    p.forma(_liso([(110, 40), (150, 18), (196, 26), (222, 66), (222, 130), (208, 190), (212, 250), (190, 292), (150, 300), (118, 280), (108, 226), (114, 170), (98, 100)]), (214, 60, 120), 7)
+    p.forma(_liso([(122, 52), (152, 34), (188, 40), (206, 72), (206, 128), (194, 188), (196, 246), (180, 276), (152, 284), (130, 268), (124, 226), (130, 170), (114, 102)]), (250, 130, 180), 0)
+    if texto:                                         # gastada: hoyos y un parche
+        p.bola(134, 204, 172, 240, (120, 60, 80), 4)
+        p.bola(158, 118, 184, 144, (120, 60, 80), 4)
+        p.caja(142, 250, 190, 272, (250, 236, 190), 4, 4)
+    p.raya([(160, 66), (102, 150)], None, 26)
+    p.raya([(160, 66), (218, 150)], None, 26)
+    p.raya([(160, 66), (102, 150)], (70, 150, 230), 15)
+    p.raya([(160, 66), (218, 150)], (70, 150, 230), 15)
+    p.bola(146, 52, 174, 80, (255, 226, 90), 4)
+
+
+DIBUJOS = {f.__name__: f for f in (chancla, billetes, calculadora, calendario, monedas, recibo, tarjeta, laptop, celular, sobre, llave, candado, etiqueta, refrigerador, lavadora,
                                    colchon, moto, puerta, monton_recibos, monton_monedas, monton_cajas, pezuna)}
 
 

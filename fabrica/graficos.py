@@ -29,7 +29,7 @@ def _dice(e, n):
 
 
 def _gancho(plan):
-    t, e = plan["ticket"], plan["escenas"][0]
+    t, e = plan.get("ticket"), plan["escenas"][0]
     c = plan.get("cartel") or {}
     if plan.get("formato") == "comedia" and c.get("grande"):       # la premisa del chiste, no la cifra
         texto = str(c["grande"])[:20]
@@ -97,7 +97,9 @@ def _cifras(plan):
 def planear(plan, dos_d):
     """Decide qué gráficos lleva el video. Van arriba (gancho y cuenta) o en el lugar de los carteles (2D)."""
     piezas = []
-    if plan.get("tomas") and plan.get("ticket") and plan["ticket"]["abonos"] > plan["ticket"]["contado"]:
+    if plan.get("tomas") and plan.get("formato") == "comedia" and not plan.get("ticket") and (plan.get("cartel") or {}).get("grande"):
+        piezas.append(_gancho(plan))
+    elif plan.get("tomas") and plan.get("ticket") and plan["ticket"]["abonos"] > plan["ticket"]["contado"]:
         piezas += [x for x in (_gancho(plan), None if plan.get("formato") == "comedia" else _cuenta(plan)) if x]
     if dos_d and plan.get("tomas"):
         piezas += _cifras(plan)

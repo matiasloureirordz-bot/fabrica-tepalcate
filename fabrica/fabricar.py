@@ -192,6 +192,9 @@ def main():
                     if comedia.silencio(e):
                         linea, p = voz.insertar_pausa(audio, linea, i + 1, comedia.silencio(e))
                         pausas.append(p)
+                if comedia.silencio(g["escenas"][-1]):      # el último chiste también pasa en silencio
+                    linea, p = voz.alargar_final(audio, linea, comedia.silencio(g["escenas"][-1]))
+                    pausas.append(p)
             elif seg > 0 and irev:
                 linea, pausa = voz.insertar_pausa(audio, linea, irev, seg)
                 pausas = [pausa]

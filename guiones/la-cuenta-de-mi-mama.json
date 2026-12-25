@@ -1,0 +1,850 @@
+{
+ "titulo": "La cuenta de mi mamá",
+ "formato": "comedia",
+ "final": "seco",
+ "premisa": "Tepalcate le pide doscientos pesos a su mamá y ella le cobra todo lo que gastó en criarlo, hasta que llega la abuela a cobrarle a ella.",
+ "tema": "Una mamá que le cobra a su hijo la crianza",
+ "aviso": "Los montos son un chiste con aritmética comprobable.",
+ "cartel": {
+  "grande": "MI MAMÁ",
+  "chico": "CUANDO LE PIDO 200 PESOS"
+ },
+ "escenas": [
+  {
+   "bloque": "gancho",
+   "habla": "tepalcate",
+   "actua": "[sweet, begging, like a kid asking for a favor]",
+   "texto": "Jefa, ¿me prestas doscientos pesos?",
+   "escenario": "casa",
+   "letrero": "Hogar dulce hogar",
+   "expresion": "satisfecho",
+   "invitado": "mama",
+   "claves": {
+    "doscientos": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "Jefa",
+     "cosa": "mama",
+     "muestra": "Tepalcate le pide dinero a su mamá",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama"
+     ],
+     "poses": {
+      "tepalcate": "pensar",
+      "mama": "cadera"
+     }
+    }
+   ],
+   "brazos": "pensar"
+  },
+  {
+   "bloque": "1",
+   "habla": "mama",
+   "actua": "[extremely sweet and loving, smiling]",
+   "texto": "Claro, mi amor. Nomás págame lo que ya debes.",
+   "escenario": "casa",
+   "letrero": "Hogar dulce hogar",
+   "expresion": "risa",
+   "invitado": "mama",
+   "claves": {
+    "debes": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Claro",
+     "cosa": "mama",
+     "muestra": "la mamá, dulcísima",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "risa",
+     "luz": "dia"
+    },
+    {
+     "palabra": "Nomás",
+     "cosa": "mama",
+     "muestra": "la mamá sonríe; a Tepalcate se le borra la sonrisa",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "sorpresa",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama"
+     ],
+     "caras": {
+      "mama": "satisfecho"
+     },
+     "poses": {
+      "mama": "cadera",
+      "tepalcate": "abajo"
+     }
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "tepalcate",
+   "actua": "[confused and annoyed]",
+   "texto": "¿Cuál deuda, chingado?",
+   "escenario": "cobranza",
+   "letrero": "Cobranza Mamá",
+   "expresion": "susto",
+   "invitado": "mama",
+   "claves": {
+    "chingado": "naranja"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Cuál",
+     "cosa": "mama",
+     "muestra": "cae un escritorio de cobranza enfrente de la mamá",
+     "plano": "medio",
+     "camara": "temblor",
+     "emocion": "susto",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama"
+     ],
+     "cae": "escritorio",
+     "caras": {
+      "mama": "satisfecho"
+     },
+     "poses": {
+      "tepalcate": "arriba",
+      "mama": "abajo"
+     }
+    }
+   ],
+   "brazos": "arriba"
+  },
+  {
+   "bloque": "1",
+   "habla": "mama",
+   "actua": "[tender, like a nurse explaining]",
+   "texto": "Nueve meses de renta en mi panza. A tres mil pesitos.",
+   "escenario": "cobranza",
+   "letrero": "Cobranza Mamá",
+   "expresion": "susto",
+   "invitado": "mama",
+   "claves": {
+    "renta": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Nueve",
+     "cosa": "panza",
+     "muestra": "cuarto en renta adentro de la panza",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    },
+    {
+     "palabra": "A",
+     "cosa": "mama",
+     "muestra": "la mamá cobrando con cariño",
+     "plano": "primer_plano",
+     "camara": "alejar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ],
+   "cuenta": "9 x 3,000 = 27,000",
+   "color": "rojo"
+  },
+  {
+   "bloque": "1",
+   "habla": "tepalcate",
+   "actua": "[outraged, high-pitched]",
+   "texto": "¡Pero si ni ventana tenía!",
+   "escenario": "cobranza",
+   "letrero": "Cobranza Mamá",
+   "expresion": "enojo",
+   "invitado": "mama",
+   "claves": {
+    "ventana": "azul"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Pero",
+     "cosa": "cochi",
+     "muestra": "Tepalcate indignado reclama",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "enojo",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama"
+     ],
+     "caras": {
+      "mama": "satisfecho"
+     },
+     "poses": {
+      "tepalcate": "arriba",
+      "mama": "abajo"
+     }
+    }
+   ],
+   "brazos": "arriba"
+  },
+  {
+   "bloque": "1",
+   "habla": "mama",
+   "actua": "[sweet, gently reproachful]",
+   "texto": "Y pateabas las paredes. Por eso no hay depósito.",
+   "escenario": "cobranza",
+   "letrero": "Cobranza Mamá",
+   "expresion": "enojo",
+   "invitado": "mama",
+   "claves": {
+    "depósito": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Y",
+     "cosa": "panza",
+     "muestra": "Tepalcate pateando las paredes de la panza",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "enojo",
+     "luz": "dia",
+     "patea": true
+    },
+    {
+     "palabra": "Por",
+     "cosa": "mama",
+     "muestra": "la mamá muy digna en su escritorio",
+     "plano": "al_ras",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama"
+     ],
+     "caras": {
+      "mama": "risa"
+     },
+     "poses": {
+      "mama": "cadera",
+      "tepalcate": "abajo"
+     }
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[suspicious, reading a bill]",
+   "texto": "¿Y estos diez mil?",
+   "escenario": "cobranza",
+   "letrero": "Cobranza Mamá",
+   "expresion": "desconfiado",
+   "invitado": "mama",
+   "claves": {
+    "diez": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Y",
+     "cosa": "cuentota",
+     "muestra": "la cuenta con el segundo cobro",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia",
+     "ver": 2
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "mama",
+   "actua": "[tender, almost singing]",
+   "texto": "Mil chanclazos, mi cielo. A diez pesos cada uno.",
+   "escenario": "cobranza",
+   "letrero": "Cobranza Mamá",
+   "expresion": "susto",
+   "invitado": "mama",
+   "claves": {
+    "chanclazos": "naranja"
+   },
+   "tomas": [
+    {
+     "palabra": "Mil",
+     "cosa": "chancla",
+     "muestra": "un chanclazo",
+     "plano": "al_ras",
+     "camara": "temblor",
+     "emocion": "susto",
+     "luz": "dia"
+    },
+    {
+     "palabra": "A",
+     "cosa": "mama",
+     "muestra": "la mamá con ternura",
+     "plano": "primer_plano",
+     "camara": "alejar",
+     "emocion": "risa",
+     "luz": "dia"
+    }
+   ],
+   "cuenta": "1,000 x 10=10,000",
+   "color": "rojo"
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[deeply offended]",
+   "texto": "¿Me estás cobrando los chanclazos?",
+   "escenario": "cobranza",
+   "letrero": "Cobranza Mamá",
+   "expresion": "sorpresa",
+   "invitado": "mama",
+   "claves": {
+    "cobrando": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Me",
+     "cosa": "cochi",
+     "muestra": "la cara ofendida de Tepalcate",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "sorpresa",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "mama",
+   "actua": "[very sweet, calm, matter-of-fact]",
+   "texto": "Es que la chancla se gasta, corazón. Tú no.",
+   "escenario": "cobranza",
+   "letrero": "Cobranza Mamá",
+   "expresion": "susto",
+   "invitado": "mama",
+   "claves": {
+    "gasta": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Es",
+     "cosa": "chancla",
+     "muestra": "la chancla gastada",
+     "plano": "desde_arriba",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia",
+     "gastada": true
+    },
+    {
+     "palabra": "Tú",
+     "cosa": "mama",
+     "muestra": "la mamá, dulce y cruel",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ],
+   "gag": "grillos",
+   "gag_toma": {
+    "cosa": "mama",
+    "reparto": [
+     "tepalcate",
+     "mama"
+    ],
+    "caras": {
+     "tepalcate": "desconfiado",
+     "mama": "risa"
+    },
+    "poses": {
+     "tepalcate": "abajo",
+     "mama": "cadera"
+    }
+   }
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[adding up slowly, then shouting in shock]",
+   "texto": "A ver, son treinta y siete mil. ¿Por qué dice trescientos setenta mil?",
+   "escenario": "cobranza",
+   "letrero": "Cobranza Mamá",
+   "expresion": "desconfiado",
+   "invitado": "mama",
+   "claves": {
+    "setenta": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "A",
+     "cosa": "cuentota",
+     "muestra": "la suma",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia",
+     "ver": 6
+    },
+    {
+     "palabra": "¿Por",
+     "cosa": "cuentota",
+     "muestra": "el total con intereses",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia",
+     "ver": 8
+    },
+    {
+     "palabra": "trescientos",
+     "cosa": "ojos",
+     "muestra": "los ojos se le salen a Tepalcate",
+     "plano": "primer_plano",
+     "camara": "temblor",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ],
+   "cifra": "$370,000",
+   "color": "rojo",
+   "gag": "ojos_saltones",
+   "gag_palabra": "trescientos"
+  },
+  {
+   "bloque": "2",
+   "habla": "mama",
+   "actua": "[loving but guilt-tripping, a little sigh]",
+   "texto": "Intereses, mi vida. Cada domingo que no viniste, subió.",
+   "escenario": "cobranza",
+   "letrero": "Cobranza Mamá",
+   "expresion": "susto",
+   "invitado": "mama",
+   "claves": {
+    "Intereses": "rojo",
+    "domingo": "morado"
+   },
+   "tomas": [
+    {
+     "palabra": "Intereses",
+     "cosa": "mama",
+     "muestra": "la mamá sonriendo",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama"
+     ],
+     "caras": {
+      "mama": "risa",
+      "tepalcate": "susto"
+     },
+     "poses": {
+      "mama": "mostrar",
+      "tepalcate": "abajo"
+     }
+    },
+    {
+     "palabra": "Cada",
+     "cosa": "cuentota",
+     "muestra": "los domingos que no fue, en la cuenta",
+     "plano": "detalle",
+     "camara": "quieta",
+     "emocion": "susto",
+     "luz": "dia",
+     "ver": 7
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[exploding, shouting, desperate]",
+   "texto": "¡No chingues, mamá! ¡Soy tu hijo!",
+   "escenario": "cobranza",
+   "letrero": "Cobranza Mamá",
+   "expresion": "enojo",
+   "invitado": "mama",
+   "claves": {
+    "hijo": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¡No",
+     "cosa": "cochi",
+     "muestra": "a Tepalcate le sale vapor",
+     "plano": "medio",
+     "camara": "temblor",
+     "emocion": "enojo",
+     "luz": "tension",
+     "reparto": [
+      "tepalcate",
+      "mama"
+     ],
+     "caras": {
+      "mama": "satisfecho"
+     },
+     "poses": {
+      "tepalcate": "arriba",
+      "mama": "abajo"
+     }
+    }
+   ],
+   "brazos": "arriba",
+   "gag": "vapor",
+   "gag_palabra": "chingues"
+  },
+  {
+   "bloque": "2",
+   "habla": "mama",
+   "actua": "[extremely sweet, whispering tenderly]",
+   "texto": "Por eso te lo dejé barato.",
+   "escenario": "cobranza",
+   "letrero": "Cobranza Mamá",
+   "expresion": "risa",
+   "invitado": "mama",
+   "claves": {
+    "barato": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "Por",
+     "cosa": "mama",
+     "muestra": "la mamá, dulcísima",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "risa",
+     "luz": "dia"
+    }
+   ],
+   "gag": "toquido",
+   "gag_toma": {
+    "cosa": "mama",
+    "reparto": [
+     "tepalcate",
+     "mama"
+    ],
+    "caras": {
+     "tepalcate": "susto",
+     "mama": "sorpresa"
+    },
+    "poses": {
+     "tepalcate": "abajo",
+     "mama": "abajo"
+    }
+   }
+  },
+  {
+   "bloque": "3",
+   "habla": "abuela",
+   "actua": "[slow, dry, looking around, ironic]",
+   "texto": "Qué bonita oficina, mija. ¿Y a mí cuándo me pagas?",
+   "escenario": "cobranza",
+   "letrero": "Cobranza Mamá",
+   "expresion": "susto",
+   "invitado": "abuela",
+   "claves": {
+    "pagas": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Qué",
+     "cosa": "abuela",
+     "muestra": "entra la abuela",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama",
+      "abuela"
+     ],
+     "entra": "abuela",
+     "caras": {
+      "mama": "susto",
+      "abuela": "satisfecho"
+     },
+     "poses": {
+      "abuela": "mostrar"
+     }
+    },
+    {
+     "palabra": "¿Y",
+     "cosa": "abuela",
+     "muestra": "la abuela, implacable",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "mama",
+   "actua": "[terrified, small trembling voice]",
+   "texto": "¿Mamá?",
+   "escenario": "cobranza",
+   "letrero": "Cobranza Mamá",
+   "expresion": "susto",
+   "invitado": "mama",
+   "claves": {
+    "Mamá": "naranja"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Mamá",
+     "cosa": "mama",
+     "muestra": "la mamá muerta de miedo",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "tension"
+    }
+   ],
+   "gag": "telenovela",
+   "gag_toma": {
+    "cosa": "mama",
+    "caras": {
+     "mama": "susto"
+    }
+   }
+  },
+  {
+   "bloque": "3",
+   "habla": "abuela",
+   "actua": "[dry, reading a bill, no mercy]",
+   "texto": "Me debes lo mismo que él. Más treinta años de atraso.",
+   "escenario": "cobranza",
+   "letrero": "Cobranza Mamá",
+   "expresion": "desconfiado",
+   "invitado": "abuela",
+   "claves": {
+    "treinta": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Me",
+     "cosa": "cuentota",
+     "muestra": "la cuenta de la abuela",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia",
+     "de": "abuela",
+     "ver": 5,
+     "marca": 0
+    },
+    {
+     "palabra": "Más",
+     "cosa": "abuela",
+     "muestra": "la abuela cobrando",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "sorpresa",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama",
+      "abuela"
+     ],
+     "caras": {
+      "abuela": "enojo",
+      "mama": "susto"
+     },
+     "poses": {
+      "mama": "arriba",
+      "abuela": "cadera"
+     }
+    }
+   ],
+   "cifra": "+30 años",
+   "color": "rojo"
+  },
+  {
+   "bloque": "remate",
+   "habla": "mama",
+   "actua": "[desperate, whining like a little girl]",
+   "texto": "¡Pero soy tu hija!",
+   "escenario": "cobranza",
+   "letrero": "Cobranza Mamá",
+   "expresion": "sorpresa",
+   "invitado": "mama",
+   "claves": {
+    "hija": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Pero",
+     "cosa": "mama",
+     "muestra": "la mamá suplica",
+     "plano": "al_ras",
+     "camara": "acercar",
+     "emocion": "sorpresa",
+     "luz": "dia",
+     "reparto": [
+      "mama",
+      "abuela"
+     ],
+     "caras": {
+      "abuela": "desconfiado",
+      "mama": "susto"
+     },
+     "poses": {
+      "mama": "arriba",
+      "abuela": "cadera"
+     }
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "abuela",
+   "actua": "[flat, deadpan, slow]",
+   "texto": "Por eso te lo dejé barato.",
+   "escenario": "cobranza",
+   "letrero": "Cobranza Mamá",
+   "expresion": "satisfecho",
+   "invitado": "abuela",
+   "claves": {
+    "barato": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "Por",
+     "cosa": "abuela",
+     "muestra": "la abuela, sin una gota de piedad",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "tepalcate",
+   "actua": "[laughing out loud, mocking]",
+   "texto": "¡Ya te chingaron, jefa!",
+   "escenario": "cobranza",
+   "letrero": "Cobranza Mamá",
+   "expresion": "risa",
+   "invitado": "abuela",
+   "claves": {
+    "jefa": "morado"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Ya",
+     "cosa": "cochi",
+     "muestra": "Tepalcate muerto de risa",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "risa",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama",
+      "abuela"
+     ],
+     "caras": {
+      "mama": "enojo",
+      "abuela": "desconfiado"
+     },
+     "poses": {
+      "tepalcate": "arriba",
+      "mama": "abajo",
+      "abuela": "cadera"
+     }
+    }
+   ],
+   "brazos": "arriba"
+  },
+  {
+   "bloque": "remate",
+   "habla": "abuela",
+   "actua": "[deadpan, slow, then crushing]",
+   "texto": "¿Y tú de qué te ríes? Eres alcancía y no traes ni un chingado peso.",
+   "escenario": "cobranza",
+   "letrero": "Cobranza Mamá",
+   "expresion": "enojo",
+   "invitado": "abuela",
+   "claves": {
+    "peso": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Y",
+     "cosa": "abuela",
+     "muestra": "la abuela voltea a ver a Tepalcate",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "enojo",
+     "luz": "dia"
+    },
+    {
+     "palabra": "Eres",
+     "cosa": "abuela",
+     "muestra": "todos voltean a ver a Tepalcate",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama",
+      "abuela"
+     ],
+     "caras": {
+      "abuela": "desconfiado",
+      "mama": "risa",
+      "tepalcate": "susto"
+     },
+     "poses": {
+      "abuela": "mostrar",
+      "mama": "abajo"
+     }
+    },
+    {
+     "palabra": "ni",
+     "cosa": "cochi",
+     "muestra": "a Tepalcate se le borra la risa",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ],
+   "gag": "polilla",
+   "gag_toma": {
+    "cosa": "cochi",
+    "reparto": null
+   }
+  }
+ ],
+ "fuentes": [
+  "9 x 3,000 = 27,000; 1,000 x 10 = 10,000; 27,000 + 10,000 = 37,000; 37,000 + 333,000 = 370,000 (montos inventados para el chiste)"
+ ],
+ "descripcion": "Etiqueta a tu mamá antes de que te mande la cuenta 😂 ¿Qué te cobraría la tuya?",
+ "hashtags": [
+  "#mamamexicana",
+  "#humormexicano",
+  "#comedia",
+  "#mamá",
+  "#hijos"
+ ]
+}
