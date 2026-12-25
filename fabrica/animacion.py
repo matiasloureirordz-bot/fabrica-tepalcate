@@ -11,15 +11,17 @@ from . import encuadre
 from . import tomas as tomas_mod
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from . import dibujo
 
 FPS = 30
 AN, AL = 1080, 1920
-PISO = 960
+BAJA = 130                    # cuánto baja el escenario en la pantalla: el piso queda a media altura y los pies debajo
+PISO = 960 + BAJA
+PIES = 1190                   # línea del piso donde se paran todos y todo
 RAIZ = Path(__file__).resolve().parent.parent
-RECORTE = (108, 192, 1188, 2112)
-ZONA = (500, 1410)            # centro de la zona de objetos, debajo de los subtítulos
+RECORTE = (108, 192 - BAJA, 1188, 2112 - BAJA)
+ZONA = (540, 1465)            # centro de las cifras, debajo de los subtítulos
 
 # nombre: (centro x, pies y, tamaño, inclinación)
 POSICIONES = {
@@ -48,6 +50,8 @@ POSES = {
     "calculadora":    ((95, 735), (850, 585), 0),
     "pensar":         ((95, 735), (585, 700), 1),
     "cargar":         ((150, 250), (750, 250), 0),
+    "mostrar":        ((95, 735), (905, 590), 0),
+    "pagar":          ((95, 735), (840, 640), 0),
 }
 
 
@@ -223,8 +227,9 @@ def planear(guion, linea, ajustes):
     esc = dirigir(guion)
     for e in esc:
         e["tema"] = tema                          # lo que Tepalcate carga o enseña es lo del video, no siempre una tele
-        if not tema and e["brazos"] == "cargar":
-            e["brazos"] = "cadera"
+        e["entrada"] = "saltito"                  # las tomas son cortas: nunca abren con la pantalla vacía esperando a que entre
+        if e["brazos"] == "cargar" and not (tema and tomas_mod.habla_de(e["texto"], tema)):
+            e["brazos"] = "cadera"                # solo carga la cosa cuando la frase habla de ella o de llevársela
         if not tema and e["objeto"] == "pantalla":
             e["objeto"] = "monedas_caen"
     cif = ajustes.get("cifras", {})
@@ -240,11 +245,6 @@ def planear(guion, linea, ajustes):
         t0 = e["ini"]
         if e["corte"]:
             sfx.append((t0 - 0.12, "whoosh", 0.7))
-        if e["entrada"] == "caer":
-            e["temblores"].append((0.3, 16))
-            sfx.append((t0 + 0.3, "golpe", 0.9))
-        elif e["entrada"] == "brincar":
-            sfx.append((t0 + 0.02, "salto", 0.35))
         if e["invitado"] and not e["invitado_sigue"]:
             sfx.append((t0 + 0.2, "pop", 0.5))
         if e["expresion"] == "enojo":
@@ -319,9 +319,8 @@ def _fondo(tipo, letrero):
 
 
 @functools.lru_cache(maxsize=40)
-def _cochi(expr, tam, boca, parp, mirada, lentes, rot):
-    im = dibujo.cochi(expr, tam, boca, parp, mirada, lentes)
-    return im.rotate(-rot, resample=Image.BICUBIC, expand=False) if rot else im
+def _cochi(expr, tam, boca, parp, mirada, lentes):
+    return dibujo.cochi(expr, tam, boca, parp, mirada, lentes)
 
 
 @functools.lru_cache(maxsize=48)
@@ -391,8 +390,8 @@ def _cuenta(texto, n):
 
 
 @functools.lru_cache(maxsize=4)
-def _ticket(concepto, contado, abonos):
-    return dibujo.ticket(concepto, contado, abonos).resize((640, 697), Image.LANCZOS)
+def _ticket(concepto, contado, abonos, ancho):
+    return dibujo.ticket(concepto, contado, abonos).resize((ancho, int(ancho * 980 / 900)), Image.LANCZOS)
 
 
 def _pegar(im, sprite, cx, cy, escala=1.0):
@@ -405,16 +404,26 @@ def _pegar(im, sprite, cx, cy, escala=1.0):
 
 
 # ------------------------------------------------------------------ vida del escenario
-def _ambiente(im, d, e, t, caja):
+@functools.lru_cache(maxsize=8)
+def _silueta(tipo, alto):
+    """Gente que pasa al fondo: solo la sombra, para que no parezca otro personaje de la historia."""
+    a = dibujo.invitado(tipo, alto, False).getchannel("A").point(lambda v: v * 90 // 255)
+    im = Image.new("RGBA", a.size, (70, 50, 60, 0))
+    im.putalpha(a)
+    return im
+
+
+def _ambiente(im, d, e, t, caja, limpio):
+    """Vida del escenario, en las medidas originales (antes de bajarlo). "limpio" = hay algo enfrente que se lee mejor sin adornos."""
     tipo = e["escenario"]
     if tipo == "calle":
         for j in range(3):                                       # nubes
             x = (j * 430 + t * (22 + j * 9)) % (AN + 400) - 200
-            y = 40 + j * 46
+            y = 66 + j * 46
             for dx, dy, r in ((0, 0, 44), (50, -18, 52), (104, 0, 44), (52, 16, 46)):
                 d.ellipse([x + dx - r, y + dy - r * .7, x + dx + r, y + dy + r * .7], fill=(255, 255, 255))
         x = (t * 300) % (AN + 1500) - 520                         # camión
-        y = PISO + 14
+        y = 974
         d.rounded_rectangle([x, y - 170, x + 440, y - 26], radius=26, fill=(240, 130, 40), outline=dibujo.TINTA, width=7)
         for vx in range(4):
             d.rounded_rectangle([x + 26 + vx * 100, y - 146, x + 106 + vx * 100, y - 88], radius=8, fill=(200, 232, 250), outline=dibujo.TINTA, width=4)
@@ -452,7 +461,7 @@ def _ambiente(im, d, e, t, caja):
             m = math.sin(u * math.pi) * 0.55
             col = tuple(int(lerp(p, q, m)) for p, q in zip(pared, (24, 60, 120)))
             d.text((x, y), "%", font=f, fill=col)
-    elif tipo == "casa":
+    elif tipo == "casa" and not limpio:
         cx, cy, r = 800, 560, 78                                 # reloj que corre
         d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 253, 245), outline=dibujo.TINTA, width=8)
         for a, largo, w in ((t * 3.1, 58, 6), (t * 0.26, 40, 9)):
@@ -460,23 +469,11 @@ def _ambiente(im, d, e, t, caja):
         d.ellipse([cx - 9, cy - 9, cx + 9, cy + 9], fill=(200, 40, 40))
     elif tipo == "mercado":
         x = (t * 120) % (AN + 700) - 250                          # gente que pasa
-        sp = dibujo.invitado("tia", 300, False)
-        im.paste(sp, (int(x), int(PISO + 22 - 300 - abs(math.sin(t * 7)) * 8)), sp)
+        sp = _silueta("tia", 300)
+        im.paste(sp, (int(x), int(982 - 300 - abs(math.sin(t * 7)) * 8)), sp)
         x2 = AN + 200 - (t * 90 + 300) % (AN + 900)
-        sp = dibujo.invitado("cobrador", 280, False)
-        im.paste(sp, (int(x2), int(PISO + 12 - 280 - abs(math.sin(t * 6 + 1)) * 8)), sp)
-    if tipo in ("tienda", "empeno") and not e["invitado"]:
-        cx, cy = (905, 600) if tipo == "tienda" else (905, 520)   # estrella de oferta que late
-        R = 92 + 8 * math.sin(t * 6)
-        pts = []
-        for k in range(24):
-            a = t * 0.7 + k * math.pi / 12
-            rr = R if k % 2 == 0 else R * 0.74
-            pts += [cx + rr * math.cos(a), cy + rr * math.sin(a)]
-        d.polygon(pts, fill=(255, 210, 30), outline=dibujo.TINTA)
-        f = dibujo.fuente(40 if tipo == "tienda" else 80)
-        txt = "OFERTA" if tipo == "tienda" else "%"
-        d.text((cx - d.textlength(txt, font=f) / 2, cy - f.size * .62), txt, font=f, fill=(200, 40, 40))
+        sp = _silueta("vecino", 280)
+        im.paste(sp, (int(x2), int(972 - 280 - abs(math.sin(t * 6 + 1)) * 8)), sp)
     if caja:                                                     # focos del letrero
         x0, y0, x1, y1 = caja
         per = 2 * (x1 - x0 + y1 - y0)
@@ -500,29 +497,9 @@ def _ambiente(im, d, e, t, caja):
 
 # ------------------------------------------------------------------ Tepalcate
 def _estado_cochi(e, tl):
-    """Dónde está Tepalcate en este instante: centro x, pies y, escala y altura del salto."""
-    cx, pies, tam, rot = e["pos"]
-    esc, aire = 1.0, 0.0
-    ent = e["entrada"]
-    k = clamp(tl / 0.42)
-    if ent == "brincar" and e["pos_prev"]:
-        px, pp, pt, _ = e["pos_prev"]
-        s = suave(k)
-        aire = math.sin(math.pi * k) * 170
-        cx, pies, esc = lerp(px, cx, s), lerp(pp, pies, s), lerp(pt / tam, 1, s)
-    elif ent == "caminar_izq":
-        cx = lerp(-tam * 0.6, cx, suave(k))
-        aire = abs(math.sin(k * math.pi * 3)) * 46 * (1 - k)
-    elif ent == "caminar_der":
-        cx = lerp(AN + tam * 0.6, cx, suave(k))
-        aire = abs(math.sin(k * math.pi * 3)) * 46 * (1 - k)
-    elif ent == "caer":
-        if tl < 0.3:
-            aire = 1500 * (1 - (tl / 0.3) ** 2)
-        elif tl < 0.55:
-            aire = math.sin((tl - 0.3) / 0.25 * math.pi) * 60
-    elif ent == "asomar":
-        cx = lerp(-tam * 0.6, cx, rebote(k))
+    """Dónde está Tepalcate en este instante: centro x, pies y, tamaño y altura del salto."""
+    cx, pies, tam = e["pos"]
+    aire = 34 * math.sin(math.pi * tl / 0.26) if tl < 0.26 else 0.0      # brinquito en su lugar al empezar la frase
     x_extra = 0.0
     if tl > 0.45:
         expr, u = e["expresion"], tl - 0.45
@@ -538,23 +515,22 @@ def _estado_cochi(e, tl):
             fase = ((u - 0.05) % 0.32) / 0.32                    # se hunde tantito con cada moneda
             if fase < 0.5:
                 aire -= 14 * math.sin(fase * 2 * math.pi)
-    return cx + x_extra, pies, tam, rot, esc, aire
+    return cx + x_extra, pies, tam, aire
 
 
 def _dibujar_cochi(im, e, tl, t):
-    cx, pies, tam, rot, esc, aire = _estado_cochi(e, tl)
+    cx, pies, T, aire = _estado_cochi(e, tl)
     hablando = any(a <= t < b for a, b in e["palabras"])
     boca = (int(t * 11) % 2 == 0) if hablando else None
     parp = e["expresion"] != "risa" and (t % 2.9) < 0.12
     lentes = 0
     if e["expresion"] in ("susto", "sorpresa"):
         lentes = 9 * min(2, int(tl / 0.18))
-    sp = _cochi(e["expresion"], tam, boca, parp, e["mira"], lentes, rot)
-    T = tam * esc
+    sp = _cochi(e["expresion"], T, boca, parp, e["mira"], lentes)
     x0, y0 = cx - T / 2, pies - aire - 0.933 * T
     # sombra en el piso (se achica cuando salta)
-    so = _sombra(int(tam * 0.74 / 2) * 2)
-    _pegar(im, so, cx, pies + 4, esc * clamp(1 - aire / 700, 0.35, 1))
+    so = _sombra(int(T * 0.74 / 2) * 2)
+    _pegar(im, so, cx, pies + 4, clamp(1 - aire / 700, 0.35, 1))
     # manos
     (li, ld, codos), (pi_, pd, _) = POSES[e["brazos"]], POSES[e["brazos_prev"]]
     s = suave(tl / 0.3) if tl < 0.3 else 1.0
@@ -570,117 +546,193 @@ def _dibujar_cochi(im, e, tl, t):
         mi[0] -= o; md[0] += o
     elif br == "calculadora":
         md[1] += 7 * math.sin(tl * 26)
-    espejo = cx > 600 and br in ("senalar_arriba", "senalar_abajo", "calculadora", "pensar") and not e["invitado"]
-    if e["invitado"] and br in ("senalar_arriba", "senalar_abajo", "pensar"):
-        espejo = cx > 540
-    if espejo:
+    if e["espejo"]:
         mi, md = [900 - md[0], md[1]], [900 - mi[0], mi[1]]
     manos = ((int(mi[0]), int(mi[1])), (int(md[0]), int(md[1])))
     k = T / 900
     if br == "cargar":
-        tv = dibujo.icono(e.get("tema") or "television", "", int(300 * tam / 640))
-        _pegar(im, tv, cx, y0 + 150 * k, esc)
-    if esc != 1:
-        sp = sp.resize((int(T), int(T)), Image.BILINEAR)
+        tv = _a_la_medida(e.get("tema") or "television", "", "", int(330 * T / 640), int(290 * T / 640))
+        _pegar(im, tv, cx, y0 + 190 * k - tv.height / 2)
     im.paste(sp, (int(x0), int(y0)), sp)
-    capa = _brazos(tam, manos, codos)
-    if esc != 1:
-        capa = capa.resize((max(2, int(capa.width * esc)), max(2, int(capa.height * esc))), Image.BILINEAR)
+    mano = manos[0] if e["espejo"] else manos[1]
+    hx, hy = x0 + mano[0] * k, y0 + mano[1] * k
+    if br == "pagar":                             # el billete (o la moneda) sale de su propia mano
+        va = 12 * math.sin(tl * 7)
+        q = _giro("moneda", 250, 0) if e["paga"] == "moneda" else _giro("billete", int(200 * T / 640), 10)
+        _pegar(im, q, hx + (24 + va) * (-1 if e["espejo"] else 1), hy - q.height * 0.34)
+    capa = _brazos(T, manos, codos)
     im.paste(capa, (int(x0 - 130 * k), int(y0 - 130 * k)), capa)
     if br == "calculadora":
-        mano = manos[0] if espejo else manos[1]
-        _pegar(im, dibujo.objeto("calculadora", int(150 * tam / 640)), x0 + mano[0] * k, y0 + (mano[1] - 60) * k, esc)
+        q = _a_la_medida("calculadora", e["en_calculadora"], "", int(200 * T / 640), int(290 * T / 640))
+        _pegar(im, q, hx, hy - 60 * k)
+    if e["lagrima"]:                              # rueda por el cachete y vuelve a salir
+        u = (tl % 0.9) / 0.9
+        gx, gy, r = x0 + 292 * k, y0 + (560 + 190 * u * u) * k, 27 * k * clamp(u * 5)
+        d = ImageDraw.Draw(im)
+        gota = [(gx, gy - 2.3 * r)] + [(gx + r * math.cos(a), gy + r * math.sin(a)) for a in (j * math.pi / 14 - 0.5 for j in range(29))]
+        if r > 2:
+            d.polygon(gota, fill=(120, 195, 250))
+            d.line(gota + gota[:2], fill=dibujo.TINTA, width=max(2, int(7 * k)), joint="curve")
     return dict(cx=cx, x0=x0, y0=y0, k=k, ranura=(x0 + 450 * k, y0 + 302 * k))
 
 
-def _invitado(im, e, tl, t):
-    lado_der = e["pos"][0] < 540
-    gx = 815 if lado_der else 265
-    if not e["invitado_sigue"]:
-        gx = lerp(AN + 220 if lado_der else -220, gx, rebote(tl / 0.38))
-    habla = e["invitado"] != "cobrador" and int(t * 6) % 2 == 0
-    sp = dibujo.invitado(e["invitado"], 540, habla)
-    y = 1052 - 540 - abs(math.sin(t * 5)) * 7
-    _pegar(im, _sombra(260), gx, 1054)
-    im.paste(sp, (int(gx - sp.width / 2), int(y)), sp)
+def _invitado(im, tipo, x, alto, arriba, t):
+    """Un invitado parado con los pies en el piso, o de cerca si "arriba" dice dónde empieza su cabeza."""
+    habla = tipo != "cobrador" and int(t * 6) % 2 == 0
+    sp = dibujo.invitado(tipo, alto, habla)
+    if arriba is None:
+        _pegar(im, _sombra(260), x, PIES + 2)
+        arriba = PIES + 2 - alto
+    im.paste(sp, (int(x - sp.width / 2), int(arriba - abs(math.sin(t * 5)) * 7)), sp)
 
 
-# ------------------------------------------------------------------ objetos y cifras
-def _antes_de_cochi(im, e, tl, c0):
-    """Cosas que pasan detrás de Tepalcate (monedas que entran a la ranura)."""
-    if e["objeto"] == "monedas_entran":
-        cx, pies, tam, _, _, _ = _estado_cochi(e, 99)
-        sx, sy = cx, pies - 0.933 * tam + 302 * tam / 900
-        j = 0
-        while 0.2 + j * 0.32 < e["dur"]:
-            u = (tl - 0.2 - j * 0.32) / 0.3
-            if 0 <= u < 1:
-                x = sx + (_azar(j, 3) - 0.5) * 240 * (1 - u)
-                _pegar(im, _giro("moneda", 130, int(u * 6) * 30), x, lerp(sy - 760, sy + 20, u * u))
-            j += 1
+# ------------------------------------------------------------------ puesta en escena de cada toma
+# plano abierto con algo al lado: (tamaño de Tepalcate, su centro, tamaño de la cosa, su centro)
+JUNTOS = {"general": (500, 300, 360, 800), "medio": (550, 325, 370, 805), "desde_arriba": (540, 320, 340, 805),
+          "desde_atras": (520, 310, 380, 800), "al_ras": (450, 275, 450, 765), "hombro": (430, 265, 470, 755)}
+# Tepalcate solo: su tamaño
+SOLO = {"general": 560, "medio": 690, "desde_arriba": 620, "desde_atras": 590, "al_ras": 800, "hombro": 740}
+CERCA = {"primer_plano": 1.5, "detalle": 1.72, "ojos": 2.05}
+EN_PARED = ("calendario", "reloj")
+EN_PISO = tuple(c for c in tomas_mod.GRANDES if c != "television")
+OJOS = 385 / 900                # altura de los ojos sobre los pies, en tamaños de Tepalcate
+MARGEN = 45                     # lo importante queda por lo menos a esta distancia de la orilla
 
 
-def _objetos(im, d, e, tl, c, plan):
-    dur = e["dur"]
-    zx, zy = ZONA
-    ob = e["objeto"]
-    hay_cartel = bool(e.get("cifra") or e.get("contador") or e.get("cuenta") or e.get("calendario"))
-    if e["bloque"] == "ticket" and plan["ticket"]:
-        tk = plan["ticket"]
-        img = _ticket(tk["concepto"], tk["contado"], tk["abonos"])
-        a, b = e["t_imprime"]
-        h = int(img.height * clamp((tl - a) / (b - a)))
-        d.rounded_rectangle([180, 236, 900, 284], radius=20, fill=(50, 52, 64), outline=dibujo.TINTA, width=7)
-        d.rectangle([214, 256, 866, 268], fill=(16, 16, 22))
-        if h > 2:
-            parte = img.crop((0, 0, img.width, h))
-            im.paste(parte, (220, 266), parte)
+def _puesta(e, tk):
+    """Decide cómo se compone la toma, para que todo se vea completo y en su lugar:
+      cara    = acercamiento a Tepalcate            inserto = solo la cosa (o el invitado), grande y al centro
+      juntos  = Tepalcate de un lado y la cosa del otro, los dos completos sobre el mismo piso
+      solo    = Tepalcate completo                  ticket  = la cuenta final, con él a un lado o sola"""
+    cosa, plano = tk["cosa"], tk["plano"]
+    if cosa == "cochi" and e["objeto"] == "pantalla" and e.get("tema") and plano not in ("primer_plano", "detalle"):
+        cosa = e["tema"]
+    es_inv = cosa in dibujo.INVITADOS
+    derecha = e["pos"][0] > 540 or (e["pos"][0] == 540 and tk["escena"] % 2 == 1)      # de qué lado se para él
+    lado = lambda x: AN - x if derecha else x
+    if e["bloque"] == "ticket":
+        grande = plano == "detalle" and not tk.get("auto_emocion")
+        return dict(modo="ticket", cochi=None if grande else (212, 390), cosa=None, derecha=False, grande=grande)
+    if cosa in ("cochi", "ojos", "lagrima", "ranura", "hormigas", "ticket", "pezuna") or (plano == "primer_plano" and not es_inv):
+        if cosa not in ("ranura", "pezuna") and plano in ("primer_plano", "detalle") or plano == "primer_plano" or cosa in ("ojos", "lagrima"):
+            return dict(modo="cara", cochi=(540, 840), cosa=None, derecha=False, zoom=CERCA["ojos" if cosa == "ojos" else plano if plano in CERCA else "detalle"])
+        tam = SOLO.get(plano, 700)
+        if cosa == "pezuna" or e["brazos"] == "calculadora":
+            tam = min(tam, 700)                  # deja lugar para lo que trae en la mano
+            return dict(modo="solo", cochi=(lado(440), tam), cosa=None, derecha=derecha)
+        return dict(modo="solo", cochi=(lado(int(540 - (AN / 2 - MARGEN - tam / 2) * 0.35)), tam), cosa=None, derecha=derecha)
+    if plano in ("detalle", "primer_plano"):
+        return dict(modo="inserto", cochi=None, cosa=cosa, derecha=False)
+    if cosa == "calculadora":
+        return dict(modo="solo", cochi=(lado(430), min(700, SOLO[plano])), cosa=None, derecha=derecha)
+    tam, cx, ancho, x = JUNTOS[plano]
+    return dict(modo="juntos", cochi=(lado(cx), tam), cosa=cosa, ancho=ancho, x=lado(x), derecha=derecha)
+
+
+@functools.lru_cache(maxsize=96)
+def _a_la_medida(cosa, texto, sello, ancho, alto, tema=None):
+    """El dibujo de una cosa, recortado a su orilla y del tamaño más grande que cabe en ancho x alto.
+    Una etiqueta de precio va colgada del producto del que habla el video."""
+    if cosa == "etiqueta" and tema:
+        prod = _a_la_medida(tema, "", "", 620, 620)
+        et = _a_la_medida("etiqueta", texto, "", 440, 400).rotate(7, resample=Image.BICUBIC, expand=True)
+        x, y = max(0, prod.width - int(et.width * 0.72)), int(prod.height * 0.62 - et.height / 2)
+        im = Image.new("RGBA", (max(prod.width, x + et.width), max(prod.height, y + et.height)), (0, 0, 0, 0))
+        im.paste(prod, (0, 0), prod)
+        im.alpha_composite(et, (x, max(0, y)))
+    else:
+        b = dibujo.icono(cosa, texto, 320, sello).getbbox()
+        k = min(ancho / (b[2] - b[0]), alto / (b[3] - b[1]))
+        im = dibujo.icono(cosa, texto, max(8, int(320 * k)), sello)
+    im = im.crop(im.getbbox())
+    k = min(ancho / im.width, alto / im.height)
+    return im if abs(k - 1) < 0.03 else im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS)
+
+
+def _sprite(e, tk, cosa, ancho, alto, tl):
+    texto = str(tk.get("texto") or "") if cosa == tk["cosa"] else ""
+    if cosa == "calendario" and e.get("calendario"):          # los números corren hasta el que dice la frase
+        texto = f"{tomas_mod.va_en(e, tl)} {tomas_mod.de_que(e)}"
+    elif cosa == "calculadora":
+        texto = tomas_mod.en_calculadora(e, tk, tl)
+    return _a_la_medida(cosa, texto, tk.get("sello", ""), ancho, alto, e.get("tema"))
+
+
+@functools.lru_cache(maxsize=2)
+def _mesa(ancho):
+    S, alto = 2, 215
+    im = Image.new("RGBA", (ancho * S, alto * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for x in (34, ancho - 62):
+        d.rectangle([x * S, 24 * S, (x + 28) * S, (alto - 3) * S], fill=(120, 78, 50), outline=dibujo.TINTA, width=6 * S)
+    d.rounded_rectangle([2, 2, ancho * S - 3, 38 * S], radius=10 * S, fill=(168, 112, 70), outline=dibujo.TINTA, width=7 * S)
+    return im.resize((ancho, alto), Image.LANCZOS)
+
+
+def _lugar_cosa(e, tk, pu, tl):
+    """(dibujo, izquierda, arriba, con mesa) de la cosa de la toma, en las medidas del escenario."""
+    if pu["modo"] == "inserto":
+        arriba = 510 if tk.get("tapa_letrero") else 460           # deja libre el lugar del gráfico de arriba
+        sp = _sprite(e, tk, pu["cosa"], 760, 1140 - arriba, tl)
+        return sp, 540 - sp.width / 2, (arriba + 1140 - sp.height) / 2, False
+    if pu["cosa"] in EN_PARED:
+        sp = _sprite(e, tk, pu["cosa"], pu["ancho"] - 30, 400, tl)
+        return sp, pu["x"] - sp.width / 2, 770 - sp.height / 2, False
+    piso = pu["cosa"] in EN_PISO or (pu["cosa"] == "etiqueta" and e.get("tema") in EN_PISO)
+    k = 1.0 if piso else 0.86
+    sp = _sprite(e, tk, pu["cosa"], int(pu["ancho"] * k), int(pu["ancho"] * (1.25 if piso else 0.9)), tl)
+    return sp, pu["x"] - sp.width / 2, (PIES + 4 if piso else PIES - 208) - sp.height, not piso
+
+
+def _dibujar_cosa(im, e, tk, pu, tl, tlt, t):
+    """Pone la cosa o el invitado. Aparece con un rebote chico: nunca hay un cuadro sin ella."""
+    cosa = pu["cosa"]
+    if cosa in dibujo.INVITADOS:
+        if pu["modo"] == "inserto":
+            _invitado(im, cosa, 540, 1650, 330, t)
+        else:
+            _invitado(im, cosa, pu["x"], int(pu["ancho"] * 1.5), None, t)
         return
-    if ob == "pantalla" and e["brazos"] != "cargar":
-        sp = dibujo.icono(e.get("tema") or "television", "", 240 if hay_cartel else 330)
-        x = lerp(-300, 250 if hay_cartel else zx, rebote((tl - 0.1) / 0.4))
-        _pegar(im, sp, x, zy + 6 * math.sin(tl * 5) * clamp(1 - tl))
-    if e.get("calendario"):
+    sp, x, y, mesa = _lugar_cosa(e, tk, pu, tl)
+    cx, cy = x + sp.width / 2, y + sp.height / 2
+    k = lerp(0.86, 1.0, rebote(tlt / 0.24))
+    if pu["modo"] == "inserto":
+        _pegar(im, _sombra(int(sp.width * 0.8 / 2) * 2), cx, y + sp.height + 26)
+        cy += 7 * math.sin(tlt * 3.4)
+    elif mesa:
+        _pegar(im, _sombra(int(pu["ancho"] * 0.9 / 2) * 2), cx, PIES + 4)
+        m = _mesa(int(pu["ancho"] * 0.9))
+        im.paste(m, (int(cx - m.width / 2), PIES + 6 - m.height), m)
+        cy += sp.height * (1 - k) / 2                    # crece desde la mesa, no desde el centro
+    elif cosa not in EN_PARED:
+        _pegar(im, _sombra(int(sp.width * 1.05 / 2) * 2), cx, PIES + 2)
+        cy += sp.height * (1 - k) / 2
+    _pegar(im, sp, cx, cy, k)
+    if cosa == "calendario" and e.get("calendario"):              # hojas que se arrancan
         a, b = e["t_cuenta"]
-        N = int(e["calendario"])
-        k = suave((tl - a) / (b - a))
-        n = max(1, int(round(1 + (N - 1) * k)))
-        dice = (str(e.get("cifra") or "") + " " + e.get("texto", "")).lower()
-        base = dibujo.calendario_base("QUINCENA" if "quincena" in dice else "MES" if " mes" in dice and "semana" not in dice else "SEMANA")
-        zy += 35                                  # más abajo que las cifras: es alto y chocaba con el subtítulo
-        s = rebote(tl / 0.25) * (1 + 0.14 * clamp(1 - (tl - b) / 0.2) * (tl >= b))
-        _pegar(im, base, zx, zy, 1.25 * s)
-        if s > 0.9:
-            f = dibujo.fuente(170)
-            txt = str(n)
-            d.text((zx - d.textlength(txt, font=f) / 2, zy - 52), txt, font=f, fill=(200, 40, 40) if tl >= b else dibujo.TINTA)
         for j in range(8):
             u = (tl - a - j * (b - a) / 8) / 0.5
             if 0 <= u < 1:
                 sg = 1 if j % 2 else -1
-                _pegar(im, _giro("hoja", 150, int(u * 8) * 30 * sg), zx + sg * (120 + u * 330), zy - 40 - math.sin(u * math.pi) * 170 + u * 260)
-    elif e.get("cartel_aparte"):
-        pass                                      # el cartel lo pone fabrica/graficos.py
-    elif e.get("contador"):
-        cfg = e["contador"]
-        a, b = e["t_cuenta"]
-        k = suave((tl - a) / (b - a))
-        v = lerp(float(cfg.get("desde", 0)), float(cfg.get("hasta", 0)), k)
-        txt = f"{cfg.get('prefijo', '$')}{_dinero(v)}{cfg.get('sufijo', '')}"
-        s = rebote(tl / 0.22) * (1 + 0.16 * clamp(1 - (tl - b) / 0.22) * (tl >= b))
-        _pegar(im, _cartel(txt, 150, 800, tomas_mod.color_cifra(e, tl >= b), 0), zx, zy, s)
-    elif e.get("cuenta"):
-        a, b = e["t_cuenta"]
-        txt = e["cuenta"]
-        n = int(len(txt) * clamp((tl - a) / (b - a)))
-        s = rebote(tl / 0.22) * (1 + 0.12 * clamp(1 - (tl - b) / 0.22) * (tl >= b))
-        _pegar(im, _cuenta(txt, n), zx, zy, s)
-    elif e.get("cifra"):
-        s = rebote((tl - 0.3) / 0.24)
-        if tl >= 0.3:
-            con_tv = ob == "pantalla" and e["brazos"] != "cargar"
-            sp = _cartel(e["cifra"], 112 if con_tv else 150, 500 if con_tv else 800, tomas_mod.color_cifra(e), 4)
-            _pegar(im, sp, 680 if con_tv else zx, zy + 5 * math.sin(tl * 4), s)
+                _pegar(im, _giro("hoja", 150, int(u * 8) * 30 * sg), cx + sg * (sp.width * 0.4 + u * 170), cy - math.sin(u * math.pi) * 150 + u * 230)
+
+
+# ------------------------------------------------------------------ dinero que vuela, cifras y ticket
+def _monedas_entran(im, e, tl):
+    """Pasan detrás de Tepalcate y caen en la ranura."""
+    cx, pies, tam = e["pos"]
+    sx, sy = cx, pies - 0.933 * tam + 302 * tam / 900
+    j = 0
+    while 0.0 + j * 0.32 < e["dur"]:
+        u = (tl - j * 0.32) / 0.3
+        if 0 <= u < 1:
+            x = sx + (_azar(j, 3) - 0.5) * 240 * (1 - u)
+            _pegar(im, _giro("moneda", 150, int(u * 6) * 30), x, lerp(sy - 700, sy + 20, u * u))
+        j += 1
+
+
+def _dinero_vuela(im, e, tl, c):
+    ob, dur = e["objeto"], e["dur"]
     if ob == "billetes_salen":
         sx, sy = c["ranura"]
         j = 0
@@ -701,102 +753,99 @@ def _objetos(im, d, e, tl, c, plan):
                 _pegar(im, _giro("moneda", 110 + int(_azar(j, 4) * 4) * 20, int(u * 8 + j) % 12 * 30), x, -80 + u * u * 2200)
 
 
+def cifra_2d(e):
+    """El texto fijo del cartel de la escena. En 2D el calendario se ve en su toma y abajo queda escrito cuánto es."""
+    if e.get("cifra") or not e.get("calendario"):
+        return e.get("cifra")
+    n = int(e["calendario"])
+    return f"{n} {tomas_mod.de_que(e).lower()}{'' if n == 1 else 'es' if tomas_mod.de_que(e) == 'MES' else 's'}"
+
+
+def _caja_ticket(grande):
+    """Dónde va el ticket: a un lado de Tepalcate, o solo y más grande."""
+    w = 740 if grande else 600
+    x = (AN - w) // 2 if grande else 425
+    return x, 270, w, int(w * 980 / 900)
+
+
+def _rotulos(im, d, e, tl, plan, grande=False):
+    """Cifras, cuentas y ticket: van encima de la cámara, siempre completos y en el mismo lugar."""
+    zx, zy = ZONA
+    if e["bloque"] == "ticket" and plan["ticket"]:
+        tk = plan["ticket"]
+        x, y, w, alto = _caja_ticket(grande)
+        img = _ticket(tk["concepto"], tk["contado"], tk["abonos"], w)
+        a, b = e["t_imprime"]
+        h = int(img.height * clamp((tl - a) / (b - a)))
+        d.rounded_rectangle([x - 24, y - 30, x + w + 24, y + 18], radius=20, fill=(50, 52, 64), outline=dibujo.TINTA, width=7)
+        d.rectangle([x + 4, y - 10, x + w - 4, y + 2], fill=(16, 16, 22))
+        if h > 2:
+            parte = img.crop((0, 0, img.width, h))
+            im.paste(parte, (x, y), parte)
+    elif e.get("cartel_aparte"):
+        pass                                      # el cartel lo pone fabrica/graficos.py
+    elif e.get("contador"):
+        cfg = e["contador"]
+        a, b = e["t_cuenta"]
+        k = suave((tl - a) / (b - a))
+        v = lerp(float(cfg.get("desde", 0)), float(cfg.get("hasta", 0)), k)
+        txt = f"{cfg.get('prefijo', '$')}{_dinero(v)}{cfg.get('sufijo', '')}"
+        s = rebote(tl / 0.22) * (1 + 0.16 * clamp(1 - (tl - b) / 0.22) * (tl >= b))
+        _pegar(im, _cartel(txt, 150, 800, tomas_mod.color_cifra(e, tl >= b), 0), zx, zy, s)
+    elif e.get("cuenta"):
+        a, b = e["t_cuenta"]
+        txt = e["cuenta"]
+        n = int(len(txt) * clamp((tl - a) / (b - a)))
+        s = rebote(tl / 0.22) * (1 + 0.12 * clamp(1 - (tl - b) / 0.22) * (tl >= b))
+        _pegar(im, _cuenta(txt, n), zx, zy, s)
+    elif cifra_2d(e) and tl >= 0.3:
+        _pegar(im, _cartel(cifra_2d(e), 150, 800, tomas_mod.color_cifra(e), 0), zx, zy + 5 * math.sin(tl * 4), rebote((tl - 0.3) / 0.24))
+
+
 # ------------------------------------------------------------------ cámara y cuadro
-def _camara(im, e, tl, cochi_cx, fuerza):
-    k = clamp(tl / e["dur"])
-    modo = e["camara"]
-    z = 1.045 + 0.085 * fuerza * (k if modo == "acercar" else (1 - k) if modo == "alejar" else 0.6)
-    fx, fy = 540 + (cochi_cx - 540) * 0.22, 950.0
-    if modo == "paneo":
-        fx += lerp(-38, 38, k) * fuerza
-    for tg in e["golpes"]:
-        u = (tl - tg) / 0.32
-        if 0 <= u < 1:
-            z += 0.075 * fuerza * (1 - u) ** 2
-    for tt, amp in e["temblores"]:
-        u = (tl - tt) / 0.38
-        if 0 <= u < 1:
-            fx += amp * fuerza * (1 - u) * math.sin(tl * 95)
-            fy += amp * fuerza * (1 - u) * math.cos(tl * 71)
-    a = 1 / z
-    c = clamp(fx - 540 / z, 0, AN - AN / z)
-    f = clamp(fy - 960 / z, 0, AL - AL / z)
-    return im.transform((AN, AL), Image.AFFINE, (a, 0, c, 0, a, f), Image.BILINEAR)
-
-
 _PLAN = None
 
 
 def _toma(p, t):
-    tomas = p.get("tomas") or []
-    if not tomas:
-        return None, 0.0
+    tomas = p["tomas"]
     k = next((j for j, x in enumerate(tomas) if t < x["fin"] - 1e-6), len(tomas) - 1)
     return tomas[k], t - tomas[k]["ini"]
 
 
-def _con_toma(e, tk):
+def _con_toma(e, tk, tl=0.0):
+    """La escena como se ve en esta toma, y su puesta."""
     e = dict(e)
     e["expresion"] = tk.get("emocion") or e["expresion"]
-    e["invitado"] = tk["cosa"] if tk["cosa"] in dibujo.INVITADOS else None
-    e["invitado_sigue"] = bool(tk.get("invitado_sigue"))
-    if tk["plano"] == "primer_plano" or (tk["plano"] == "detalle" and tk["cosa"] in ("cochi", "ojos", "lagrima", "ranura", "ticket")):
-        e["entrada"] = None                       # en un acercamiento la cara ya está ahí: no entra desde fuera
-    if tk["cosa"] != "cochi":
-        e["objeto"] = None
-        if tk["cosa"] == e.get("tema") and e["brazos"] == "cargar":
-            e["brazos"] = "cadera"                # ya se ve a un lado: no lo carga al mismo tiempo
-    cx, pies, tam, rot = e["pos"]
-    borde = 0.26 * tam + MARGEN                   # que la cara nunca quede fuera del dibujo
-    e["pos"] = (clamp(cx, borde, AN - borde), pies, tam, rot)
-    e["brazos"], e["brazos_prev"] = (tomas_mod.brazos_en_toma(tk, b) for b in (e["brazos"], e["brazos_prev"]))
-    return e
-
-
-def _sprite_cosa(tk, cx):
-    """El dibujo de la cosa de la toma y dónde va (o None si la toma no lleva cosa)."""
+    pu = _puesta(e, tk)
     cosa = tk["cosa"]
-    if cosa in ("cochi", "ojos", "lagrima", "ranura", "ticket", "hormigas") or cosa in dibujo.INVITADOS:
-        return None
-    if cosa == "television":
-        sp = dibujo.icono(cosa, "", 305)
+    if cosa != "cochi" or pu["modo"] in ("cara", "juntos"):
+        e["objeto"] = "monedas_entran" if cosa == "ranura" else None
+    br = tomas_mod.brazos_en_toma(tk, e["brazos"])
+    if pu["modo"] == "cara":
+        br = "abajo"
+    elif cosa == "pezuna":
+        br = "pagar"
     elif cosa == "calculadora":
-        sp = dibujo.objeto("calculadora", 210)
-    else:
-        sp = dibujo.icono(cosa, str(tk.get("texto", "")), 330 if cosa.startswith("monton") else 300)
-    if cosa == "pezuna":
-        return sp, clamp(cx + 140, 260, AN - 260), 1000        # completa aunque el personaje venga entrando
-    return sp, 830 if cx < 540 else 250, 880
-
-
-def _caja_invitado(tk, e):
-    """El invitado también es lo que se enseña: su cara de cerca, o completo en planos abiertos."""
-    if tk["cosa"] not in dibujo.INVITADOS:
-        return None
-    gx = 815 if e["pos"][0] < 540 else 265
-    return (gx - 150, 505, gx + 150, 760 if tk["plano"] in ("detalle", "hombro") else 1055)
-
-
-def _cosa_2d(im, tk, tlt, c):
-    q = _sprite_cosa(tk, c["cx"])
-    if not q:
-        return None
-    sp, x, y = q
-    _pegar(im, sp, x, y + 8 * math.sin(tlt * 4), rebote(tlt / 0.3))
-    b = sp.getbbox()
-    x0, y0 = x - sp.width / 2, y - sp.height / 2
-    return (x0 + b[0], y0 + b[1] - 8, x0 + b[2], y0 + b[3] + 8)
-
-
-ZOOM_PLANO = {"general": 1.0, "medio": 1.2, "primer_plano": 2.1, "detalle": 2.2, "desde_arriba": 1.15, "al_ras": 1.45,
-              "hombro": 1.6, "desde_atras": 1.3}
-MARGEN = 45                     # lo importante queda por lo menos a esta distancia de la orilla
-
-
-def _caja_ojos(c):
-    """Los lentes de Tepalcate completos (espacio de 900 del dibujo)."""
-    k = c["k"]
-    return (c["x0"] + 232 * k, c["y0"] + 345 * k, c["x0"] + 668 * k, c["y0"] + 565 * k)
+        br = "calculadora"
+    elif pu["modo"] == "ticket" or (pu["modo"] == "juntos" and br not in ("cadera", "arriba", "abajo", "tapar_ojos")):
+        br = "mostrar"                            # señala lo que tiene al lado
+    elif cosa == "ranura":
+        br = "cadera"
+    e["brazos"] = br
+    if e["brazos_prev"] not in ("abajo", "cadera"):
+        e["brazos_prev"] = br
+    e["espejo"] = pu["derecha"] and br not in ("cargar",)
+    e["paga"] = "moneda" if "moneda" in str(tk.get("muestra", "")).lower() else "billete"
+    e["en_calculadora"] = tomas_mod.en_calculadora(e, tk, tl)
+    e["lagrima"] = cosa == "lagrima"
+    if pu["modo"] in ("juntos", "ticket"):
+        e["mira"] = (-30, 4) if pu["derecha"] else (16, 4)
+    elif pu["modo"] == "cara":
+        e["mira"] = (0, 0)
+    if pu["cochi"]:
+        cx, tam = pu["cochi"]
+        e["pos"] = (cx, PIES, tam)
+    return e, pu
 
 
 def _a_pantalla(caja, enc):
@@ -805,86 +854,55 @@ def _a_pantalla(caja, enc):
     pts = [((x - ox) * z, (y - oy) * z) for x in (caja[0], caja[2]) for y in (caja[1], caja[3])]
     if giro:
         a = math.radians(giro)
-        pts = [(540 + 1.25 * (math.cos(a) * (x - 540) + math.sin(a) * (y - 960)),
-                960 + 1.25 * (math.cos(a) * (y - 960) - math.sin(a) * (x - 540))) for x, y in pts]
+        pts = [(540 + LADEO * (math.cos(a) * (x - 540) + math.sin(a) * (y - 960)),
+                960 + LADEO * (math.cos(a) * (y - 960) - math.sin(a) * (x - 540))) for x, y in pts]
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     return (min(xs), min(ys), max(xs), max(ys))
 
 
-def _encuadre_2d(tk, tlt, c, caja):
-    """En 2D los planos se imitan con encuadres: acercar a la cara, al objeto, desde abajo, etc.
-    Devuelve zoom, esquina e inclinación. Lo que la toma enseña siempre cabe completo."""
-    plano, mov = tk["plano"], tk["camara"]
-    k = clamp(tlt / max(0.5, tk["fin"] - tk["ini"]))
-    z = ZOOM_PLANO[plano]
-    cx, cy = 540.0, 960.0
-    ojos = _caja_ojos(c)
-    cara = ((ojos[0] + ojos[2]) / 2, (ojos[1] + ojos[3]) / 2)
-    centro = ((caja[0] + caja[2]) / 2, (caja[1] + caja[3]) / 2) if caja else None
-    de_cara = plano == "primer_plano" or (plano == "detalle" and not caja)
-    arriba = 0.0                                  # cuánto sube en la pantalla para dejar libre el lugar del subtítulo
-    if de_cara:
-        (cx, cy), arriba = cara, 0.12
-    elif plano in ("detalle", "hombro") and caja:
-        (cx, cy), arriba = centro, 0.14
-    elif plano == "medio":
-        cx = (c["cx"] + (centro[0] if centro else c["cx"])) / 2; cy = 900
-    elif plano == "al_ras":
-        cy = 1100
-    elif plano == "desde_arriba":
-        cy = 1000
-    if mov == "acercar":
-        z *= lerp(0.92, 1.08, suave(k))
-    elif mov == "alejar":
-        z *= lerp(1.08, 0.92, suave(k))
-    elif mov in ("paneo_izq", "paneo_der"):
-        cx += (1 if mov == "paneo_der" else -1) * lerp(-50, 50, k)
-    giro = (6 if tk["n"] % 2 else -6) if (mov == "ladeada" or plano == "hombro") and not tk.get("sin_giro") else 0
-    extra = 1.25 if giro else 1.0                 # inclinada lleva zoom para que no se vean bordes vacíos
-    completas = [ojos] if de_cara or not caja else [caja]
-    if completas and plano not in ("detalle", "hombro", "primer_plano"):
-        completas.append(ojos)                    # en planos abiertos también cabe la cara de Tepalcate
-    ancho = max(b[2] for b in completas) - min(b[0] for b in completas)
-    z = min(z, (AN - 2 * MARGEN) / extra / ancho)  # si no cabe todo, se aleja
-    z = max(1.0, z)                               # menos de 1 dejaría orillas negras
-    cy += arriba * AL / z / extra
-    lim = lambda v, tam: clamp(v - tam / 2 / z, 0, tam - tam / z)
-    piso = 0.565 * AL if tk.get("con_cartel") else AL - MARGEN      # entre la cosa y la cifra cabe el subtítulo
-    for _ in range(4):
-        enc = (z, lim(cx, AN), lim(cy, AL), giro)
-        cx, cy = enc[1] + 540 / z, enc[2] + 960 / z
-        for caj in completas:
-            x0, y0, x1, y1 = _a_pantalla(caj, enc)
-            cx += (max(0, x1 - (AN - MARGEN)) - max(0, MARGEN - x0)) / z / extra
-            cy += (max(0, y1 - piso) - max(0, MARGEN - y0)) / z / extra
-    z, ox, oy, _ = enc
+LADEO = 1.1                     # la cámara inclinada 3 grados se acerca esto para que no se vean bordes vacíos
+
+
+def _encuadre_2d(tk, tlt, pu):
+    """Cámara de la toma: zoom, esquina e inclinación. La composición ya la hizo _puesta; aquí solo se mueve un poco."""
+    mov = tk["camara"]
+    k = suave(clamp(tlt / max(0.5, tk["fin"] - tk["ini"])))
+    base, cx, cy, px, py = 1.0, 540.0, float(PIES), 540.0, float(PIES)       # (cx, cy) del dibujo queda en (px, py) de la pantalla
+    if pu["modo"] == "cara":
+        base, cy, py = pu["zoom"], PIES - OJOS * 840, 0.405 * AL
+    elif pu["modo"] == "inserto":
+        cy = py = 800.0
+    elif pu["modo"] == "ticket":
+        return 1.0, 0.0, 0.0, 0
+    cerca = 0.09 if pu["modo"] == "cara" else 0.05
+    z = base * (1 + cerca * (k if mov == "acercar" else 1 - k if mov == "alejar" else 0.5))
+    if mov in ("paneo_izq", "paneo_der"):
+        cx += (1 if mov == "paneo_der" else -1) * lerp(-12, 12, k)
+    ox, oy = cx - px / z, cy - py / z
     if mov == "temblor":
-        ox = clamp(ox + 9 * math.sin(tlt * 61), 0, AN - AN / z)
-        oy = clamp(oy + 9 * math.cos(tlt * 47), 0, AL - AL / z)
-    return z, ox, oy, giro
+        ox += 7 * math.sin(tlt * 61)
+        oy += 7 * math.cos(tlt * 47)
+    giro = (3 if tk["n"] % 2 else -3) if mov == "ladeada" and pu["modo"] != "juntos" and not tk.get("sin_giro") else 0
+    return z, clamp(ox, 0, AN - AN / z), clamp(oy, 0, AL - AL / z), giro
 
 
 def _camara_toma_2d(im, enc):
     z, ox, oy, giro = enc
+    if z == 1.0:
+        return im
     out = im.transform((AN, AL), Image.AFFINE, (1 / z, 0, ox, 0, 1 / z, oy), Image.BILINEAR)
     if giro:
-        out = out.rotate(giro, resample=Image.BILINEAR).transform((AN, AL), Image.AFFINE, (0.8, 0, 108, 0, 0.8, 192))
+        q = 1 / LADEO
+        out = out.rotate(giro, resample=Image.BILINEAR).transform((AN, AL), Image.AFFINE, (q, 0, 540 * (1 - q), 0, q, 960 * (1 - q)))
     return out
 
 
 def _momento(p, t):
-    """Escena, tiempo dentro de ella, toma y tiempo dentro de la toma."""
-    esc = p["escenas"]
-    i = next((k for k, e in enumerate(esc) if t < e["fin"] - 1e-6), len(esc) - 1)
+    """Escena, tiempo dentro de ella, su puesta, toma y tiempo dentro de la toma."""
     tk, tlt = _toma(p, t)
-    e = _con_toma(esc[i], tk) if tk else esc[i]
-    return i, e, max(0.0, t - esc[i]["ini"]), tk, tlt
-
-
-def _lugar_cochi(e, tl):
-    cx, pies, tam, _, esc, aire = _estado_cochi(e, tl)
-    T = tam * esc
-    return dict(cx=cx, x0=cx - T / 2, y0=pies - aire - 0.933 * T, k=T / 900)
+    e = p["escenas"][tk["escena"]]
+    ee, pu = _con_toma(e, tk, t - e["ini"])
+    return ee, max(0.0, t - e["ini"]), pu, tk, tlt
 
 
 @functools.lru_cache(maxsize=2)
@@ -894,8 +912,7 @@ def _carteles_2d(llave):
     out = []
     for e in p["escenas"]:
         capa = Image.new("RGBA", (AN, AL), (0, 0, 0, 0))
-        q = dict(e, objeto=None, cartel_aparte=False)
-        _objetos(capa, ImageDraw.Draw(capa), q, max(0.0, e["dur"] - 0.02), None, p)
+        _rotulos(capa, ImageDraw.Draw(capa), dict(e, cartel_aparte=False), max(0.0, e["dur"] - 0.02), p)
         out.append(capa.getchannel("A").getbbox())
     return out
 
@@ -911,9 +928,9 @@ def carteles_2d(plan):
 
 
 def cajas_2d(plan):
-    """Revisa cada toma: dónde quedan textos, letrero y ojos. Si algo sale cortado por la cámara ladeada, la endereza."""
+    """Revisa cada toma: dónde quedan textos, letrero, personajes y ojos. Si algo sale cortado por la cámara ladeada, la endereza."""
     out = _medir_cajas(plan)
-    chuecas = [t for t, m in zip(plan.get("tomas") or [], out) if not t.get("sin_giro") and (t["camara"] == "ladeada" or t["plano"] == "hombro")
+    chuecas = [t for t, m in zip(plan["tomas"], out) if t["camara"] == "ladeada" and not t.get("sin_giro")
                and any(b["clase"] != "letrero" and encuadre.cortada(b["caja"]) for b in m["cajas"])]
     for t in chuecas:
         t["sin_giro"] = True
@@ -921,103 +938,101 @@ def cajas_2d(plan):
 
 
 def _medir_cajas(plan):
-    """Revisa cada toma en 3 momentos. Apaga el letrero donde saldría cortado."""
+    """Revisa cada toma en 3 momentos. Apaga el letrero donde saldría cortado o tapado."""
     carteles = carteles_2d(plan)
     norma = lambda b: (b[0] / AN, b[1] / AL, b[2] / AN, b[3] / AL)
     out = []
-    for tk in plan.get("tomas") or []:
-        cajas, letreros = [], []
-        tk["con_cartel"] = bool(carteles[tk["escena"]]) and plan["escenas"][tk["escena"]]["bloque"] != "ticket"
+    for tk in plan["tomas"]:
+        cajas, letreros, enfrente = [], [], []
         dur = tk["fin"] - tk["ini"]
-        cara = False
-        for f in (min(0.4, 0.25 / dur), 0.5, 0.98):         # antes de un cuarto de segundo la cosa apenas viene saliendo
-            i, e, tl, _, tlt = _momento(plan, tk["ini"] + f * dur + 1e-4)
-            c = _lugar_cochi(e, tl)
-            q = _sprite_cosa(tk, c["cx"])
-            caja = None
-            if q:
-                sp, x, y = q
-                b = sp.getbbox()
-                caja = (x - sp.width / 2 + b[0], y - sp.height / 2 + b[1] - 8, x - sp.width / 2 + b[2], y - sp.height / 2 + b[3] + 8)
-            inv = _caja_invitado(tk, e)
-            enc = _encuadre_2d(tk, tlt, c, caja or inv)
-            cara = tk["plano"] == "primer_plano" or (tk["plano"] == "detalle" and not caja and not inv)
-            if caja and not (cara and encuadre.cortada(norma(_a_pantalla(caja, enc)))):
-                clase = "texto" if tk["cosa"] in tomas_mod.CON_LETRAS else "cosa"
-                cajas.append({"clase": clase, "caja": norma(_a_pantalla(caja, enc))})
-            cajas.append({"clase": "ojos", "caja": norma(_a_pantalla(_caja_ojos(c), enc))})
-            lc = _fondo(e["escenario"], e["fondo_letrero"])[1]
+        for f in (0.0, 0.5, 0.98):
+            e, tl, pu, _, tlt = _momento(plan, tk["ini"] + f * dur + 1e-4)
+            enc = _encuadre_2d(tk, tlt, pu)
+            pon = lambda clase, b: cajas.append({"clase": clase, "caja": norma(_a_pantalla(b, enc))})
+            if pu["cochi"]:
+                cx, pies, tam, aire = _estado_cochi(e, tl)
+                x0, y0, k = cx - tam / 2, pies - aire - 0.933 * tam, tam / 900
+                pon("ojos", (x0 + 232 * k, y0 + 345 * k, x0 + 668 * k, y0 + 565 * k))
+                if pu["modo"] != "cara":
+                    lejos = 0.62 if e["brazos"] in ("pagar", "calculadora") else 0.0      # lo que sale por el lado de la mano
+                    izq, der = (max(0.5, lejos), 0.5) if e["espejo"] else (0.5, max(0.5, lejos))
+                    pon("personaje", (cx - izq * tam, y0 + 190 * k, cx + der * tam, pies))
+                enfrente.append((cx - 0.42 * tam, y0 + 190 * k, cx + 0.42 * tam, pies))
+            if pu["cosa"] in dibujo.INVITADOS:
+                if pu["modo"] == "juntos":
+                    a = int(pu["ancho"] * 1.5)
+                    pon("personaje", (pu["x"] - 0.31 * a, PIES - a, pu["x"] + 0.31 * a, PIES))
+                    enfrente.append((pu["x"] - 0.31 * a, PIES - a, pu["x"] + 0.31 * a, PIES))
+            elif pu["cosa"]:
+                sp, x, y, _ = _lugar_cosa(e, tk, pu, tl)
+                b = (x, y - 8, x + sp.width, y + sp.height + 8)
+                pon("texto" if pu["cosa"] in tomas_mod.CON_LETRAS else "cosa", b)
+                enfrente.append(b)
+            lc = _fondo(e["escenario"], e["fondo_letrero"])[1] if pu["modo"] != "inserto" else None
             if lc:
-                letreros.append({"clase": "letrero", "caja": norma(_a_pantalla((lc[0] - 12, lc[1] - 12, lc[2] + 12, lc[3] + 12), enc))})
+                q = (lc[0] - 12, lc[1] - 12, lc[2] + 12, lc[3] + 12)
+                letreros.append({"clase": "letrero", "caja": norma(_a_pantalla(q, enc)), "tapado": any(encuadre.encima(x, q) > 0.01 for x in enfrente)})
         i = tk["escena"]
-        tapa = carteles[i] if plan["escenas"][i]["bloque"] == "ticket" else None     # el ticket se imprime encima del letrero
-        tk["sin_letrero"] = bool(tk.get("tapa_letrero")) or any(encuadre.visible(x["caja"]) < 0.995 for x in letreros) or \
-            bool(tapa and any(encuadre.encima(norma(tapa), x["caja"]) > 0 for x in letreros))
+        tk["sin_letrero"] = bool(tk.get("tapa_letrero")) or tk["cosa"] == "ranura" or any(x.pop("tapado") or encuadre.visible(x["caja"]) < 0.995 for x in letreros)
         if not tk["sin_letrero"]:
             cajas += letreros
-        if carteles[i]:
+        if pu["modo"] == "ticket":
+            x, y, w, h = _caja_ticket(pu["grande"])
+            cajas.append({"clase": "texto", "caja": norma((x - 24, y - 30, x + w + 24, y + h))})
+        elif carteles[i]:
             cajas.append({"clase": "texto", "caja": norma(carteles[i])})
-        e = _con_toma(plan["escenas"][i], tk)
-        out.append({"n": tk["n"], "ini": tk["ini"], "fin": tk["fin"], "cajas": cajas, "cara": cara,
-                    "manos_en_ojos": e["brazos"] == "tapar_ojos"})
+        out.append({"n": tk["n"], "ini": tk["ini"], "fin": tk["fin"], "cajas": cajas, "cara": pu["modo"] == "cara", "manos_en_ojos": False})
     return out
 
 
 TINTE = {"calida_recuerdo": ((255, 170, 90), 0.22), "noche": ((20, 30, 90), 0.42), "tension": ((210, 20, 20), 0.3),
-         "revelacion": ((255, 255, 255), 0.25)}
+         "revelacion": ((255, 214, 110), 0.16)}
 
 
-def _luz_2d(im, tk):
+def _luz_2d(im, tk, parte):
+    """Tiñe la imagen. El fondo se tiñe más que lo de enfrente, para que siempre se distinga."""
     if tk.get("luz") not in TINTE:
         return im
     color, fuerza = TINTE[tk["luz"]]
+    fuerza *= parte
     if tk["luz"] == "tension":
         fuerza *= 0.6 + 0.6 * tk.get("avance", 0.5)
     return Image.blend(im, Image.new("RGB", im.size, color), fuerza)
 
 
+@functools.lru_cache(maxsize=8)
+def _fondo_suave(tipo):
+    """El mismo escenario, desenfocado, para que detrás de un acercamiento no compita nada."""
+    im = _fondo(tipo, "")[0].crop((140, 420, 940, 1842)).resize((AN // 4, AL // 4), Image.BILINEAR)
+    im = im.filter(ImageFilter.GaussianBlur(7)).resize((AN, AL), Image.BICUBIC)
+    return Image.blend(im, Image.new("RGB", im.size, (255, 248, 235)), 0.0 if tipo == "noche" else 0.22)
+
+
 def _cuadro(n):
     p = _PLAN
     t = n / FPS
-    esc = p["escenas"]
-    i = next((k for k, e in enumerate(esc) if t < e["fin"] - 1e-6), len(esc) - 1)
-    e = esc[i]
-    tl = max(0.0, t - e["ini"])
-    conf = p["ajustes"]
-    tk, tlt = _toma(p, t)
-    if tk:
-        e = _con_toma(e, tk)
-    fondo, caja = _fondo(e["escenario"], "" if tk and tk.get("sin_letrero") else e["fondo_letrero"])
-    im = fondo.copy()
-    d = ImageDraw.Draw(im)
-    if conf.get("ambiente", True):
-        _ambiente(im, d, e, t, caja)
-    if e["invitado"]:
-        _invitado(im, e, tl, t)
-    _antes_de_cochi(im, e, tl, None)
-    c = _dibujar_cochi(im, e, tl, t)
-    if tk:          # cifras, cuentas y ticket van encima de la cámara: siempre completos y fáciles de leer
-        capa = Image.new("RGBA", (AN, AL), (0, 0, 0, 0))
-        _objetos(capa, ImageDraw.Draw(capa), e, tl, c, p)
-        q = _cosa_2d(im.copy() if tk["plano"] == "primer_plano" else im, tk, tlt, c)
-        enc = _encuadre_2d(tk, tlt, c, q or _caja_invitado(tk, e))
-        if q and tk["plano"] == "primer_plano" and not encuadre.cortada([v / m for v, m in zip(_a_pantalla(q, enc), (AN, AL) * 2)]):
-            _cosa_2d(im, tk, tlt, c)              # en un acercamiento a la cara, la cosa solo sale si cabe completa
-        im = _camara_toma_2d(im, enc)
-        im = _luz_2d(im, tk)
-        im.paste(capa, (0, 0), capa)
-        return im.convert("RGB").tobytes()
-    _objetos(im, d, e, tl, c, p)
-    im = _camara(im, e, tl, c["cx"], float(conf.get("intensidad_camara", 1.0)))
-    if conf.get("transiciones", True):                           # barrido rápido al cambiar de lugar
-        N = 4
-        dx = 0
-        if e["corte"] and tl < N / FPS - 1e-6:
-            dx = int(AN * 0.7 * (1 - suave((tl * FPS + 1) / (N + 1))))
-        elif i + 1 < len(esc) and esc[i + 1]["corte"] and e["fin"] - t <= N / FPS + 1e-6:
-            dx = -int(AN * 0.7 * suave(1 - ((e["fin"] - t) * FPS - 1) / (N + 1)))
-        if dx:
-            im = ImageChops.offset(im, dx, 0).resize((AN // 14, AL), Image.BILINEAR).resize((AN, AL), Image.BILINEAR)
+    e, tl, pu, tk, tlt = _momento(p, t)
+    if pu["modo"] == "inserto" or pu.get("grande"):
+        im = _fondo_suave(e["escenario"]).copy()
+    else:
+        fondo, caja = _fondo(e["escenario"], "" if tk.get("sin_letrero") else e["fondo_letrero"])
+        im = fondo.copy()
+        if p["ajustes"].get("ambiente", True):
+            vista = im.crop((0, BAJA, AN, AL))
+            if caja:
+                caja = (caja[0], caja[1] - BAJA, caja[2], caja[3] - BAJA)
+            _ambiente(vista, ImageDraw.Draw(vista), e, t, caja, bool(pu["cosa"]) or pu["modo"] == "ticket")
+            im.paste(vista, (0, BAJA))
+    im = _luz_2d(im, tk, 0.75)
+    if pu["cosa"]:
+        _dibujar_cosa(im, e, tk, pu, tl, tlt, t)
+    if pu["cochi"]:
+        if e["objeto"] == "monedas_entran":
+            _monedas_entran(im, e, tlt if tk["cosa"] == "ranura" else tl)
+        c = _dibujar_cochi(im, e, tl, t)
+        _dinero_vuela(im, e, tl, c)
+    im = _luz_2d(_camara_toma_2d(im, _encuadre_2d(tk, tlt, pu)), tk, 0.4)
+    _rotulos(im, ImageDraw.Draw(im), e, tl, p, pu.get("grande", False))
     return im.tobytes()
 
 

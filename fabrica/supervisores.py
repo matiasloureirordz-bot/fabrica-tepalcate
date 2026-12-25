@@ -156,6 +156,10 @@ def tomas(plan, g, linea, cards, estandares):
         mal = [f"{t['n'] + 1} ({d:.1f} s)" for t, d in zip(tk, dur)
                if not (a - 0.05 <= d <= b + 0.05) and not (pausa and t["ini"] <= pausa[1] and t["fin"] >= pausa[0] and d <= b + 1.3)]
         out.append(_res(r["toma_segundos"], not mal, f"de {min(dur):.1f} a {max(dur):.1f} s" if not mal else "fuera de rango: " + ", ".join(mal[:6])))
+    if "toma_en_su_frase" in r:
+        esc = plan["escenas"]
+        fuera = [t["n"] + 1 for t in tk if t["ini"] < esc[t["escena"]]["ini"] - 0.05 or t["fin"] > esc[t["escena"]]["fin"] + 0.05]
+        out.append(_res(r["toma_en_su_frase"], not fuera, "cada toma cambia con su frase" if not fuera else f"se pasan a otra frase: {fuera[:6]}"))
     if "planos_variados" in r:
         n = len({t["plano"] for t in tk})
         rep = [t["n"] + 1 for a, t in zip(tk, tk[1:]) if a["plano"] == t["plano"]]
@@ -214,11 +218,12 @@ def tomas(plan, g, linea, cards, estandares):
 
 
 def encuadres(medida, estandares):
-    """Estándares 51 a 53: lo que se lee y los ojos del personaje se ven completos."""
+    """Estándares 51 a 53 y 56: lo que se lee y los ojos del personaje se ven completos."""
     r, out = _reglas(estandares), []
     for clave, llave, bien, mal in (("subtitulos_libres", "encimados", "ninguno encima de otras letras", "encimados"),
                                     ("letreros_completos", "cortados", "todos completos", "cortados en tomas"),
-                                    ("ojos_visibles", "ojos", "siempre a la vista", "tapados en tomas")):
+                                    ("ojos_visibles", "ojos", "siempre a la vista", "tapados en tomas"),
+                                    ("personajes_completos", "a_la_mitad", "nadie cortado por la orilla", "cortados en tomas")):
         if clave in r:
             x = medida[llave]
             out.append(_res(r[clave], len(x) <= r[clave]["valor"], f"{mal}: " + ", ".join(map(str, x[:6])) if x else bien))

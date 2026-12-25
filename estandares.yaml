@@ -42,3 +42,6 @@
 # Coherencia (24 dic 2026)
 - {id: 54, area: Cifras,     regla: "La cifra en pantalla es la que dice la voz",   clave: cifra_igual_a_voz,  valor: true, activo: true}
 - {id: 55, area: Tomas,      regla: "El objeto del tema sale en el gancho y en 4 tomas o más", clave: objeto_del_tema, valor: 4, activo: true}
+# Composición (25 dic 2026)
+- {id: 56, area: Encuadre,   regla: "Tepalcate y los invitados salen completos en los planos abiertos", clave: personajes_completos, valor: 0, activo: true}
+- {id: 57, area: Tomas,      regla: "Ninguna toma se pasa a la frase siguiente",    clave: toma_en_su_frase,   valor: true, activo: true}

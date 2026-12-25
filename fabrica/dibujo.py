@@ -384,7 +384,7 @@ def invitado(tipo="vendedor", alto=520, boca=False):
 
 @functools.lru_cache(maxsize=60)
 def objeto(nombre, tam=100):
-    """Dibujos pequeños: billete, moneda, pantalla, calculadora, hoja."""
+    """Dibujos pequeños: billete, moneda, pantalla, hoja."""
     S = 2
     if nombre == "billete":
         w, h = 120, 58
@@ -406,15 +406,6 @@ def objeto(nombre, tam=100):
         d.ellipse([300 * S, 44 * S, 350 * S, 94 * S], fill=(255, 225, 90))
         d.rectangle([(w / 2 - 16) * S, 240 * S, (w / 2 + 16) * S, 272 * S], fill=TINTA)
         d.rounded_rectangle([(w / 2 - 90) * S, 270 * S, (w / 2 + 90) * S, 292 * S], radius=8 * S, fill=TINTA)
-    elif nombre == "calculadora":
-        w, h = 120, 160
-        im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-        d.rounded_rectangle([3, 3, w * S - 4, h * S - 4], radius=14 * S, fill=(70, 80, 100), outline=TINTA, width=5 * S)
-        d.rectangle([14 * S, 14 * S, (w - 14) * S, 50 * S], fill=(200, 235, 200), outline=TINTA, width=3 * S)
-        for fy in range(3):
-            for fx in range(3):
-                col = (240, 120, 60) if (fx == 2 and fy == 2) else (235, 235, 240)
-                d.rounded_rectangle([(16 + fx * 32) * S, (62 + fy * 31) * S, (40 + fx * 32) * S, (86 + fy * 31) * S], radius=5 * S, fill=col)
     else:  # hoja
         w, h = 70, 80
         im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
@@ -439,23 +430,12 @@ def cartel(texto, tam=150, ancho_max=820, color=(200, 40, 40), fondo=(255, 250, 
     return im
 
 
-@functools.lru_cache(maxsize=8)
-def calendario_base(titulo="SEMANA"):
-    im = Image.new("RGBA", (300, 330), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle([4, 4, 296, 326], radius=24, fill=(255, 253, 245), outline=TINTA, width=9)
-    d.rounded_rectangle([4, 4, 296, 96], radius=24, fill=(210, 50, 50), outline=TINTA, width=9)
-    d.rectangle([9, 60, 291, 96], fill=(210, 50, 50))
-    f = fuente(50 if len(titulo) < 7 else 42)
-    d.text((150 - d.textlength(titulo, font=f) / 2, 18), titulo, font=f, fill=(255, 255, 255))
-    return im
-
-
-def icono(cosa, texto="", tam=320):
+def icono(cosa, texto="", tam=320, sello=""):
     """Dibujo 2D de una cosa de la biblioteca (los dibujos viven en cosas2d.py)."""
     if cosa == "television":
         return objeto("pantalla", int(tam * 0.36))
     if cosa in cosas2d.DIBUJOS:
-        return cosas2d.dibujar(cosa, str(texto)[:10], tam, TINTA, fuente)
+        return cosas2d.dibujar(cosa, str(texto)[:11], tam, TINTA, fuente, sello)
     return _reloj(texto, tam)
 
 

@@ -68,7 +68,10 @@ Cada frase se parte en **tomas** cortas que enseñan literal lo que se dice (si 
 - Luz según la parte: día, cálida para recuerdos, noche, roja de tensión (crece en la escalada) y blanca en la revelación.
 - La biblioteca tiene reloj, calendario, recibo, tarjeta, billetes, monedas, celular, sobre, llave, candado, etiqueta, calculadora, tele, refri, colchón, moto, puerta, montones de recibos, monedas y cajas, partes de Tepalcate (pezuña, ojos, ranura, lágrima) e invitados (vendedor, cobrador, tía, mamá, vecino). Si el guion pide algo que no existe, se usa lo más parecido y el informe lo anota.
 
-**Encuadre** (reglas 51 a 53, 24 de diciembre): antes de dibujar, la fábrica ensaya cada toma y corrige lo que estorbe.
+**Encuadre** (reglas 51 a 53, 56 y 57): antes de dibujar, la fábrica ensaya cada toma y corrige lo que estorbe.
+- En 2D cada toma se arma para que todo quepa: Tepalcate completo de un lado y la cosa del otro, los dos parados en el mismo piso;
+  si se acerca a una cosa o a un invitado, sale solo, grande y al centro. Las etiquetas, recibos, calendarios y calculadoras dicen la cifra de la frase.
+- Nadie sale cortado a la mitad en los planos abiertos (regla 56) y ninguna toma se pasa a la frase siguiente (regla 57).
 - El subtítulo busca, entre 55 y 75% de la altura, el lugar donde no tape la libreta, la etiqueta, el ticket ni la cifra.
 - El letrero del escenario sale completo o no sale.
 - La cámara se aleja hasta que lo que enseña cabe entero, y en los acercamientos se ven los dos ojos de Tepalcate, sin manos enfrente.
@@ -97,7 +100,7 @@ Cada frase se parte en **tomas** cortas que enseñan literal lo que se dice (si 
 | Pausa antes de la revelación | `tomas.pausa_dramatica` (0 la quita) |
 | Cambiar el tono de un color | `colores` |
 | Música de fondo más baja o quitarla | `sonido.volumen_musica` o `sonido.cama: false` |
-| Subtítulos más arriba o abajo | `subtitulos.altura` |
+| Subtítulos más arriba o abajo | `subtitulos.altura` (3D) y `subtitulos.altura_2d` |
 | Apagar o cambiar una regla | `estandares.yaml` (`activo: false` o el `valor`) |
 
 ## 9. Lo que cuesta

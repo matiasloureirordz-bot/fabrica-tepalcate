@@ -3,7 +3,7 @@ Se dibujan en un cuadro de 320 x 320 (al doble de tamaño para que los bordes sa
 import functools, math
 from PIL import Image, ImageDraw
 
-S = 2
+S = 3
 L = 320
 
 
@@ -67,7 +67,7 @@ def recibo(p, texto):
     for k, w in enumerate((150, 120, 140)):
         p.raya([(84, 96 + k * 26), (84 + w, 96 + k * 26)], (170, 170, 180), 6)
     p.raya([(84, 178), (236, 178)], None, 4)
-    p.letra(160, 206, texto or "TOTAL $", 40, (210, 30, 30), 156)
+    p.letra(160, 208, texto or "¿TOTAL?", 46, (210, 30, 30), 180)
     p.raya([(92, 256), (112, 238), (122, 260), (140, 236), (152, 258), (186, 246), (214, 250)], (40, 70, 170), 5)     # la firma
 
 
@@ -145,11 +145,44 @@ def candado(p, texto):
 
 
 def etiqueta(p, texto):
-    p.arco(-30, 6, 98, 120, 300, 80, None, 5)
     p.forma([(30, 160), (104, 74), (300, 74), (300, 246), (104, 246)], (255, 214, 70))
     p.bola(66, 142, 102, 178, (255, 255, 255), 5)
-    p.letra(206, 120, "PRECIO", 34)
-    p.letra(206, 184, texto or "$", 58 if texto else 92, (210, 30, 30), 176)
+    if any(ch.isdigit() for ch in texto):
+        p.letra(206, 114, "PRECIO", 34)
+        p.letra(206, 178, texto, 62, (210, 30, 30), 180)
+    else:
+        p.letra(206, 160, texto or "OFERTA", 62, (210, 30, 30), 180)
+
+
+def calendario(p, texto):
+    """Con número: el que cuenta. Sin número: el mes con días tachados."""
+    p.caja(40, 40, 280, 296, (255, 253, 245), 16)
+    p.caja(40, 40, 280, 106, (210, 50, 50), 16)
+    p.caja(43, 84, 277, 104, (210, 50, 50), 0, 0)
+    for x in (92, 212):
+        p.caja(x, 20, x + 16, 62, (190, 196, 208), 8, 4)
+    n = "".join(ch for ch in texto if ch.isdigit())
+    if n:
+        p.letra(160, 82, texto.strip("0123456789 ").upper() or "SEMANA", 32, (255, 255, 255), 200)
+        p.letra(160, 200, n, 140, (200, 40, 40), 210)
+        return
+    for f in range(4):
+        for c in range(5):
+            x, y = 58 + c * 42, 120 + f * 42
+            p.caja(x, y, x + 34, y + 34, (236, 232, 220), 4, 2)
+            if f * 5 + c < 13:
+                p.raya([(x + 7, y + 7), (x + 27, y + 27)], (210, 30, 30), 5)
+                p.raya([(x + 27, y + 7), (x + 7, y + 27)], (210, 30, 30), 5)
+
+
+def calculadora(p, texto):
+    p.caja(62, 14, 258, 306, (70, 80, 100), 22)
+    p.caja(82, 34, 238, 96, (205, 236, 205), 8, 4)
+    p.letra(160, 66, texto or "0", 46, None, 142)
+    for f in range(4):
+        for c in range(3):
+            x, y = 84 + c * 54, 110 + f * 46
+            p.caja(x, y, x + 44, y + 36, (240, 120, 60) if (f, c) == (3, 2) else (235, 235, 240), 8, 3)
 
 
 def refrigerador(p, texto):
@@ -264,12 +297,24 @@ def pezuna(p, texto):
     p.raya([(140, 114), (136, 160)], None, 4)
 
 
-DIBUJOS = {f.__name__: f for f in (billetes, monedas, recibo, tarjeta, laptop, celular, sobre, llave, candado, etiqueta, refrigerador, lavadora,
+DIBUJOS = {f.__name__: f for f in (billetes, calculadora, calendario, monedas, recibo, tarjeta, laptop, celular, sobre, llave, candado, etiqueta, refrigerador, lavadora,
                                    colchon, moto, puerta, monton_recibos, monton_monedas, monton_cajas, pezuna)}
 
 
+def _sello(texto, fuente):
+    im = Image.new("RGBA", (L * S, L * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    f, c = fuente(56 * S), (30, 130, 60)
+    w = d.textlength(texto, font=f) / 2 + 14 * S
+    d.rounded_rectangle([L * S / 2 - w, 116 * S, L * S / 2 + w, 190 * S], radius=10 * S, fill=(255, 253, 245, 235), outline=c, width=7 * S)
+    d.text((L * S / 2, 154 * S), texto, font=f, fill=c, anchor="mm")
+    return im.rotate(14, resample=Image.BICUBIC)
+
+
 @functools.lru_cache(maxsize=80)
-def dibujar(cosa, texto, tam, tinta, fuente):
+def dibujar(cosa, texto, tam, tinta, fuente, sello=""):
     p = _Lapiz(tinta, fuente)
     DIBUJOS[cosa](p, texto)
+    if sello:                                        # sello de goma, ladeado
+        p.im.alpha_composite(_sello(sello, fuente))
     return p.im.resize((tam, tam), Image.LANCZOS)

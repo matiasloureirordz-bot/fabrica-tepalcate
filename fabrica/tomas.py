@@ -126,6 +126,11 @@ def _nombra(texto, tema):
     return any(w in claves for w in normal(texto).split())
 
 
+def habla_de(texto, tema):
+    """¿La frase nombra la cosa, o habla de llevársela o cargarla?"""
+    return _nombra(texto, tema) or any(w.startswith(("llev", "carg", "compr")) for w in normal(texto).split())
+
+
 def _ensenar_tema(guion, tema):
     """El objeto del tema sale en el gancho, cuando se nombra y en al menos TEMA_MINIMO tomas:
     ocupa el lugar de tomas donde solo se veía a Tepalcate hablando."""
@@ -156,6 +161,51 @@ def _ensenar_tema(guion, tema):
     return notas
 
 
+def _pide_otra_cosa(cosa, muestra, tema):
+    """La muestra manda: "lavadora con moño" no es una etiqueta suelta y "presionando las teclas" no es pagar."""
+    m = normal(muestra)
+    if cosa == "etiqueta" and tema and _nombra(m, tema) and not any(w in m for w in ("precio", "cartel", "etiqueta", "letrero")):
+        return tema
+    if cosa == "pezuna" and any(w in m for w in ("tecla", "calcul", "boton", "sumando")):
+        return "calculadora"
+    return cosa
+
+
+def _monto(e):
+    """La cantidad de dinero que enseña la escena, con su signo, o ""."""
+    if e.get("contador"):
+        return f"${float(e['contador'].get('hasta', 0)):,.0f}"
+    m = re.search(r"\$[\d,]+", str(e.get("cifra") or ""))
+    return m.group(0) if m else ""
+
+
+def _rotular(guion):
+    """Las cosas que llevan algo escrito dicen algo: el precio de la escena, el resultado de la cuenta, el mes."""
+    esc, ticket = guion["escenas"], guion.get("ticket") or {}
+    total = f"${ticket['abonos']:,.0f}" if ticket.get("abonos") else ""
+    dicho = False                                    # el total no se adelanta antes de que lo diga la voz
+    for i, e in enumerate(esc):
+        monto, cuenta = _monto(e), str(e.get("cuenta") or "")
+        dicho = dicho or bool(total) and (monto == total or total.strip("$") in cuenta or e.get("bloque") == "ticket")
+        for t in e["tomas"]:
+            pide = normal(f"{t.get('muestra', '')} {e['texto']}")
+            if t["cosa"] == "recibo" and any(w in pide for w in ("cancelad", "liquidad", "saldad", "pagado")):
+                t["sello"] = "PAGADO"
+            if t.get("texto"):
+                continue
+            if t["cosa"] == "etiqueta":
+                t["texto"] = monto or "OFERTA"
+            elif t["cosa"] == "recibo" and (monto or dicho):
+                t["texto"] = monto or total
+            elif t["cosa"] == "calculadora":
+                cerca = next((str(x["cuenta"]) for x in esc[i:i + 3] if x.get("cuenta")), "")
+                t["texto"] = (cuenta.split("=")[-1] if cuenta else cerca.split("=")[0]).strip() or monto
+            elif t["cosa"] == "calendario":          # "20 semanas"; si la frase no dice cuántas, sale el mes con días tachados
+                m = re.search(r"(\d+) (semanas?|quincenas?|mes(?:es)?)\b", str(e.get("cifra") or "").lower())
+                if m:
+                    t["texto"] = m.group(0)
+
+
 def _palabra_inicio(texto, palabra, minimo):
     ws = [normal(w) for w in texto.split()]
     objetivo = normal(palabra)
@@ -168,7 +218,7 @@ def _palabra_inicio(texto, palabra, minimo):
 def dirigir_tomas(guion):
     """Completa la lista de tomas de cada frase. Devuelve las notas de lo que cambió."""
     notas = []
-    ultimo_plano = None
+    tema = objeto_del_tema(guion)
     for i, e in enumerate(guion["escenas"]):
         parte = e.get("parte") or {"gancho": "gancho", "ticket": "revelacion", "firma": "firma", "remate": "final"}.get(e.get("bloque"), "escalada")
         e["parte"] = parte
@@ -191,7 +241,7 @@ def dirigir_tomas(guion):
             if nota:
                 notas.append(f"frase {i + 1}: {nota}")
                 tk["sustituida"] = True
-            tk["cosa"] = cosa
+            tk["cosa"] = cosa = _pide_otra_cosa(cosa, tk.get("muestra", ""), tema)
             if cosa == "hormigas" and not tk.get("hormigas"):
                 m = normal(tk.get("muestra", ""))
                 tk["hormigas"] = next((x for x in ("conquistan", "planeta", "monton", "cargan", "bascula", "suben") if x[:5] in m), e.get("hormigas") or "marchan")
@@ -233,7 +283,6 @@ def dirigir_tomas(guion):
                     t.update(cosa="ticket", plano="medio" if k % 2 == 0 else "detalle", camara="quieta" if k % 2 else "acercar")
                     t.pop("texto", None)
         e["tomas"] = nuevas
-    tema = objeto_del_tema(guion)
     if tema:
         notas += _ensenar_tema(guion, tema)
     # regreso: la historia vuelve a la imagen del gancho, con el mismo encuadre
@@ -241,7 +290,10 @@ def dirigir_tomas(guion):
     reg = next((e for e in esc if e.get("parte") == "regreso"), None)
     if reg and esc[0].get("tomas"):
         g0 = esc[0]["tomas"][0]
-        if not any(t["cosa"] == g0["cosa"] and t["plano"] == g0["plano"] for t in reg["tomas"]):
+        igual = next((t for t in reg["tomas"] if t["cosa"] == g0["cosa"] and t["plano"] == g0["plano"]), None)
+        if igual:
+            igual["regreso"] = True              # esta toma no se quita ni cambia de plano
+        else:
             reg["tomas"][0] = {**reg["tomas"][0], "cosa": g0["cosa"], "plano": g0["plano"], "regreso": True}
             notas.append("regreso: la primera toma del regreso repite el encuadre del gancho")
     # nunca el mismo plano dos veces seguidas
@@ -254,11 +306,12 @@ def dirigir_tomas(guion):
                 alterna = {"primer_plano": "medio", "medio": "detalle", "detalle": "medio", "general": "medio",
                            "desde_arriba": "medio", "al_ras": "medio", "hombro": "detalle", "desde_atras": "medio"}
                 b["plano"] = alterna[b["plano"]]
+    _rotular(guion)
     return notas
 
 
 def _las_que_caben(planas, escenas, tope):
-    """Si el guion pide más tomas de las que caben con holgura, quita primero las que menos enseñan
+    """Si el guion pide más tomas de las que caben (en todo el video o en una sola frase), quita primero las que menos enseñan
     (Tepalcate solo hablando, algo que se repite en la misma frase). Así las que quedan se ven completas."""
     planas = list(planas)
     tema = escenas[0].get("tema")
@@ -266,16 +319,22 @@ def _las_que_caben(planas, escenas, tope):
     def valor(j):
         t = planas[j]
         hermanas = [x for x in planas if x["escena"] == t["escena"]]
-        if len(hermanas) < 2 or t.get("auto_emocion") or t.get("regreso") or j == 0:
-            return None                              # cada frase conserva al menos una
+        if len(hermanas) < 2 or t.get("auto_emocion") or t.get("regreso") or j in (0, len(planas) - 1):
+            return None                              # cada frase conserva al menos una; la primera y la despedida no se tocan
         v = 0 if t["cosa"] == "cochi" else 4 if t["cosa"] == tema else 2
         if sum(x["cosa"] == t["cosa"] for x in hermanas) > 1:
             v -= 1
         if t["cosa"] != "cochi" and any(w in BIBLIOTECA[t["cosa"]][1].split() for w in normal(escenas[t["escena"]]["texto"]).split()):
             v += 1                                   # la frase la nombra
         return v - 0.5 * (len(hermanas) - 2)
-    while len(planas) > tope:
-        vals = [(valor(j), j) for j in range(len(planas))]
+    while True:
+        cuantas = {}
+        for t in planas:
+            cuantas[t["escena"]] = cuantas.get(t["escena"], 0) + 1
+        llenas = {i for i, n in cuantas.items() if n > max(1, int(escenas[i]["fin"] - escenas[i]["ini"] + 0.02))}
+        if not llenas and len(planas) <= tope:
+            break
+        vals = [(valor(j), j) for j in range(len(planas)) if not llenas or planas[j]["escena"] in llenas]
         vals = [x for x in vals if x[0] is not None]
         if not vals:
             break
@@ -302,48 +361,25 @@ def cronometrar(escenas, linea, ajustes):
             ini = e["ini"] if k == 0 else ws[min(tk["i_palabra"], len(ws) - 1)]["inicio"]
             planas.append({**tk, "escena": i, "ini": ini})
     planas = _las_que_caben(planas, escenas, max(tmin + 1, min(tmax, int(escenas[-1]["fin"] / 1.18))))
-    # repartir: cada toma empieza lo más cerca posible de su palabra, pero dura al menos lo mínimo
-    total = escenas[-1]["fin"]
-    if len(planas) > 1:
-        gap = min(1.0, dmin, 0.97 * total / len(planas))      # 1 s mínimo: la toma no se aleja de su palabra
-        planas.sort(key=lambda t: t["ini"])
-        ys = [t["ini"] - k * gap for k, t in enumerate(planas)]
+    # repartir: cada toma empieza lo más cerca posible de su palabra, dura al menos lo mínimo y nunca se sale de su frase
+    for i, e in enumerate(escenas):
+        suyas = sorted((t for t in planas if t["escena"] == i), key=lambda t: t["ini"])
+        n = len(suyas)
+        gap = min(1.0, dmin, (e["fin"] - e["ini"]) / n)      # 1 s mínimo: la toma no se aleja de su palabra
         bloques = []                                  # regresión isotónica (PAVA): sin empalmes y con el mínimo movimiento
-        for y in ys:
+        for y in (t["ini"] - k * gap for k, t in enumerate(suyas)):
             bloques.append([y, 1])
             while len(bloques) > 1 and bloques[-2][0] > bloques[-1][0]:
                 b = bloques.pop()
                 a = bloques[-1]
                 a[0] = (a[0] * a[1] + b[0] * b[1]) / (a[1] + b[1])
                 a[1] += b[1]
-        xs = [m for m, n in bloques for _ in range(n)]
-        for k, t in enumerate(planas):
-            t["ini"] = max(0.0, min(xs[k] + k * gap, total - (len(planas) - k) * gap))
-        planas[0]["ini"] = 0.0
-        for k in range(1, len(planas)):
-            planas[k]["ini"] = max(planas[k]["ini"], planas[k - 1]["ini"] + gap)
-    for k, t in enumerate(planas):
-        t["fin"] = planas[k + 1]["ini"] if k + 1 < len(planas) else total
+        xs = [m for m, k in bloques for _ in range(k)]
+        for k, t in enumerate(suyas):
+            t["ini"] = e["ini"] if k == 0 else max(suyas[k - 1]["ini"] + gap, min(xs[k] + k * gap, e["fin"] - (n - k) * gap))
+        for k, t in enumerate(suyas):
+            t["fin"] = suyas[k + 1]["ini"] if k + 1 < n else e["fin"]
     dur = lambda t: t["fin"] - t["ini"]
-    # juntar las muy cortas con su vecina de la misma frase (o la anterior)
-    k = 0
-    while k < len(planas):
-        t = planas[k]
-        if dur(t) < 1.0 - 1e-6 and len(planas) > 1:
-            if k > 0 and (planas[k - 1]["escena"] == t["escena"] or k + 1 >= len(planas) or planas[k + 1]["escena"] != t["escena"]):
-                if t.get("auto_emocion"):       # la cara de emoción se queda; se come el final de la anterior
-                    planas[k - 1]["fin"] = t["ini"] = max(planas[k - 1]["ini"] + 1.0, t["fin"] - 1.0)
-                    if dur(planas[k - 1]) >= 1.0:
-                        k += 1
-                        continue
-                planas[k - 1]["fin"] = t["fin"]
-                planas.pop(k)
-                continue
-            elif k + 1 < len(planas):
-                planas[k + 1]["ini"] = t["ini"]
-                planas.pop(k)
-                continue
-        k += 1
     # partir las largas: la segunda mitad es otra toma del mismo momento con otro plano
     reaccion = {"detalle": "primer_plano", "medio": "detalle", "primer_plano": "medio", "general": "medio",
                 "desde_arriba": "al_ras", "al_ras": "medio", "hombro": "primer_plano", "desde_atras": "medio"}
@@ -368,15 +404,21 @@ def cronometrar(escenas, linea, ajustes):
             break
         partir(larga)
     while len(planas) > tmax:
-        corta = min(range(1, len(planas)), key=lambda j: dur(planas[j]) + dur(planas[j - 1]))
+        juntas = [j for j in range(1, len(planas)) if planas[j]["escena"] == planas[j - 1]["escena"]]
+        if not juntas:
+            break
+        corta = min(juntas, key=lambda j: dur(planas[j]) + dur(planas[j - 1]))
         planas[corta - 1]["fin"] = planas[corta]["fin"]
         planas.pop(corta)
-    for a, b in zip(planas, planas[1:]):     # al partir pudo quedar un plano repetido
-        if a["plano"] == b["plano"]:
-            if b.get("regreso") or False:
-                a["plano"] = reaccion[a["plano"]] if reaccion[a["plano"]] != b["plano"] else "general"
-            else:
-                b["plano"] = reaccion[b["plano"]] if reaccion[b["plano"]] != a["plano"] else "general"
+    for j in range(1, len(planas)):          # al quitar o partir pudo quedar un plano repetido
+        a, b = planas[j - 1], planas[j]
+        if a["plano"] != b["plano"]:
+            continue
+        k = j - 1 if b.get("regreso") or (b.get("auto_emocion") and not a.get("auto_emocion")) else j
+        t = planas[k]
+        vecinos = {planas[x]["plano"] for x in (k - 1, k + 1) if 0 <= x < len(planas)}
+        cara = t["cosa"] in ("cochi", "ojos", "lagrima") + INVITADOS or t.get("partida")      # de una cosa no se hace primer plano: saldría la cara
+        t["plano"] = next(p for p in (reaccion[t["plano"]], "medio", "detalle", "general", "al_ras") if p not in vecinos and (cara or p != "primer_plano"))
     for k, t in enumerate(planas):
         t["n"] = k
     return planas
@@ -396,6 +438,27 @@ def brazos_en_toma(tk, brazos):
     if brazos in ("tapar_ojos", "pensar") and (tk["plano"] not in ("general", "al_ras", "desde_atras") or tk["cosa"] in ("ojos", "lagrima")):
         return "arriba" if brazos == "tapar_ojos" and tk["plano"] not in ("primer_plano", "detalle") else "abajo"
     return brazos
+
+
+def va_en(e, tl):
+    """En qué número va el calendario de la escena: corre desde 1 hasta el que dice la frase."""
+    a, b = e["t_cuenta"]
+    k = max(0.0, min(1.0, (tl - a) / (b - a)))
+    return max(1, round(1 + (int(e["calendario"]) - 1) * k * k * (3 - 2 * k)))
+
+
+def de_que(e):
+    """Lo que cuenta el calendario de la escena: semanas, quincenas o meses."""
+    dice = (str(e.get("cifra") or "") + " " + e.get("texto", "")).lower()
+    return "QUINCENA" if "quincena" in dice else "MES" if " mes" in dice and "semana" not in dice else "SEMANA"
+
+
+def en_calculadora(e, tk, tl):
+    """Lo que marca la calculadora: la operación, y el resultado cuando la cuenta de abajo termina de escribirse."""
+    cuenta = str(e.get("cuenta") or "")
+    if "=" in cuenta:
+        return cuenta.split("=")[0 if tl < e["t_cuenta"][1] else -1].strip()
+    return str(tk.get("texto") or "") if tk["cosa"] == "calculadora" else ""
 
 
 def color_cifra(e, final=True):

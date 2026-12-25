@@ -69,7 +69,7 @@ def _cifras(plan):
     from . import animacion
     out = []
     for e, c in zip(plan["escenas"], animacion.carteles_2d(plan)):
-        if not c or e["bloque"] == "ticket" or e.get("calendario"):
+        if not c or e["bloque"] == "ticket":
             continue
         cfg = e.get("contador")
         base = {"tipo": "cifra", "ini": round(e["ini"] + (0.0 if cfg or e.get("cuenta") else 0.3), 3), "fin": round(e["fin"], 3), "caja": c,
@@ -79,7 +79,7 @@ def _cifras(plan):
         elif e.get("cuenta"):
             texto, modo = e["cuenta"], "escribir"
         else:
-            texto, modo = e["cifra"], ""
+            texto, modo = animacion.cifra_2d(e), ""
         tam = min((c[3] - c[1]) * 0.66, (c[2] - c[0] - 70) / max(1.0, encuadre.ancho_letras(texto, 1.0)))
         base.update(texto=texto, modo=modo, tamano=round(tam, 1))
         if modo:

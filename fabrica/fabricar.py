@@ -107,6 +107,8 @@ def main():
     if os.environ.get("FABRICA_ESTILO"):                # prueba rápida pedida desde la nube
         ajustes["imagen"]["estilo"] = os.environ["FABRICA_ESTILO"]
         estandares = [e for e in estandares if e["clave"] != "estilo_3d"]
+    if str(ajustes["imagen"].get("estilo", "3d")).lower() != "3d":
+        ajustes["subtitulos"]["altura"] = ajustes["subtitulos"].get("altura_2d", ajustes["subtitulos"]["altura"])
     bitacora, resultados = [], []
 
     def etapa(nombre, quien, res):

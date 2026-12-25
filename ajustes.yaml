@@ -37,6 +37,7 @@ subtitulos:
   grosor_contorno: 10
   tamano: 112
   altura: 0.58                 # 0 = arriba, 1 = abajo (entre 0.55 y 0.75; debajo de la cara de Tepalcate y encima de las cifras)
+  altura_2d: 0.66              # en 2D todos están parados a media pantalla: el subtítulo va justo debajo de los pies
   mayusculas: false
 
 graficos:
@@ -80,8 +81,8 @@ cifras:                        # los números que aparecen en pantalla
   segundos_de_conteo: 1.1      # cuánto tarda en subir el contador; el resto de la escena el número se queda quieto
 
 animacion:
-  intensidad_camara: 1.0       # 0 = cámara quieta, 1 = normal, 1.5 = muy movida
-  transiciones: true           # barrido rápido al cambiar de escenario
+  intensidad_camara: 1.0       # cámara del 3D: 0 = quieta, 1 = normal, 1.5 = muy movida
+  transiciones: true           # barrido rápido al cambiar de escenario (3D)
   ambiente: true               # camión, nubes, focos, reloj y gente de fondo
 
 efectos_de_sonido:

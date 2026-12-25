@@ -92,7 +92,7 @@ for (const p of DATOS) {
     const g = nodo("", n, p.texto); g.style.fontSize = p.tamano + "px";
     nodo("chico", n, p.chico);
     tl.set(n, { opacity: 1 }, p.ini);
-    tl.fromTo(n, { scale: 2.4, rotation: -9 }, { scale: 1, rotation: -3, duration: 0.24, ease: "power4.in" }, p.ini);
+    tl.fromTo(n, { scale: 1.14, rotation: -6 }, { scale: 1, rotation: -3, duration: 0.24, ease: "power4.in" }, p.ini);
     tl.to(n, { keyframes: [{ rotation: -1, scale: 1.04, duration: 0.07 }, { rotation: -3, scale: 1, duration: 0.12 }] }, p.ini + 0.24);
     sale(n, p.fin);
   } else if (p.tipo === "cuenta") {
@@ -106,7 +106,8 @@ for (const p of DATOS) {
     entra(n, p.ini);
     for (const q of p.pasos) {
       const ds = [...q.texto].filter(c => c >= "0" && c <= "9").map(Number);
-      tiras.forEach((x, k) => tl.to(x, { yPercent: sitio(ds[k], 1), duration: 0.4, ease: "power2.inOut" }, q.t));
+      if (q === p.pasos[0]) tiras.forEach((x, k) => gsap.set(x, { yPercent: sitio(ds[k], 1) }));      // no abre en $000
+      else tiras.forEach((x, k) => tl.to(x, { yPercent: sitio(ds[k], 1), duration: 0.4, ease: "power2.inOut" }, q.t));
       const primero = [...q.texto].findIndex(c => c > "0" && c <= "9");       // los ceros de la izquierda no se ven
       [...num.children].forEach((x, k) => k && tl.set(x, { display: k < primero ? "none" : "inline-block" }, q.t));
       tl.to(lleno, { scaleX: q.parte, duration: 0.4, ease: "power2.inOut" }, q.t);

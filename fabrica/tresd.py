@@ -30,7 +30,7 @@ POSES = {
     "senalar_abajo": ((95, 735), (900, 850), 0), "arriba": ((5, 345), (895, 345), 0),
     "cadera": ((180, 705), (720, 705), 1), "tapar_ojos": ((335, 470), (565, 470), 2),
     "calculadora": ((95, 735), (850, 585), 0), "pensar": ((95, 735), (585, 700), 2),
-    "cargar": ((150, 250), (750, 250), 0),
+    "cargar": ((150, 250), (750, 250), 0), "pagar": ((95, 735), (870, 600), 0),
 }
 AMBIENTE = {   # escenario: (color del cielo/ambiente, fuerza, luz principal, color de luz)
     "tienda": ((0.95, 0.88, 0.75), 0.30, 750, (1, 0.95, 0.85)), "banco": ((0.8, 0.86, 0.95), 0.32, 700, (0.95, 0.97, 1)),
@@ -482,7 +482,9 @@ def mover_cochi(C, e, tl, t, prev_lugar):
     elif br == "calculadora":
         md.y -= 0.55
         md.z += 0.03 * math.sin(tl * 26)
-    espejo = x > 0.4 and br in ("senalar_arriba", "senalar_abajo", "calculadora", "pensar")
+    elif br == "pagar":                           # estira la mano hacia la cámara con el dinero
+        md.y -= 0.55 + 0.08 * math.sin(tl * 6)
+    espejo = x > 0.4 and br in ("senalar_arriba", "senalar_abajo", "calculadora", "pensar", "pagar")
     if espejo:
         mi, md = Vector((-md.x, md.y, md.z)), Vector((-mi.x, mi.y, mi.z))
     for n, sx, mano in (("i", -1, mi), ("d", 1, md)):
@@ -756,6 +758,8 @@ def hacer_utileria(plan, carpeta):
     for fy in range(3):
         for fx in range(3):
             cubo((-0.14 + fx * 0.14, -0.055, 0.02 - fy * 0.13), (0.05, 0.015, 0.045), mat((240, 120, 60) if fx == 2 and fy == 2 else (235, 235, 240)), 0.015)
+    U["calc_num"] = texto("0", (0, -0.066, 0.2), 0.1, mat(TINTA, "liso", 0.5), 0.002)
+    U["calc_num"].data.bevel_depth = 0.0
     hijos(ca, antes)
     ca.location = LEJOS
     U["calculadora"] = ca
@@ -947,6 +951,7 @@ def poner_objetos(U, C, e, tl, t, c, plan, cam):
         U["calculadora"].location = c["mano"] + Vector((0, -0.08, 0.3))
         U["calculadora"].rotation_euler = (math.radians(-15), 0, 0)
         U["calculadora"].scale = (1.1,) * 3
+        _marcar(U, e.get("en_calculadora"))
     if ob == "pantalla" or e["brazos"] == "cargar":
         tv = U["pantalla"]
         if e["brazos"] == "cargar":
@@ -1024,6 +1029,12 @@ def poner_objetos(U, C, e, tl, t, c, plan, cam):
                 rebota = 0.5 * abs(math.sin((u - 1) * 7)) * math.exp(-(u - 1) * 4) if u > 1 else 0
                 o.location = (x, y, max(z, 0.03) + rebota)
                 o.rotation_euler = ((u * 9 + j) if u < 1 else 0, (u * 5) if u < 1 else 0, j)
+
+
+def _marcar(U, texto_):
+    """Escribe en la pantalla de la calculadora, del tamaño que quepa."""
+    U["calc_num"].data.body = texto_ or "0"
+    U["calc_num"].data.size = min(0.16, 0.66 / max(1, len(texto_ or "0")))
 
 
 def poner_invitado(I, e, tl, t, cx):
@@ -1763,6 +1774,8 @@ def hacer_biblioteca(plan, carpeta):
     pedidas = {t["cosa"] for t in plan.get("tomas", [])}
     if any(e.get("objeto") == "pantalla" or e.get("brazos") == "cargar" for e in plan["escenas"]):
         pedidas.add(plan.get("tema"))
+    if "etiqueta" in pedidas:
+        pedidas.add(plan.get("tema"))
     textos = {}
     for t in plan.get("tomas", []):
         if t.get("texto"):
@@ -1798,7 +1811,14 @@ def toma_en(plan, t):
     if not tomas:
         return None, 0.0
     k = next((j for j, x in enumerate(tomas) if t < x["fin"] - 1e-6), len(tomas) - 1)
-    return tomas[k], t - tomas[k]["ini"]
+    return _sin_espalda(plan, tomas[k]), t - tomas[k]["ini"]
+
+
+def _sin_espalda(plan, tk):
+    """Por encima del hombro, la espalda de Tepalcate taparía la cifra de la escena: ahí se usa el plano medio."""
+    if tk["plano"] in ("hombro", "desde_atras") and any(plan["escenas"][tk["escena"]].get(x) for x in ("cifra", "contador", "cuenta", "calendario")):
+        return dict(tk, plano="medio")
+    return tk
 
 
 def lugar_de_cosa(tk, c, e):
@@ -1830,17 +1850,17 @@ def poner_cosa(M, tk, tlt, t, c, e):
         return _mundo(r) @ Vector((0.3, -0.9, 1.15)), 0.5
     if cosa == "pezuna":
         g = B["pezuna"]["raiz"]
-        g.location = c["mano"] + Vector((0, -0.25, -0.12))
-        g.rotation_euler = (0.3, 0, c["giro"] + 0.2 * math.sin(tlt * 3))
+        g.location = c["mano"] + Vector((0, -0.12, 0.12))
+        g.rotation_euler = (1.25, 0.15, c["giro"] + 0.1 * math.sin(tlt * 3))
         g.scale = (0.9,) * 3
-        return c["mano"] + Vector((0, -0.2, 0)), 0.6
+        return (c["mano"] + Vector((c["x"], c["y"], c["z"] + 1.1))) / 2, 1.25          # se ve de quién es la mano
     if cosa == "ranura":
         mo = U["monedas"][0]
         z0 = c["z"] + 1.95 * c["E"]
         k = (tlt * 0.9) % 1
         mo.location = (c["x"], c["y"] - 0.05, z0 + 1.6 * (1 - k * k))
         mo.rotation_euler = (math.pi / 2, 0, 0)
-        return Vector((c["x"], c["y"], z0)), 0.8
+        return Vector((c["x"], c["y"] - 0.4, z0 - 0.6)), 1.95
     if cosa in ("monedas",):
         for j, o in enumerate(U["monedas"][:24]):
             uu = (tlt + 0.4 - j * 0.06) / 0.8
@@ -1860,15 +1880,17 @@ def poner_cosa(M, tk, tlt, t, c, e):
         ca.location = P + Vector((0, 0, 0.95))
         ca.rotation_euler = (math.radians(-12), 0, -lado * 0.2)
         ca.scale = (1.4,) * 3
+        _marcar(U, e.get("en_calculadora"))
         B["mesa"]["raiz"].location = P
         return P + Vector((0, 0, 0.95)), 0.5
-    if cosa == "calendario" and not e.get("calendario"):
+    if cosa == "calendario":
         cal = U["calendario"]
         cal.location = P + Vector((0, 0, 0.6))
         cal.rotation_euler = (0, 0, -lado * 0.2)
         cal.scale = (0.75,) * 3
         B["mesa"]["raiz"].location = P
-        U["cal_num"].data.body = str(1 + int(tlt * 6) % 52)
+        U["cal_titulo"].data.body = tomas_mod.de_que(e)
+        U["cal_num"].data.body = str(e.get("va_en") or 1 + int(tlt * 3))
         U["cal_num"].hide_render, U["cal_rojo"].hide_render = False, True
         return P + Vector((0, 0, 1.25)), 0.8
     if cosa not in B:
@@ -1878,7 +1900,7 @@ def poner_cosa(M, tk, tlt, t, c, e):
     if cosa.startswith("monton_"):
         raiz.location = P + Vector((lado * 0.3, 0.2, 0))
         nivel = tk.get("nivel", 1)
-        cuanto = clamp((0.25 + 0.25 * (nivel - 1)) + 0.2 * suave(tlt / 0.8), 0.1, 1.0)
+        cuanto = clamp((0.4 + 0.25 * (nivel - 1)) + 0.2 * suave(tlt / 0.8), 0.1, 1.0)
         piezas = g["piezas"]
         vis = int(len(piezas) * cuanto)
         for j, o in enumerate(piezas):
@@ -1899,9 +1921,19 @@ def poner_cosa(M, tk, tlt, t, c, e):
         alto = {"monton_recibos": vis * 0.026, "monton_monedas": (vis // 7) * 0.062, "monton_cajas": (vis // 3 + 1) * 0.6}[cosa]
         return raiz.location + Vector((0, 0, max(0.4, alto * 0.6))), max(0.8, alto * 0.6)
     raiz.rotation_euler = (0, 0, -lado * 0.22)
+    tema = M["plan"].get("tema")
+    if cosa == "etiqueta" and tema in ETIQUETA and tema in B:            # la etiqueta va colgada de lo que se vende
+        arriba, enfrente, centro, ancho = ETIQUETA[tema]
+        prod = B[tema]["raiz"]
+        prod.location = P + Vector((lado * 0.4, 0.3, 0))
+        prod.rotation_euler, prod.scale = raiz.rotation_euler.copy(), (1.0,) * 3
+        raiz.scale = (1.25,) * 3
+        raiz.location = prod.location + Vector((0.12, -enfrente, arriba - 0.62 * 1.25))
+        raiz.rotation_euler.y = 0.1
+        return prod.location + Vector((0, 0, centro)), ancho
     if cosa in CHICAS:
         B["mesa"]["raiz"].location = P
-        raiz.location = P + Vector((0, 0, 0.6 + 0.6 * (1 - rebote(u))))
+        raiz.location = P + Vector((0, 0, (0.22 if cosa == "etiqueta" else 0.6) + 0.12 * (1 - rebote(u))))
         raiz.scale = (1.0,) * 3
         if cosa == "reloj":
             h = g["h"] + tlt * 0.05
@@ -1919,6 +1951,8 @@ def poner_cosa(M, tk, tlt, t, c, e):
     return raiz.location + Vector((0, 0, altura)), {"refrigerador": 1.4, "lavadora": 1.15, "colchon": 1.2, "moto": 1.1}.get(cosa, 1.0)
 
 
+# dónde cuelga la etiqueta en cada producto: (altura, qué tan enfrente, centro que ve la cámara, tamaño)
+ETIQUETA = {"refrigerador": (1.3, 0.75, 1.2, 1.4), "lavadora": (0.62, 0.8, 0.85, 1.15), "colchon": (0.42, 1.0, 0.45, 1.2), "moto": (0.62, 0.75, 0.75, 1.15)}
 CARGADO = {"refrigerador": 0.5, "lavadora": 0.6, "colchon": 0.62, "moto": 0.6}            # tamaño de lo que carga sobre la cabeza
 
 
@@ -1949,6 +1983,10 @@ def camara_toma(M, tk, tlt, c, O, tam):
     dur = max(0.5, tk["fin"] - tk["ini"])
     k = clamp(tlt / dur)
     lado = 1 if tk["n"] % 2 else -1
+    if tk["cosa"] in M["I"] and plano == "primer_plano":        # la cara que se ve es la del invitado
+        plano, O, tam = "detalle", O + Vector((0, 0, 0.12)), 1.0
+    if tk["cosa"] == "pezuna" and plano == "detalle":
+        plano = "medio"
     if O is None and plano in ("hombro", "desde_atras"):       # sin nada que ver por encima del hombro, saldría solo la espalda
         plano = "medio"
     elif O is None and plano == "detalle" and tk["cosa"] not in ("cochi", "ojos"):
@@ -1957,9 +1995,9 @@ def camara_toma(M, tk, tlt, c, O, tam):
         plano = "medio"
     O = O if O is not None else B
     if tk["cosa"] == "ticket" and plano == "medio":             # desde la derecha, para que Tepalcate no tape la cifra
-        tgt = O.copy(); pos = O + Vector((2.2, -5.2, 0.4)); lens, fst = 32, 8
+        tgt = O.lerp(B, 0.35); tgt.z = O.z; pos = tgt + Vector((2.2, -5.6, 0.4)); lens, fst = 32, 8
     elif plano == "general":
-        tgt = Vector(((B.x + O.x) * 0.3, 1.0, 1.3)); pos = tgt + Vector((lado * 1.2, -11.5, 4.0)); lens, fst = 24, 11
+        tgt = Vector(((B.x + O.x) * 0.5, B.y, 0.35)); pos = tgt + Vector((lado * 1.2, -11.5, 4.0)); lens, fst = 34, 11
     elif plano == "medio":
         tgt = B.lerp(O, 0.5); tgt.z = 1.05; pos = tgt + Vector((lado * 0.8, -6.6, 1.2)); lens, fst = 30, 5.6
     elif plano == "primer_plano":
@@ -1973,10 +2011,10 @@ def camara_toma(M, tk, tlt, c, O, tam):
         tgt = O.lerp(B, 0.12) if tk["cosa"] != "cochi" else B.copy()     # picado alto: se ve la cosa y su tamaño
         tgt.z = max(0.3, tgt.z * 0.8)
         dist = 3.0 + 4.5 * min(tam, 1.6)
-        pos = tgt + Vector((lado * 0.4, -0.62 * dist, 0.78 * dist)); lens, fst = 32, 8
+        pos = tgt + Vector((lado * 0.4, -0.62 * dist, 0.78 * dist)); lens, fst = 38, 8
     elif plano == "al_ras":
-        tgt = O.lerp(B, 0.15); tgt.z = 0.55 + 0.45 * min(tam, 1.5)
-        pos = tgt + Vector((lado * 0.6, -(2.2 + 2.4 * min(tam, 1.5)), 0)); pos.z = 0.16; lens, fst = 20, 4.0
+        tgt = O.lerp(B, 0.45); tgt.z = 0.55 + 0.45 * min(tam, 1.5)
+        pos = tgt + Vector((lado * 0.6, -(2.2 + 2.4 * min(tam, 1.5)), 0)); pos.z = 0.16; lens, fst = 25, 4.0
     elif plano == "hombro":
         tgt = O.copy(); hacia = -1 if O.x > c["x"] else 1
         pos = Vector((c["x"] + hacia * max(0.5 * abs(O.x - c["x"]), 1.25 * E), c["y"] - 1.1 - 1.2 * E, 2.3 * E + c["z"])); lens, fst = 30, 4.0
@@ -2163,13 +2201,21 @@ def poner(M, t):
         e["invitado"] = tk["cosa"] if es_inv else None
         e["invitado_sigue"] = bool(tk.get("invitado_sigue"))
         e["hormigas"] = tk.get("hormigas") if tk["cosa"] == "hormigas" else None
-        if tk["plano"] == "detalle" and tk["cosa"] != "calendario":
+        if tk["cosa"] == "calendario":           # el calendario que se enseña lleva la cuenta; no flota otro enfrente
+            m = "".join(ch for ch in str(tk.get("texto") or "") if ch.isdigit())
+            e["va_en"] = tomas_mod.va_en(e, tl) if e.get("calendario") else m
+        if tk["plano"] == "detalle" or tk["cosa"] == "calendario":
             e["calendario"] = None               # en un detalle no se encima el calendario que flota
+        e["en_calculadora"] = tomas_mod.en_calculadora(e, tk, tl)
         e["brazos"], e["brazos_prev"] = (tomas_mod.brazos_en_toma(tk, b) for b in (e["brazos"], e["brazos_prev"]))
         if tk["cosa"] != "cochi":
             e["objeto"] = None
+            if e["brazos"] == "cargar":
+                e["brazos"] = "cadera"               # ya hay algo que ver a su lado
             if tk["cosa"] == "pezuna":
-                e["brazos"] = "senalar_abajo"
+                e["brazos"] = e["brazos_prev"] = "pagar"
+            elif tk["cosa"] == "calculadora" and e["brazos"] == "calculadora":
+                e["brazos"] = e["brazos_prev"] = "abajo"     # la calculadora está en la mesa: no hay dos
     for nombre, s in M["S"].items():
         s["col"].hide_render = nombre != e["escenario"]
     if tk:
@@ -2185,7 +2231,7 @@ def poner(M, t):
     c = mover_cochi(M["C"], e, tl, t, prev)
     if tk and tk["plano"] in ("hombro", "desde_atras") and tk["cosa"] not in ("cochi", "ojos") + PEGADAS_AL_PISO:      # Tepalcate voltea hacia lo que está viendo
         M["C"]["raiz"].rotation_euler.z += math.pi
-    poner_invitado(M["I"], e, tl if not tk else tlt + (1.0 if e["invitado_sigue"] else 0.0), t, c["x"])
+    poner_invitado(M["I"], e, tl if not tk else 1.0, t, c["x"])
     poner_letrero(M["U"], e, t, M["aj"].get(tk["n"], {}).get("letrero", (0.0, 0.0)) if tk else (0.0, 0.0))
     if tk:
         O, tam = poner_cosa(M, tk, tlt, t, c, e)
@@ -2277,11 +2323,12 @@ def _cajas_ahora(M, tk):
     r = M["C"]["raiz"]
     de_frente = (_mundo(r).to_3x3() @ Vector((0, -1, 0))).dot(cam.location - _mundo(r).translation) > 0
     ojos = _proyectar(cam, [_mundo(r) @ Vector((x, -1.02, z)) for x in (-0.81, 0.81) for z in (0.92, 1.6)]) if de_frente else None
+    cuerpo = _proyectar(cam, [_mundo(r) @ Vector((x, y, z)) for x in (-1.12, 1.12) for y in (-0.8, 0.8) for z in (0.0, 1.9)])
     letrero, puntos = None, []
     if not _guardado(U["letrero"]):
         puntos = _esquinas(U["let_marco"])
         letrero = _proyectar(cam, puntos)
-    return {"textos": [x for x in textos if x[0]], "completas": [x for x in completas if x], "ojos": ojos, "letrero": letrero,
+    return {"textos": [x for x in textos if x[0]], "completas": [x for x in completas if x], "ojos": ojos, "cuerpo": cuerpo, "letrero": letrero,
             "movido": {k: _proyectar(cam, [p + Vector((k[0], 0, k[1])) for p in puntos]) for k in CORRE_LETRERO} if puntos else {}}
 
 
@@ -2314,10 +2361,10 @@ def ensayar(M):
     capas = [bpy.context.view_layer.layer_collection.children[x["col"].name] for x in M["S"].values()]
     for x in capas:
         x.exclude = True
-    for tk in plan.get("tomas") or []:
+    for tk in (_sin_espalda(plan, x) for x in plan.get("tomas") or []):
         aj = M["aj"][tk["n"]] = {"f": 1.0, "sube": 0.0, "letrero": None}
         dur = tk["fin"] - tk["ini"]
-        cara = tk["plano"] == "primer_plano" or (tk["plano"] == "detalle" and tk["cosa"] in ("cochi", "ojos"))
+        cara = (tk["plano"] == "primer_plano" and tk["cosa"] not in M["I"]) or (tk["plano"] == "detalle" and tk["cosa"] in ("cochi", "ojos"))
         tiempos = [tk["ini"] + max(min(0.36, 0.6 * dur), f * dur) + 1e-4 for f in (0.0, 0.5, 0.97)]
 
         def ver():
@@ -2330,7 +2377,7 @@ def ensayar(M):
         abierto = tk["plano"] in ("medio", "general", "desde_arriba", "al_ras")
         def deben(v):
             q = [] if cara else list(v["completas"])
-            return q + ([v["ojos"]] if v["ojos"] and (cara or (abierto and tk["cosa"] not in M["I"])) else [])
+            return q + ([v["cuerpo"]] if abierto and v["cuerpo"] else [v["ojos"]] if cara and v["ojos"] else [])      # en planos abiertos cabe entero
 
         vistas = ver()
         if cara and any(encuadre.cortada(c) for v in vistas for c in v["completas"]):
@@ -2345,12 +2392,15 @@ def ensayar(M):
         fijas = [c for v in vistas for c, flota in v["textos"] if flota]
         mueven = [c for v in vistas for c, flota in v["textos"] if not flota] + ([v["ojos"] for v in vistas if v["ojos"]] if cara else [])
 
+        ensena = [c for v in vistas for c in v["completas"]]
+
         def estorbo(sube):
             cs = fijas + [(a, b - sube, c, d - sube) for a, b, c, d in mueven]
             mejor = min(sum(encuadre.encima((0.1, y - 0.045, 0.9, y + 0.045), c) for c in cs) for y in encuadre.ALTURAS)
             arriba = sum(max(0.0, 0.02 - c[1]) for c in cs)
             abajo = sum(max(0.0, c[3] - 0.98) for c in cs)
-            return mejor + 5 * arriba + 5 * abajo + 0.25 * abs(sube)
+            tapa = sum(encuadre.encima(f, (a, b - sube, c, d - sube)) for f in fijas for a, b, c, d in ensena)      # la cifra no tapa lo que se enseña
+            return mejor + 1.5 * tapa / len(vistas) + 5 * arriba + 5 * abajo + 0.25 * abs(sube)
         aj["sube"] = min([0.02 * k for k in range(-4, 17)], key=estorbo) if mueven else 0.0
         # letrero: completo o nada
         aj["letrero"] = (0.0, 0.0)
@@ -2373,6 +2423,7 @@ def ensayar(M):
             cuando = {"desde": round(a, 3), "hasta": round(b, 3)}
             cajas += [{"clase": "texto", "caja": c, **cuando} for c, _ in v["textos"]]
             cajas += [{"clase": k, "caja": v[k], **cuando} for k in ("ojos", "letrero") if v[k]]
+            cajas += [{"clase": "personaje", "caja": v["cuerpo"], **cuando}] if abierto and v["cuerpo"] else []
         e = plan["escenas"][tk["escena"]]
         out.append({"n": tk["n"], "ini": tk["ini"], "fin": tk["fin"], "cajas": cajas, "cara": cara,
                     "manos_en_ojos": cara and tomas_mod.brazos_en_toma(tk, e["brazos"]) == "tapar_ojos", "ajuste": dict(aj)})
