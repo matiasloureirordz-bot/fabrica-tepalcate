@@ -166,6 +166,24 @@ def refrigerador(p, texto):
     p.raya([(134, 174), (158, 174)], (150, 120, 40), 3)
 
 
+def lavadora(p, texto):
+    for x in (74, 226):
+        p.caja(x, 288, x + 20, 304, (60, 64, 74), 2, 0)
+    p.caja(52, 24, 268, 294, (232, 237, 243), 16)
+    p.raya([(56, 84), (264, 84)], None, 5)
+    p.caja(70, 40, 132, 70, (190, 210, 235), 4, 4)               # cajón del jabón
+    p.bola(196, 36, 232, 72, (120, 128, 142), 4)
+    p.raya([(214, 54), (224, 44)], (255, 255, 255), 4)
+    p.bola(160, 48, 172, 60, (240, 80, 60), 0)
+    p.bola(84, 104, 236, 256, (150, 158, 172))
+    p.bola(102, 122, 218, 238, (110, 185, 235), 5)
+    p.d.chord([105 * S, 125 * S, 215 * S, 235 * S], 5, 175, fill=(60, 130, 205))
+    p.caja(126, 164, 162, 200, (225, 80, 90), 10, 3)              # ropa dando vueltas
+    p.caja(158, 182, 194, 212, (250, 205, 80), 10, 3)
+    for x, y, r in ((124, 146, 8), (150, 138, 6), (186, 156, 9)):
+        p.bola(x - r, y - r, x + r, y + r, (235, 248, 255), 2)
+
+
 def colchon(p, texto):
     p.forma([(60, 112), (306, 112), (266, 206), (14, 206)], (250, 250, 255))
     p.caja(14, 200, 268, 270, (214, 222, 246), 14)
@@ -246,7 +264,7 @@ def pezuna(p, texto):
     p.raya([(140, 114), (136, 160)], None, 4)
 
 
-DIBUJOS = {f.__name__: f for f in (billetes, monedas, recibo, tarjeta, laptop, celular, sobre, llave, candado, etiqueta, refrigerador,
+DIBUJOS = {f.__name__: f for f in (billetes, monedas, recibo, tarjeta, laptop, celular, sobre, llave, candado, etiqueta, refrigerador, lavadora,
                                    colchon, moto, puerta, monton_recibos, monton_monedas, monton_cajas, pezuna)}
 
 

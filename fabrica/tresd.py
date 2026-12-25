@@ -1656,6 +1656,23 @@ def _cosa_refri():
     return _grupo("refrigerador", hacer)
 
 
+def _cosa_lavadora():
+    def hacer():
+        blanco, metal = mat((238, 241, 245), "liso", 0.2), mat((170, 176, 188), "metal")
+        cubo((0, 0, 0.82), (0.62, 0.5, 0.82), blanco, 0.09)
+        cubo((0, -0.505, 1.36), (0.6, 0.01, 0.012), metal, 0.0)
+        cubo((-0.32, -0.5, 1.49), (0.17, 0.03, 0.07), mat((150, 185, 225), "liso"), 0.02)
+        acostado = (math.pi / 2, 0, 0)
+        cilindro((0.36, -0.52, 1.49), 0.075, 0.09, metal, acostado)
+        cilindro((0, -0.5, 0.75), 0.44, 0.1, metal, acostado)
+        cilindro((0, -0.54, 0.75), 0.35, 0.08, mat((70, 140, 205), "liso", 0.1), acostado)
+        esfera((-0.12, -0.57, 0.68), (0.13, 0.03, 0.11), mat((225, 80, 90), "tela"), 12)       # ropa que se ve por la puerta
+        esfera((0.12, -0.57, 0.62), (0.13, 0.03, 0.1), mat((250, 205, 80), "tela"), 12)
+        for x, z in ((-0.1, 0.92), (0.08, 0.97), (0.18, 0.84)):
+            esfera((x, -0.575, z), (0.035, 0.015, 0.035), mat((235, 248, 255), "liso", 0.1), 10)
+    return _grupo("lavadora", hacer)
+
+
 def _cosa_colchon():
     def hacer():
         tela = mat((235, 235, 250), "tela")
@@ -1752,7 +1769,7 @@ def hacer_biblioteca(plan, carpeta):
             textos.setdefault(t["cosa"], []).append(str(t["texto"]))
     B = {}
     hechura = {"tarjeta": _cosa_tarjeta, "sobre": _cosa_sobre, "llave": _cosa_llave, "candado": _cosa_candado,
-               "refrigerador": _cosa_refri, "colchon": _cosa_colchon, "moto": _cosa_moto, "puerta": _cosa_puerta,
+               "refrigerador": _cosa_refri, "lavadora": _cosa_lavadora, "colchon": _cosa_colchon, "moto": _cosa_moto, "puerta": _cosa_puerta,
                "billetes": _cosa_fajo, "pezuna": _cosa_fajo,
                "monton_recibos": lambda: _cosa_monton("monton_recibos"), "monton_monedas": lambda: _cosa_monton("monton_monedas"),
                "monton_cajas": lambda: _cosa_monton("monton_cajas")}
@@ -1772,7 +1789,7 @@ def hacer_biblioteca(plan, carpeta):
     return B
 
 
-PEGADAS_AL_PISO = ("monedas", "monton_recibos", "monton_monedas", "colchon")
+PEGADAS_AL_PISO = ("lavadora", "monedas", "monton_recibos", "monton_monedas", "colchon")
 CHICAS = ("laptop", "reloj", "recibo", "tarjeta", "celular", "sobre", "llave", "candado", "etiqueta", "billetes", "calculadora", "calendario")
 
 
@@ -1898,11 +1915,11 @@ def poner_cosa(M, tk, tlt, t, c, e):
         return raiz.location + Vector((0, 0, 1.2)), 1.3
     raiz.location = P + Vector((lado * 0.4, 0.3, 0))
     raiz.scale = (1.0,) * 3
-    altura = {"refrigerador": 1.2, "colchon": 0.4, "moto": 0.8}.get(cosa, 0.8)
-    return raiz.location + Vector((0, 0, altura)), {"refrigerador": 1.4, "colchon": 1.2, "moto": 1.1}.get(cosa, 1.0)
+    altura = {"refrigerador": 1.2, "lavadora": 0.85, "colchon": 0.4, "moto": 0.8}.get(cosa, 0.8)
+    return raiz.location + Vector((0, 0, altura)), {"refrigerador": 1.4, "lavadora": 1.15, "colchon": 1.2, "moto": 1.1}.get(cosa, 1.0)
 
 
-CARGADO = {"refrigerador": 0.5, "colchon": 0.62, "moto": 0.6}            # tamaño de lo que carga sobre la cabeza
+CARGADO = {"refrigerador": 0.5, "lavadora": 0.6, "colchon": 0.62, "moto": 0.6}            # tamaño de lo que carga sobre la cabeza
 
 
 def cargar_tema(M, e, tk, c):

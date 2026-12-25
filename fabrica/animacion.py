@@ -740,7 +740,7 @@ def _con_toma(e, tk):
     e["expresion"] = tk.get("emocion") or e["expresion"]
     e["invitado"] = tk["cosa"] if tk["cosa"] in dibujo.INVITADOS else None
     e["invitado_sigue"] = bool(tk.get("invitado_sigue"))
-    if tk["plano"] == "primer_plano":
+    if tk["plano"] == "primer_plano" or (tk["plano"] == "detalle" and tk["cosa"] in ("cochi", "ojos", "lagrima", "ranura", "ticket")):
         e["entrada"] = None                       # en un acercamiento la cara ya está ahí: no entra desde fuera
     if tk["cosa"] != "cochi":
         e["objeto"] = None

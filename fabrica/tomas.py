@@ -33,6 +33,7 @@ BIBLIOTECA = {
     "calculadora":    ("calculadora", "calculadora cuenta calcular sumar multiplicar", "tic"),
     "television":     ("televisión", "tele television pantalla", "golpe"),
     "refrigerador":   ("refrigerador", "refri refrigerador nevera", "golpe"),
+    "lavadora":       ("lavadora", "lavadora lavar ropa", "golpe"),
     "colchon":        ("colchón", "colchon cama dormir", "golpe"),
     "moto":           ("moto", "moto motocicleta", "golpe"),
     "puerta":         ("puerta que se abre", "puerta entrar salir tocar", "puerta"),
@@ -58,9 +59,9 @@ BIBLIOTECA = {
 }
 INVITADOS = ("vendedor", "cobrador", "tia", "mama", "vecino")
 PARTES_COCHI = ("pezuna", "ojos", "ranura", "lagrima")
-GRANDES = ("television", "refrigerador", "colchon", "moto", "puerta", "monton_recibos", "monton_monedas", "monton_cajas")
+GRANDES = ("television", "refrigerador", "lavadora", "colchon", "moto", "puerta", "monton_recibos", "monton_monedas", "monton_cajas")
 # De qué trata el video: palabras del ticket o del título → la cosa que se tiene que ver
-TEMAS = (("television", "tele teles television televisor pantalla pantallas"), ("refrigerador", "refri refrigerador nevera"),
+TEMAS = (("television", "tele teles television televisor pantalla pantallas"), ("refrigerador", "refri refrigerador nevera"), ("lavadora", "lavadora lavadoras"),
          ("colchon", "colchon colchones cama"), ("moto", "moto motos motocicleta"), ("laptop", "laptop computadora compu"),
          ("celular", "celular celulares telefono iphone"), ("tarjeta", "tarjeta tarjetas"),
          ("billetes", "prestamo prestamos aguinaldo dinero efectivo tanda empeno deuda deudas"))
