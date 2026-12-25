@@ -1,0 +1,395 @@
+{
+ "fecha": "2026-12-21",
+ "titulo": "El aguinaldo que se va volando",
+ "estado": "RECHAZADO",
+ "duracion": 59.0,
+ "voz": "google",
+ "origen_guion": "modelo",
+ "estandares": [
+  {
+   "id": 4,
+   "area": "Gancho",
+   "regla": "Máximo 10 palabras",
+   "ok": true,
+   "detalle": "10 palabras"
+  },
+  {
+   "id": 7,
+   "area": "Guion",
+   "regla": "170 a 200 palabras",
+   "ok": true,
+   "detalle": "192 palabras"
+  },
+  {
+   "id": 8,
+   "area": "Guion",
+   "regla": "3 bloques con etiqueta",
+   "ok": true,
+   "detalle": "bloques presentes: 1, 2, 3"
+  },
+  {
+   "id": 9,
+   "area": "Guion",
+   "regla": "Un dato concreto por bloque",
+   "ok": true,
+   "detalle": "todos tienen cifra"
+  },
+  {
+   "id": 13,
+   "area": "Veracidad",
+   "regla": "Cada cifra tiene fuente",
+   "ok": true,
+   "detalle": "2 fuentes anotadas"
+  },
+  {
+   "id": 20,
+   "area": "Imagen",
+   "regla": "Un letrero por escenario",
+   "ok": true,
+   "detalle": "todas con letrero"
+  },
+  {
+   "id": 39,
+   "area": "Cifras",
+   "regla": "Cifras de máximo 18 letras o números",
+   "ok": true,
+   "detalle": "todas cortas"
+  },
+  {
+   "id": 28,
+   "area": "Final",
+   "regla": "Termina con la frase de firma",
+   "ok": true,
+   "detalle": "Cuida el varo, que el varo no te cuida a ti."
+  },
+  {
+   "id": 31,
+   "area": "Formato",
+   "regla": "Incluye el ticket La cuenta del Cochi",
+   "ok": true,
+   "detalle": "contado 12000 / abonos 13000"
+  },
+  {
+   "id": 15,
+   "area": "Duración",
+   "regla": "55 a 75 segundos",
+   "ok": true,
+   "detalle": "59.0 s"
+  },
+  {
+   "id": 17,
+   "area": "Voz",
+   "regla": "Ningún silencio de más de 0.6 s",
+   "ok": true,
+   "detalle": "silencio más largo: 0.30 s"
+  },
+  {
+   "id": 23,
+   "area": "Subtítulos",
+   "regla": "Subtítulos iguales al guion aprobado",
+   "ok": true,
+   "detalle": "75 tarjetas"
+  },
+  {
+   "id": 25,
+   "area": "Subtítulos",
+   "regla": "Entre 55 y 75% de la altura",
+   "ok": true,
+   "detalle": "altura 0.58"
+  },
+  {
+   "id": 37,
+   "area": "Cifras",
+   "regla": "Cifras flotando cerca de la pantalla",
+   "ok": true,
+   "detalle": "posición: flotando"
+  },
+  {
+   "id": 38,
+   "area": "Cifras",
+   "regla": "El número final se queda quieto 1.2 s o más",
+   "ok": true,
+   "detalle": "mínimo 1.8 s"
+  },
+  {
+   "id": 32,
+   "area": "Animación",
+   "regla": "Cochi cambia de lugar en cada escena",
+   "ok": true,
+   "detalle": "cambia en todas"
+  },
+  {
+   "id": 33,
+   "area": "Animación",
+   "regla": "Al menos 60% de escenas con algo animado",
+   "ok": true,
+   "detalle": "17 de 19 escenas (89%)"
+  },
+  {
+   "id": 34,
+   "area": "Animación",
+   "regla": "Cochi usa al menos 4 poses de brazos",
+   "ok": true,
+   "detalle": "7 poses de brazos"
+  },
+  {
+   "id": 40,
+   "area": "Tomas",
+   "regla": "Entre 45 y 70 tomas por video",
+   "ok": true,
+   "detalle": "57 tomas"
+  },
+  {
+   "id": 41,
+   "area": "Tomas",
+   "regla": "Cada toma dura de 1 a 3 segundos",
+   "ok": true,
+   "detalle": "de 1.0 a 1.7 s"
+  },
+  {
+   "id": 42,
+   "area": "Tomas",
+   "regla": "6 planos distintos o más, nunca dos iguales seguidos",
+   "ok": true,
+   "detalle": "7 planos distintos, sin repetir seguidos"
+  },
+  {
+   "id": 43,
+   "area": "Tomas",
+   "regla": "80% o más de tomas enseñan literal lo que se dice",
+   "ok": true,
+   "detalle": "57 de 57 tomas enseñan lo que se dice (100%)"
+  },
+  {
+   "id": 44,
+   "area": "Tomas",
+   "regla": "Palabras de emoción en primer plano de Cochi",
+   "ok": false,
+   "detalle": "sin primer plano: heladas."
+  },
+  {
+   "id": 47,
+   "area": "Gancho",
+   "regla": "La primera toma ya enseña algo (gancho visual)",
+   "ok": true,
+   "detalle": "primera toma: primer_plano de cochi"
+  },
+  {
+   "id": 48,
+   "area": "Subtítulos",
+   "regla": "1 a 3 palabras y una palabra de color cada 2 líneas",
+   "ok": true,
+   "detalle": "75 líneas; 0 largas; 0 pares sin palabra clave"
+  },
+  {
+   "id": 50,
+   "area": "Cifras",
+   "regla": "Toda cifra con su color (verde, rojo, amarillo, azul)",
+   "ok": true,
+   "detalle": "rojo, azul, rojo, amarillo, rojo, rojo, verde, verde"
+  },
+  {
+   "id": 29,
+   "area": "Formato",
+   "regla": "1080 x 1920 vertical",
+   "ok": true,
+   "detalle": "1080 x 1920"
+  },
+  {
+   "id": 27,
+   "area": "Audio",
+   "regla": "Música más baja que la voz",
+   "ok": true,
+   "detalle": "volumen 0.12"
+  },
+  {
+   "id": 49,
+   "area": "Audio",
+   "regla": "Nunca silencio total (nada de más de 0.3 s bajo -45 dB)",
+   "ok": true,
+   "detalle": "sin huecos de silencio"
+  }
+ ],
+ "jefe": {
+  "calificacion": 9,
+  "bien": [
+   "El gancho es directo y ataca un punto de dolor inmediato en la audiencia mexicana.",
+   "El tono de 'compa' es perfecto: usa jerga local como 'varo', 'caguamas' y 'broncas' sin sonar ofensivo.",
+   "La narrativa matemática es coherente y la revelación de que el dinero no alcanza genera el impacto emocional necesario.",
+   "La lista de tomas es sumamente descriptiva y sigue la acción de forma literal (ej. calculadora para la suma, bolsas vacías para la falta de dinero).",
+   "El mensaje de 'paz mental' refuerza el valor del consejo por encima del regaño."
+  ],
+  "mejorar": [
+   "El gancho ganaría más fuerza si se planteara como una pregunta directa al usuario para obligar a la respuesta interna inmediata.",
+   "La cantidad de tomas (57) es muy elevada para la duración estimada de 19 frases; el editor podría perder el ritmo o saturar el video.",
+   "El regreso final no cambia drásticamente el sentido del gancho, solo lo confirma; podría ser más cíclico si la última frase invitara a reiniciar el conteo."
+  ],
+  "cifras_dudosas": [
+   "Pagando diez mil hoy te ahorras tres mil de intereses (Aunque es ilustrativo, es una cifra muy específica que depende del CAT de la deuda mencionada)."
+  ]
+ },
+ "notas_tomas": [],
+ "minutos_render": 2.3,
+ "bitacora": [
+  {
+   "etapa": "Guion",
+   "supervisor": "Supervisor de guion",
+   "aprobado": false,
+   "fallas": [
+    "Cifras de máximo 18 letras o números: cifras largas en escenas: 9 (21)"
+   ]
+  },
+  {
+   "etapa": "Guion (intento 2)",
+   "supervisor": "Supervisor de guion",
+   "aprobado": false,
+   "fallas": [
+    "Máximo 10 palabras: 11 palabras",
+    "Un dato concreto por bloque: sin cifra: bloque 1"
+   ]
+  },
+  {
+   "etapa": "Guion (intento 3)",
+   "supervisor": "Supervisor de guion",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Voz",
+   "supervisor": "Supervisor de audio",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Subtítulos",
+   "supervisor": "Supervisor de texto",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Animación",
+   "supervisor": "Supervisor de imagen",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Tomas",
+   "supervisor": "Supervisor de tomas",
+   "aprobado": false,
+   "fallas": [
+    "Palabras de emoción en primer plano de Cochi: sin primer plano: heladas."
+   ]
+  },
+  {
+   "etapa": "Montaje",
+   "supervisor": "Supervisor de montaje",
+   "aprobado": true,
+   "fallas": []
+  }
+ ],
+ "avisos": [
+  "VIDEO DE PRUEBA TÉCNICA. Las cifras son ejemplos para ilustrar el peso de las deudas sobre el aguinaldo en México."
+ ],
+ "ajustes": {
+  "personaje": {
+   "nombre": "Cochi",
+   "personalidad": "Compa desconfiado que ya vio todo; regaña con cariño, nunca humilla",
+   "firma": "Cuida el varo, que el varo no te cuida a ti.",
+   "nicho": "El costo real de vivir en abonos en México",
+   "temas_permitidos": "tiendas departamentales, tandas, meses sin intereses, préstamos de apps, empeño, aguinaldo"
+  },
+  "tono": {
+   "humor": 3,
+   "groserias": "suaves",
+   "temas_prohibidos": "política, religión, burlas a personas reales"
+  },
+  "guion": {
+   "palabras_min": 170,
+   "palabras_max": 200,
+   "escenas_min": 18,
+   "escenas_max": 24
+  },
+  "voz": {
+   "proveedor": "google",
+   "google_voz": "Algenib",
+   "google_modelo": "gemini-3.8-flash-tts",
+   "duracion_minima": 56,
+   "estilo": "Habla en español de México, a buen ritmo y sin pausas largas, como un compa desconfiado que regaña con cariño",
+   "nombre": "es-MX-JorgeNeural",
+   "velocidad": "+18%",
+   "tono": "-4Hz"
+  },
+  "subtitulos": {
+   "palabras_por_tarjeta": 3,
+   "color": "#FFFFFF",
+   "color_contorno": "#000000",
+   "grosor_contorno": 10,
+   "tamano": 112,
+   "altura": 0.58,
+   "mayusculas": false
+  },
+  "imagen": {
+   "segundos_por_escena_min": 2.0,
+   "segundos_por_escena_max": 4.0,
+   "zoom": 0.1,
+   "estilo": "2d",
+   "tres_d": {
+    "cuadros_por_segundo": 12,
+    "calidad": 8,
+    "ancho": 540,
+    "usar_tarjeta_grafica": true
+   }
+  },
+  "tomas": {
+   "duracion_min": 1.2,
+   "duracion_max": 2.2,
+   "duracion_tope": 3.0,
+   "minimas": 45,
+   "maximas": 70,
+   "pausa_dramatica": 1.0
+  },
+  "colores": {
+   "verde": "#34C759",
+   "rojo": "#FF3B30",
+   "amarillo": "#FFD21E",
+   "azul": "#3FA9FF",
+   "naranja": "#FF9500",
+   "morado": "#B36BFF"
+  },
+  "sonido": {
+   "cama": true,
+   "volumen_musica": 0.5,
+   "volumen_ambiente": 0.05
+  },
+  "cifras": {
+   "posicion": "flotando",
+   "tamano": 1.0,
+   "segundos_de_conteo": 1.1
+  },
+  "animacion": {
+   "intensidad_camara": 1.0,
+   "transiciones": true,
+   "ambiente": true
+  },
+  "efectos_de_sonido": {
+   "activos": true,
+   "volumen": 0.6
+  },
+  "musica": {
+   "archivo": "",
+   "volumen": 0.12
+  },
+  "control": {
+   "modo_automatico": true,
+   "videos_por_dia": 1,
+   "calificacion_minima_jefe": 8,
+   "reintentos_por_etapa": 2,
+   "visto_bueno_del_dueno": true
+  },
+  "modelo": {
+   "proveedor": "gemini",
+   "nombre": "gemini-flash-latest"
+  }
+ },
+ "carpeta": "2026-12-21-el-aguinaldo-que-se-va-volando"
+}

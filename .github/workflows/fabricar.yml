@@ -1,0 +1,96 @@
+name: Fabricar video
+
+on:
+  schedule:
+    - cron: "0 15 * * *"        # todos los días a las 9:00 AM de México
+  workflow_dispatch:
+    inputs:
+      tema:
+        description: "Tema del video (vacío = la fábrica elige)"
+        required: false
+        default: ""
+      guion:
+        description: "Usar un guion guardado (ejemplo: guiones/ejemplo.json)"
+        required: false
+        default: ""
+      formato:
+        description: "abonos (normal), curiosidad (tema libre, sin ticket) o historia (Tepalcate cuenta algo que le pasó)"
+        required: false
+        default: "abonos"
+      prueba_rapida:
+        description: "Prueba rápida en 2D (3 minutos) para revisar guion y voz sin esperar el 3D"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  fabricar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q -r requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Instalar gráficos (HyperFrames)
+        continue-on-error: true          # son un adorno: sin ellos el video sale con los carteles de siempre
+        run: npm ci --prefix graficos --no-audit --no-fund
+      - name: Revisar modo automático
+        id: modo
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import os, yaml
+          a = yaml.safe_load(open("ajustes.yaml", encoding="utf-8"))
+          # sin la llave de Google no hay guionista: el video diario no se hace para no gastar minutos
+          print("auto=" + str(bool(a["control"]["modo_automatico"]) and bool(os.environ.get("GEMINI_API_KEY"))).lower())
+          PY
+      - name: Producir
+        id: producir
+        if: github.event_name == 'workflow_dispatch' || steps.modo.outputs.auto == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TEMA: ${{ inputs.tema }}
+          GUION: ${{ inputs.guion }}
+          FABRICA_FORMATO: ${{ inputs.formato }}
+          # repositorio público = minutos gratis sin límite y máquina de 4 núcleos: el diario sale en 3D.
+          # si el repositorio vuelve a ser privado, el diario sale en 2D solo (en privado el 3D tarda casi 4 horas)
+          FABRICA_ESTILO: ${{ (inputs.prueba_rapida || (github.event_name == 'schedule' && github.event.repository.private)) && '2d' || '' }}
+        run: |
+          set +e
+          if [ -n "$GUION" ]; then python -m fabrica.fabricar --guion "$GUION"; else python -m fabrica.fabricar --tema "$TEMA"; fi
+          echo "codigo=$?" >> "$GITHUB_OUTPUT"
+          echo "carpeta=$(ls -d salida/*/ | head -1)" >> "$GITHUB_OUTPUT"
+          cat salida/*/informe.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Guardar el video
+        if: steps.producir.outputs.carpeta != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: salida/
+          retention-days: 30
+      - name: Publicar en Entregas y guardar historial
+        if: steps.producir.outputs.carpeta != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          nombre=$(basename "${{ steps.producir.outputs.carpeta }}")
+          etiqueta="video-$nombre-${{ github.run_number }}"
+          archivos=$(ls salida/$nombre/video.mp4 salida/$nombre/portada.jpg salida/$nombre/publicacion.txt salida/$nombre/guion.json salida/$nombre/voz.flac salida/$nombre/tiempos.json 2>/dev/null)
+          gh release create "$etiqueta" $archivos --title "$nombre" --notes-file "salida/$nombre/informe.md"
+          git config user.name "fabrica"
+          git config user.email "fabrica@users.noreply.github.com"
+          git add historial && git commit -q -m "Historial: $nombre" && git push -q || true
+      - name: Detener si los supervisores rechazaron
+        if: steps.producir.outputs.codigo != '0' && steps.producir.outputs.codigo != ''
+        run: exit 1

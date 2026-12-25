@@ -1,0 +1,48 @@
+{
+ "titulo": "La pantalla de 329 a la semana",
+ "tema": "Cuánto cuesta de verdad una pantalla en pagos semanales",
+ "aviso": "VIDEO DE PRUEBA TÉCNICA. Las cifras son un ejemplo aritmético, no datos verificados de una tienda. No publicar.",
+ "escenas": [
+  {"bloque": "gancho", "texto": "Tu pantalla nueva no cuesta diez mil pesos, compa.", "escenario": "tienda", "letrero": "Mueblería El Abono", "expresion": "desconfiado", "cifra": "$10,000", "posicion": "cerca", "entrada": "caer", "objeto": "pantalla"},
+  {"bloque": "1", "texto": "Paso uno: mira el letrero grandote de la mueblería.", "escenario": "tienda", "letrero": "Llévatela hoy", "expresion": "desconfiado", "invitado": "vendedor", "brazos": "senalar_arriba"},
+  {"bloque": "1", "texto": "Dice trescientos veintinueve pesos a la semana. Suena a nada.", "escenario": "tienda", "letrero": "Llévatela hoy", "expresion": "sorpresa", "cifra": "$329 a la semana", "invitado": "vendedor"},
+  {"bloque": "1", "texto": "Eso quieren: que pienses en la semana, no en el total.", "escenario": "calle", "letrero": "Ofertas", "expresion": "enojo", "brazos": "cadera"},
+  {"bloque": "2", "texto": "Paso dos: saca la cuenta que nadie saca en la tienda.", "escenario": "oficina", "letrero": "La cuenta", "expresion": "desconfiado", "brazos": "calculadora"},
+  {"bloque": "2", "texto": "Son cincuenta y dos semanas. Un año completito pagando.", "escenario": "oficina", "letrero": "La cuenta", "expresion": "susto", "cifra": "52 semanas", "calendario": 52},
+  {"bloque": "2", "texto": "Trescientos veintinueve por cincuenta y dos da diecisiete mil ciento ocho pesos.", "escenario": "oficina", "letrero": "La cuenta", "expresion": "sorpresa", "cifra": "$17,108", "cuenta": "329 x 52 = 17,108"},
+  {"bloque": "2", "texto": "De contado costaba diez mil. Lo demás es puro interés.", "escenario": "banco", "letrero": "Intereses", "expresion": "enojo", "invitado": "cobrador", "contador": {"desde": 10000, "hasta": 17108, "prefijo": "$"}},
+  {"bloque": "2", "texto": "Pagaste siete mil ciento ocho pesos de más por no esperar.", "escenario": "banco", "letrero": "Intereses", "expresion": "susto", "cifra": "+$7,108", "objeto": "billetes_salen"},
+  {"bloque": "2", "texto": "Con eso te comprabas casi otra pantalla, mi rey.", "escenario": "casa", "letrero": "Tu sala", "expresion": "risa", "brazos": "cargar"},
+  {"bloque": "3", "texto": "Paso tres: haz lo que la tienda no quiere que hagas.", "escenario": "mercado", "letrero": "Plan del Tepalcate", "expresion": "satisfecho", "invitado": "tia"},
+  {"bloque": "3", "texto": "Guarda esos mismos trescientos veintinueve cada semana en tu cochinito.", "escenario": "casa", "letrero": "Tu alcancía", "expresion": "satisfecho", "cifra": "$329 al cochinito", "objeto": "monedas_entran"},
+  {"bloque": "3", "texto": "En treinta y una semanas ya juntaste los diez mil.", "escenario": "casa", "letrero": "Tu alcancía", "expresion": "risa", "cifra": "31 semanas", "calendario": 31},
+  {"bloque": "3", "texto": "Compras de contado, pides descuento y te ahorras veintiún semanas de pagos.", "escenario": "tienda", "letrero": "Pago de contado", "expresion": "satisfecho", "invitado": "vendedor"},
+  {"bloque": "3", "texto": "Y si llega una urgencia, el dinero es tuyo, no de la tienda.", "escenario": "calle", "letrero": "Tu dinero", "expresion": "desconfiado", "posicion": "lejos_der"},
+  {"bloque": "remate", "texto": "Recuerda: el abono chiquito es el anzuelo.", "escenario": "noche", "letrero": "Ojo", "expresion": "enojo", "posicion": "asomado"},
+  {"bloque": "remate", "texto": "El total es el tiburón, y casi nunca te lo enseñan.", "escenario": "noche", "letrero": "Ojo", "expresion": "susto", "brazos": "tapar_ojos"},
+  {"bloque": "ticket", "texto": "Esta es la cuenta del Tepalcate. Guárdala para la próxima oferta.", "escenario": "oficina", "letrero": "", "expresion": "satisfecho"},
+  {"bloque": "firma", "texto": "Cuida el varo, que el varo no te cuida a ti.", "escenario": "noche", "letrero": "", "expresion": "risa"}
+ ],
+ "ticket": {
+  "concepto": "Pantalla en 52 pagos semanales",
+  "contado": 10000,
+  "abonos": 17108
+ },
+ "fuentes": [
+  {
+   "dato": "329 x 52 = 17,108",
+   "fuente": "Operación aritmética del ejemplo"
+  },
+  {
+   "dato": "10,000 / 329 = 31 semanas",
+   "fuente": "Operación aritmética del ejemplo"
+  }
+ ],
+ "descripcion": "¿Cuál fue el abono chiquito que más caro te salió? Cuida el varo, que el varo no te cuida a ti.",
+ "hashtags": [
+  "#finanzaspersonales",
+  "#mexico",
+  "#abonos",
+  "#ahorro"
+ ]
+}

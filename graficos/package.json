@@ -1,0 +1,9 @@
+{
+  "name": "graficos-de-la-fabrica",
+  "private": true,
+  "description": "Gráficos animados que van encima del video (HyperFrames, de HeyGen, Apache-2.0)",
+  "dependencies": {
+    "gsap": "3.15.1",
+    "hyperframes": "0.10.68"
+  }
+}

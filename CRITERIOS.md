@@ -1,0 +1,105 @@
+# Criterios de la fábrica: la receta que sigue cada video
+
+Esta guía dice, en palabras sencillas, cómo debe salir **cada** video para que todos tengan la misma base.
+Lo que aquí dice "regla" lo revisa un supervisor automático (archivo `estandares.yaml`).
+Lo que dice "ajuste" lo puedes cambiar tú sin tocar código (archivo `ajustes.yaml`).
+
+## 1. La idea de cada video
+- Personaje: **Tepalcate**, cochinito de barro desconfiado. Nicho: el costo real de vivir en abonos en México.
+- Formato fijo "La cuenta del Tepalcate": gancho, tres pasos, remate, ticket (contado contra lo que pagaste) y la firma
+  "Cuida el varo, que el varo no te cuida a ti."
+- Cada video debe ser **guardable** (enseña una cuenta útil) y **compartible** (humor mexicano).
+
+## 2. Guion (reglas 4 a 13, 28 y 31)
+- Gancho de máximo 10 palabras. Entre 170 y 200 palabras en total. Tres bloques: "Paso uno", "Paso dos", "Paso tres".
+- Un dato concreto por bloque y cada cifra con su fuente.
+- Termina con el ticket y con la frase de firma.
+
+## 3. Imagen: todo en 3D (reglas 35 y 36)
+- El video se dibuja en **3D real con Blender**, gratis. Lo único de terceros son las texturas y el reflejo de Poly Haven (CC0, `texturas/`): Tepalcate, los 8 escenarios,
+  el vendedor, el cobrador, la tía y los objetos se construyen con código.
+- **Todo lleva textura**: barro pintado en Tepalcate, loseta y madera en pisos, tela en ropa y sillones, yeso en paredes,
+  metal en monedas y bóveda, papel en ticket y billetes.
+- Cámara real: se acerca, se aleja o hace paneo en cada escena, con el fondo desenfocado para dar profundidad.
+- Estilo plastilina a 12 cuadros por segundo (ajuste `imagen.tres_d`). Con `imagen.estilo: 2d` sale la versión plana, rápida, para pruebas.
+
+## 4. Animación: nada estático (reglas 32 a 34)
+- Tepalcate **cambia de lugar en cada escena** y entra de forma distinta: cae, camina, brinca o se asoma.
+- Tepalcate actúa: parpadea, mueve la boca al hablar, mira la cifra o al invitado, se le resbalan los lentes cuando se asusta
+  y usa los brazos (señala, calculadora, carga la pantalla, se tapa los ojos).
+- Al menos 60% de las escenas tienen algo más moviéndose: un invitado, un objeto o una cifra viva.
+- Los escenarios tienen vida: focos del letrero, camión, nubes, reloj, gráfica del monitor.
+- Al cambiar de escenario hay un barrido rápido con sonido.
+
+## 5. Cifras: que siempre se puedan leer (reglas 37 a 39)
+Esto salió de tu revisión del 17 de diciembre y ya es regla fija:
+- Las cifras **flotan cerca de la pantalla**, justo debajo de los subtítulos. Nunca pegadas al suelo.
+- Siempre están en el mismo lugar aunque la cámara se mueva, son grandes y tienen luz propia.
+- El contador termina de subir en cerca de 1 segundo y **el número final se queda quieto al menos 1.2 segundos**.
+- Cada cifra tiene máximo 18 letras o números, para que quepa grande en una línea.
+- Tipos de cifra: fija, contador que sube, operación que se escribe sola y calendario de semanas.
+
+## 6. Subtítulos, voz y sonido (reglas 15 a 27, 48 y 49)
+- Subtítulos blancos con borde negro grueso, de 1 a 3 palabras, entre 55 y 75% de la altura, iguales al guion aprobado.
+- En cada línea, como mucho una palabra de color, y al menos una cada 2 líneas. Si la voz hace pausa, la línea termina en "...".
+- Video de 55 a 75 segundos, sin silencios de más de 0.6 segundos en la voz.
+- Antes de la revelación hay una pausa de 1 segundo: es el único silencio largo, y aun ahí la música sigue (a la mitad).
+- Debajo de la voz siempre suena una cama: música suave hecha por código y ambiente del lugar. Nunca hay silencio total.
+- Voz de Google (natural), con respaldo automático. Cada toma de un objeto trae su sonido (reloj, papel, celular, llaves, puerta...) y la revelación un golpe grave.
+- Música siempre más baja que la voz.
+
+## 7. Formato "historia" y tomas (reglas 40 a 50)
+Tepalcate cuenta algo que le pasó, en primera persona y en pasado, en 9 partes y en este orden:
+1. **Gancho**: una frase que abre una pregunta.
+2. **Regla**: cómo funciona normalmente.
+3. **Amenaza**: lo que nadie te dice.
+4. **Misterio**: un detalle raro que se explica al final.
+5. **Detonante**: el momento en que Tepalcate descubre algo.
+6. **Escalada**: Paso uno, dos y tres, cada uno peor y con su cifra.
+7. **Revelación**: el ticket y la cifra que lo explica todo.
+8. **Regreso**: vuelve a la imagen del gancho, ahora entendida de otra forma.
+9. **Final**: una pregunta al que ve el video, y luego la firma.
+
+Cada frase se parte en **tomas** cortas que enseñan literal lo que se dice (si dice "reloj", se ve un reloj):
+- 45 a 70 tomas por video, de 1 a 3 segundos cada una (lo normal: 1.2 a 2.2).
+- 8 planos: general, medio, primer plano, detalle, desde arriba, al ras del piso, por encima del hombro y desde atrás. Se usan al menos 6 y nunca el mismo dos veces seguidas.
+- Las palabras de emoción (miedo, coraje, no lo podía creer) siempre en primer plano de la cara de Tepalcate.
+- La cámara siempre se mueve: acercar, alejar, paneo, seguir, temblor (miedo) o ladeada (tensión).
+- Luz según la parte: día, cálida para recuerdos, noche, roja de tensión (crece en la escalada) y blanca en la revelación.
+- La biblioteca tiene reloj, calendario, recibo, tarjeta, billetes, monedas, celular, sobre, llave, candado, etiqueta, calculadora, tele, refri, colchón, moto, puerta, montones de recibos, monedas y cajas, partes de Tepalcate (pezuña, ojos, ranura, lágrima) e invitados (vendedor, cobrador, tía, mamá, vecino). Si el guion pide algo que no existe, se usa lo más parecido y el informe lo anota.
+
+**Encuadre** (reglas 51 a 53, 24 de diciembre): antes de dibujar, la fábrica ensaya cada toma y corrige lo que estorbe.
+- El subtítulo busca, entre 55 y 75% de la altura, el lugar donde no tape la libreta, la etiqueta, el ticket ni la cifra.
+- El letrero del escenario sale completo o no sale.
+- La cámara se aleja hasta que lo que enseña cabe entero, y en los acercamientos se ven los dos ojos de Tepalcate, sin manos enfrente.
+- La etiqueta enseña el precio que dice la voz.
+
+**Gráficos de arriba** (24 de diciembre): el video abre con la cifra de lo que se pagó de más. Mientras corre la historia, la cuenta
+"Ya pagaste" sube y se pone roja al pasar el precio de contado. Solo sale si el guion dice las dos cantidades.
+
+**Código de color** de las cifras: verde = ahorro o contado, rojo = dinero que se va (brilla), amarillo = la cifra clave, azul = precio normal.
+
+**El jefe**: lo que no se puede medir (¿engancha?, ¿se resuelve el misterio?, ¿alguna cifra suena exagerada?) lo revisa el modelo con una sola llamada por video y lo escribe en el informe con calificación de 1 a 10.
+
+## 8. Cómo cambiar algo sin tocar código
+| Quiero... | Cambio en `ajustes.yaml` |
+| --- | --- |
+| Cifras más grandes o más chicas | `cifras.tamano` |
+| Que el contador suba más lento o rápido | `cifras.segundos_de_conteo` |
+| Cámara más quieta o más movida | `animacion.intensidad_camara` |
+| Quitar el barrido entre escenarios | `animacion.transiciones: false` |
+| Efectos de sonido más bajos | `efectos_de_sonido.volumen` |
+| Prueba rápida sin 3D | `imagen.estilo: 2d` |
+| Movimiento más fluido (tarda más) | `imagen.tres_d.cuadros_por_segundo: 15` |
+| Imagen más limpia (tarda más) | `imagen.tres_d.calidad` |
+| Tomas más largas o más cortas | `tomas.duracion_min` y `tomas.duracion_max` |
+| Más o menos tomas por video | `tomas.minimas` y `tomas.maximas` |
+| Pausa antes de la revelación | `tomas.pausa_dramatica` (0 la quita) |
+| Cambiar el tono de un color | `colores` |
+| Música de fondo más baja o quitarla | `sonido.volumen_musica` o `sonido.cama: false` |
+| Subtítulos más arriba o abajo | `subtitulos.altura` |
+| Apagar o cambiar una regla | `estandares.yaml` (`activo: false` o el `valor`) |
+
+## 9. Lo que cuesta
+- Todo es gratis. Un video en 3D tarda cerca de 50 minutos en dibujarse en la nube; la fábrica lo hace sola.
+- Si un supervisor rechaza algo, el informe del video dice qué regla falló y por qué.

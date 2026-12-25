@@ -1,0 +1,44 @@
+# ESTANDARES: reglas que revisan los supervisores.
+# activo: false apaga una regla. Cambia los valores cuando quieras.
+- {id: 4,  area: Gancho,     regla: "Máximo 10 palabras",                       clave: gancho_palabras_max, valor: 10, activo: true}
+- {id: 7,  area: Guion,      regla: "170 a 200 palabras",                       clave: guion_palabras,      valor: [170, 200], activo: true}
+- {id: 8,  area: Guion,      regla: "3 bloques con etiqueta",                   clave: guion_bloques,       valor: 3, activo: true}
+- {id: 9,  area: Guion,      regla: "Un dato concreto por bloque",              clave: dato_por_bloque,     valor: 1, activo: true}
+- {id: 13, area: Veracidad,  regla: "Cada cifra tiene fuente",                  clave: cifras_con_fuente,   valor: true, activo: true}
+- {id: 15, area: Duración,   regla: "55 a 75 segundos",                         clave: duracion,            valor: [55, 75], activo: true}
+- {id: 17, area: Voz,        regla: "Ningún silencio de más de 0.6 s",          clave: silencio_max,        valor: 0.6, activo: true}
+- {id: 18, area: Imagen,     regla: "Escena nueva cada 2 a 4 segundos",         clave: escena_segundos,     valor: [2.0, 4.0], activo: false}   # reemplazada por las tomas (40 y 41)
+- {id: 20, area: Imagen,     regla: "Un letrero por escenario",                 clave: letrero,             valor: true, activo: true}
+- {id: 23, area: Subtítulos, regla: "Subtítulos iguales al guion aprobado",     clave: subtitulos_fieles,   valor: true, activo: true}
+- {id: 25, area: Subtítulos, regla: "Entre 55 y 75% de la altura",              clave: subtitulos_altura,   valor: [0.55, 0.75], activo: true}
+- {id: 27, area: Audio,      regla: "Música más baja que la voz",               clave: musica_volumen_max,  valor: 0.3, activo: true}
+- {id: 28, area: Final,      regla: "Termina con la frase de firma",            clave: firma_final,         valor: true, activo: true}
+- {id: 29, area: Formato,    regla: "1080 x 1920 vertical",                     clave: formato,             valor: [1080, 1920], activo: true}
+- {id: 31, area: Formato,    regla: "Incluye el ticket La cuenta del Tepalcate",    clave: ticket,              valor: true, activo: true}
+- {id: 32, area: Animación,  regla: "Tepalcate cambia de lugar en cada escena",     clave: cochi_se_mueve,      valor: true, activo: true}
+- {id: 33, area: Animación,  regla: "Al menos 60% de escenas con algo animado", clave: escenas_con_accion,  valor: 60, activo: true}
+- {id: 34, area: Animación,  regla: "Tepalcate usa al menos 4 poses de brazos",     clave: poses_distintas,     valor: 4, activo: true}
+- {id: 35, area: Imagen 3D,  regla: "Video en 3D con texturas (Blender)",         clave: estilo_3d,           valor: true, activo: true}
+- {id: 36, area: Imagen 3D,  regla: "Todos los cuadros 3D quedaron dibujados",    clave: cuadros_3d_completos, valor: true, activo: true}
+- {id: 37, area: Cifras,     regla: "Cifras flotando cerca de la pantalla",       clave: cifras_flotantes,    valor: true, activo: true}
+- {id: 38, area: Cifras,     regla: "El número final se queda quieto 1.2 s o más", clave: cifra_quieta_min,    valor: 1.2, activo: true}
+- {id: 39, area: Cifras,     regla: "Cifras de máximo 18 letras o números",       clave: cifra_caracteres_max, valor: 18, activo: true}
+# Tomas e historia (20 dic 2026)
+- {id: 40, area: Tomas,      regla: "Entre 45 y 70 tomas por video",              clave: tomas_cantidad,      valor: [45, 70], activo: true}
+- {id: 41, area: Tomas,      regla: "Cada toma dura de 1 a 3 segundos",           clave: toma_segundos,       valor: [1.0, 3.0], activo: true}
+- {id: 42, area: Tomas,      regla: "6 planos distintos o más, nunca dos iguales seguidos", clave: planos_variados, valor: 6, activo: true}
+- {id: 43, area: Tomas,      regla: "80% o más de tomas enseñan literal lo que se dice", clave: tomas_literales, valor: 80, activo: true}
+- {id: 44, area: Tomas,      regla: "Palabras de emoción en primer plano de Tepalcate", clave: emocion_primer_plano, valor: true, activo: true}
+- {id: 45, area: Historia,   regla: "Las 9 partes de la historia, en orden",       clave: partes_historia,     valor: true, activo: true}
+- {id: 46, area: Historia,   regla: "Antes de la firma regresa a la imagen del gancho", clave: regreso_al_gancho, valor: true, activo: true}
+- {id: 47, area: Gancho,     regla: "La primera toma ya enseña algo (gancho visual)", clave: gancho_visual,     valor: true, activo: true}
+- {id: 48, area: Subtítulos, regla: "1 a 3 palabras y una palabra de color cada 2 líneas", clave: subtitulos_cortos, valor: true, activo: true}
+- {id: 49, area: Audio,      regla: "Nunca silencio total (nada de más de 0.3 s bajo -45 dB)", clave: sin_silencio_total, valor: [-45, 0.3], activo: true}
+- {id: 50, area: Cifras,     regla: "Toda cifra con su color (verde, rojo, amarillo, azul)", clave: cifras_con_color, valor: true, activo: true}
+# Encuadre (24 dic 2026): valor = cuántas fallas se toleran por video
+- {id: 51, area: Encuadre,   regla: "Los subtítulos no tapan otras letras (máximo 2)", clave: subtitulos_libres, valor: 2, activo: true}
+- {id: 52, area: Encuadre,   regla: "Los letreros salen completos o no salen",      clave: letreros_completos,  valor: 0, activo: true}
+- {id: 53, area: Encuadre,   regla: "Los ojos de Tepalcate siempre se ven en sus acercamientos", clave: ojos_visibles, valor: 0, activo: true}
+# Coherencia (24 dic 2026)
+- {id: 54, area: Cifras,     regla: "La cifra en pantalla es la que dice la voz",   clave: cifra_igual_a_voz,  valor: true, activo: true}
+- {id: 55, area: Tomas,      regla: "El objeto del tema sale en el gancho y en 4 tomas o más", clave: objeto_del_tema, valor: 4, activo: true}

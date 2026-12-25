@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Gráficos del video</title>
+<script src="gsap.min.js"></script>
+<style>
+@font-face { font-family: "Fredoka Fabrica"; src: url("FredokaFabrica-Bold.ttf"); }
+html, body { margin: 0; background: transparent; }
+#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: transparent;
+  font-family: "Fredoka Fabrica"; color: #282016; }
+.pieza { position: absolute; box-sizing: border-box; opacity: 0; }
+.cifra { display: flex; justify-content: center; align-items: center; white-space: pre; line-height: 1;
+  background: #fffaeb; border: 10px solid #281e19; border-radius: 36px; box-shadow: 0 14px 0 rgba(40, 30, 25, .28); overflow: hidden; }
+.cifra .brillo { position: absolute; top: -20%; left: -40%; width: 26%; height: 140%; transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .85), transparent); }
+.rojo { color: #c82828; } .verde { color: #198c3c; } .azul { color: #1e64c8; } .amarillo { color: #281e19; background: #ffd628; }
+.rueda { display: inline-block; height: 1em; overflow: hidden; }
+.rueda > span { display: block; }
+.rueda i { display: block; height: 1em; font-style: normal; text-align: center; }
+.gancho { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; white-space: pre;
+  background: #c82828; color: #fff; border: 10px solid #281e19; border-radius: 40px; box-shadow: 0 16px 0 rgba(40, 30, 25, .35); }
+.gancho .chico { font-size: 54px; color: #ffd628; margin-top: 12px; }
+.cuenta { background: #fffaeb; border: 8px solid #281e19; border-radius: 34px; box-shadow: 0 10px 0 rgba(40, 30, 25, .28); padding: 16px 32px; }
+.cuenta .fila { display: flex; justify-content: space-between; align-items: center; font-size: 50px; line-height: 1; white-space: pre; }
+.cuenta .barra { position: relative; height: 26px; margin-top: 14px; border-radius: 13px; background: #e4dac4; }
+.cuenta .lleno { position: absolute; left: 0; top: 0; height: 100%; width: 100%; border-radius: 13px; background: #198c3c;
+  transform-origin: left; transform: scaleX(0); }
+.cuenta .meta { position: absolute; top: -8px; width: 8px; height: 42px; margin-left: -4px; border-radius: 4px; background: #1e64c8; }
+.cuenta .nota { position: relative; height: 40px; margin-top: 8px; font-size: 38px; color: #1e64c8; white-space: pre; }
+.cuenta .nota span { position: absolute; transform: translateX(-50%); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-start="0" data-duration="__DURACION__"></div>
+<script>
+const DATOS = __DATOS__;
+const root = document.getElementById("root");
+const tl = gsap.timeline({ paused: true });
+const nodo = (clase, padre, texto) => {
+  const n = document.createElement("div");
+  n.className = clase;
+  if (texto !== undefined) n.textContent = texto;
+  padre.appendChild(n);
+  return n;
+};
+const poner = (n, c) => Object.assign(n.style, { left: c[0] + "px", top: c[1] + "px", width: c[2] - c[0] + "px", height: c[3] - c[1] + "px" });
+
+// número con ruedas, como contador de gasolinera: cada dígito es una tira que se desliza
+function ruedas(padre, texto, vueltas) {
+  const tiras = [];
+  for (const ch of texto) {
+    if (ch < "0" || ch > "9") { const s = document.createElement("span"); s.textContent = ch; padre.appendChild(s); continue; }
+    const caja = document.createElement("span"), tira = document.createElement("span");
+    caja.className = "rueda";
+    for (let k = 0; k < 10 * vueltas; k++) { const i = document.createElement("i"); i.textContent = k % 10; tira.appendChild(i); }
+    caja.appendChild(tira); padre.appendChild(caja);
+    tiras.push(tira);
+  }
+  return tiras;
+}
+const sitio = (d, vueltas) => -100 * d / (10 * vueltas);
+function entra(n, t) {
+  tl.set(n, { opacity: 1 }, t);
+  tl.fromTo(n, { scale: 0.3 }, { scale: 1, duration: 0.34, ease: "back.out(2.2)" }, t);
+}
+function sale(n, t) { tl.to(n, { scale: 0.6, opacity: 0, duration: 0.14, ease: "power2.in" }, t - 0.14); }
+
+for (const p of DATOS) {
+  if (p.tipo === "cifra") {
+    const n = nodo("pieza cifra " + p.color, root);
+    poner(n, p.caja); n.style.fontSize = p.tamano + "px";
+    if (p.modo === "rueda") {
+      const tiras = ruedas(n, p.texto, 2), ds = [...p.texto].filter(c => c >= "0" && c <= "9").map(Number);
+      tiras.forEach((x, k) => tl.fromTo(x, { yPercent: 0 }, { yPercent: sitio(10 + ds[k], 2), duration: p.b - p.a - 0.03 * (tiras.length - 1 - k), ease: "power3.out" }, p.a));
+    } else if (p.modo === "escribir") {
+      const letras = [...p.texto].map(c => { const s = document.createElement("span"); s.textContent = c; n.appendChild(s); return s; });
+      const corte = p.texto.indexOf("=");
+      letras.forEach((s, k) => {
+        s.style.color = corte >= 0 && k > corte ? "#c82828" : "#281e19";
+        tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.01 }, p.a + (p.b - p.a) * (k + 1) / letras.length);
+      });
+    } else n.appendChild(document.createTextNode(p.texto));
+    entra(n, p.ini);
+    if (p.modo) tl.to(n, { keyframes: [{ scale: 1.1, duration: 0.09 }, { scale: 1, duration: 0.2 }] }, Math.max(p.b, p.ini + 0.36));
+    const br = nodo("brillo", n);
+    tl.fromTo(br, { xPercent: 0 }, { xPercent: 640, duration: 0.7, ease: "power1.inOut" }, Math.max(p.b || 0, p.ini + 0.4) + 0.15);
+    sale(n, p.fin);
+  } else if (p.tipo === "gancho") {
+    const n = nodo("pieza gancho", root);
+    poner(n, p.caja);
+    const g = nodo("", n, p.texto); g.style.fontSize = p.tamano + "px";
+    nodo("chico", n, p.chico);
+    tl.set(n, { opacity: 1 }, p.ini);
+    tl.fromTo(n, { scale: 2.4, rotation: -9 }, { scale: 1, rotation: -3, duration: 0.24, ease: "power4.in" }, p.ini);
+    tl.to(n, { keyframes: [{ rotation: -1, scale: 1.04, duration: 0.07 }, { rotation: -3, scale: 1, duration: 0.12 }] }, p.ini + 0.24);
+    sale(n, p.fin);
+  } else if (p.tipo === "cuenta") {
+    const n = nodo("pieza cuenta", root);
+    poner(n, p.caja);
+    const fila = nodo("fila", n); nodo("", fila, p.rotulo);
+    const num = nodo("verde", fila), tiras = ruedas(num, p.pasos[p.pasos.length - 1].texto, 1);
+    const barra = nodo("barra", n), lleno = nodo("lleno", barra), meta = nodo("meta", barra);
+    meta.style.left = 100 * p.meta + "%";
+    const nota = nodo("", nodo("nota", n)); nota.outerHTML = `<span style="left:${100 * p.meta}%">${p.nota}</span>`;
+    entra(n, p.ini);
+    for (const q of p.pasos) {
+      const ds = [...q.texto].filter(c => c >= "0" && c <= "9").map(Number);
+      tiras.forEach((x, k) => tl.to(x, { yPercent: sitio(ds[k], 1), duration: 0.4, ease: "power2.inOut" }, q.t));
+      const primero = [...q.texto].findIndex(c => c > "0" && c <= "9");       // los ceros de la izquierda no se ven
+      [...num.children].forEach((x, k) => k && tl.set(x, { display: k < primero ? "none" : "inline-block" }, q.t));
+      tl.to(lleno, { scaleX: q.parte, duration: 0.4, ease: "power2.inOut" }, q.t);
+      if (q.rojo) { tl.to(num, { color: "#c82828", duration: 0.2 }, q.t + 0.2); tl.to(lleno, { backgroundColor: "#c82828", duration: 0.2 }, q.t + 0.2); }
+    }
+    sale(n, p.fin);
+  }
+}
+tl.set({}, {}, __DURACION__);
+window.__timelines = window.__timelines || {};
+window.__timelines["root"] = tl;
+</script>
+</body>
+</html>

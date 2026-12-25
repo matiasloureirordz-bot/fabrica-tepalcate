@@ -1,0 +1,596 @@
+{
+ "titulo": "La tele que mi tía pagó dos veces",
+ "formato": "historia",
+ "escenas": [
+  {
+   "parte": "gancho",
+   "bloque": "gancho",
+   "texto": "Hay teles que se pagan dos veces, sin enterarte.",
+   "escenario": "casa",
+   "expresion": "desconfiado",
+   "letrero": "Ojo aquí",
+   "tomas": [
+    {
+     "palabra": "Hay",
+     "cosa": "television",
+     "plano": "medio",
+     "muestra": "la tele de la sala brillando",
+     "camara": "acercar"
+    },
+    {
+     "palabra": "dos",
+     "cosa": "etiqueta",
+     "plano": "detalle",
+     "muestra": "etiqueta con un 2 en rojo",
+     "camara": "temblor",
+     "texto": "x2"
+    },
+    {
+     "palabra": "sin",
+     "cosa": "cochi",
+     "plano": "primer_plano",
+     "muestra": "Tepalcate desconfiado",
+     "camara": "acercar",
+     "emocion": "desconfiado"
+    }
+   ],
+   "claves": {
+    "dos": "amarillo"
+   }
+  },
+  {
+   "parte": "regla",
+   "bloque": "1",
+   "texto": "La regla del abono es fácil: pagas poquito cada semana.",
+   "escenario": "tienda",
+   "expresion": "satisfecho",
+   "letrero": "La regla",
+   "tomas": [
+    {
+     "palabra": "La",
+     "cosa": "recibo",
+     "plano": "general",
+     "muestra": "tienda con recibos de abonos",
+     "camara": "paneo_der"
+    },
+    {
+     "palabra": "poquito",
+     "cosa": "monedas",
+     "plano": "detalle",
+     "muestra": "unas monedas en la mano",
+     "camara": "acercar"
+    },
+    {
+     "palabra": "semana",
+     "cosa": "calendario",
+     "plano": "desde_arriba",
+     "muestra": "calendario de semanas",
+     "camara": "alejar"
+    }
+   ],
+   "claves": {
+    "poquito": "azul"
+   }
+  },
+  {
+   "parte": "regla",
+   "bloque": "1",
+   "texto": "Trescientos por la tele, doscientos por el refri.",
+   "escenario": "tienda",
+   "expresion": "risa",
+   "letrero": "Fácil",
+   "tomas": [
+    {
+     "palabra": "Trescientos",
+     "cosa": "etiqueta",
+     "plano": "detalle",
+     "muestra": "etiqueta de $300",
+     "camara": "acercar",
+     "texto": "$300"
+    },
+    {
+     "palabra": "tele",
+     "cosa": "television",
+     "plano": "medio",
+     "muestra": "tele en la tienda",
+     "camara": "paneo_izq"
+    },
+    {
+     "palabra": "refri",
+     "cosa": "refrigerador",
+     "plano": "al_ras",
+     "muestra": "refri enorme desde el piso",
+     "camara": "acercar"
+    }
+   ],
+   "claves": {
+    "Trescientos": "azul"
+   },
+   "cifra": "$300 + $200",
+   "color": "azul"
+  },
+  {
+   "parte": "amenaza",
+   "bloque": "1",
+   "texto": "Lo que nadie te dice es que el abono no se acaba.",
+   "escenario": "calle",
+   "expresion": "susto",
+   "letrero": "Ojo",
+   "tomas": [
+    {
+     "palabra": "Lo",
+     "cosa": "cobrador",
+     "plano": "hombro",
+     "muestra": "el cobrador llegando",
+     "camara": "seguir",
+     "luz": "tension"
+    },
+    {
+     "palabra": "abono",
+     "cosa": "calendario",
+     "plano": "detalle",
+     "muestra": "hojas que no se acaban",
+     "camara": "acercar",
+     "luz": "tension"
+    },
+    {
+     "palabra": "acaba",
+     "cosa": "cochi",
+     "plano": "primer_plano",
+     "muestra": "Tepalcate asustado",
+     "camara": "temblor",
+     "emocion": "susto",
+     "luz": "tension"
+    }
+   ],
+   "claves": {
+    "acaba": "rojo"
+   }
+  },
+  {
+   "parte": "amenaza",
+   "bloque": "1",
+   "texto": "Terminas uno y ya debes otro, y otro, y otro.",
+   "escenario": "calle",
+   "expresion": "enojo",
+   "letrero": "Otro más",
+   "tomas": [
+    {
+     "palabra": "Terminas",
+     "cosa": "monton_recibos",
+     "plano": "desde_arriba",
+     "muestra": "un recibo",
+     "camara": "alejar",
+     "luz": "tension"
+    },
+    {
+     "palabra": "debes",
+     "cosa": "monton_recibos",
+     "plano": "al_ras",
+     "muestra": "diez recibos",
+     "camara": "acercar",
+     "luz": "tension"
+    },
+    {
+     "palabra": "otro",
+     "cosa": "monton_recibos",
+     "plano": "general",
+     "muestra": "una pila más alta que Tepalcate",
+     "camara": "alejar",
+     "luz": "tension"
+    }
+   ],
+   "claves": {
+    "debes": "rojo"
+   }
+  },
+  {
+   "parte": "misterio",
+   "bloque": "2",
+   "texto": "Me acuerdo que mi tía pagaba los lunes a las siete.",
+   "escenario": "casa",
+   "expresion": "desconfiado",
+   "letrero": "Los lunes",
+   "tomas": [
+    {
+     "palabra": "Me",
+     "cosa": "tia",
+     "plano": "medio",
+     "muestra": "la tía en la sala",
+     "camara": "paneo_der"
+    },
+    {
+     "palabra": "lunes",
+     "cosa": "calendario",
+     "plano": "detalle",
+     "muestra": "calendario en lunes",
+     "camara": "acercar"
+    },
+    {
+     "palabra": "siete",
+     "cosa": "reloj",
+     "plano": "detalle",
+     "muestra": "reloj marcando 7",
+     "camara": "acercar",
+     "texto": "7"
+    }
+   ],
+   "claves": {
+    "siete": "morado"
+   }
+  },
+  {
+   "parte": "misterio",
+   "bloque": "2",
+   "texto": "Siempre sola, callada, y nunca me decía cuánto.",
+   "escenario": "noche",
+   "expresion": "desconfiado",
+   "letrero": "Secreto",
+   "tomas": [
+    {
+     "palabra": "Siempre",
+     "cosa": "puerta",
+     "plano": "desde_atras",
+     "muestra": "la tía saliendo por la puerta",
+     "camara": "seguir"
+    },
+    {
+     "palabra": "nunca",
+     "cosa": "sobre",
+     "plano": "detalle",
+     "muestra": "sobre cerrado en la mesa",
+     "camara": "acercar"
+    }
+   ],
+   "claves": {
+    "cuánto": "morado"
+   }
+  },
+  {
+   "parte": "detonante",
+   "bloque": "2",
+   "texto": "Hasta que un día encontré su libreta bajo el colchón.",
+   "escenario": "noche",
+   "expresion": "sorpresa",
+   "letrero": "Un día",
+   "tomas": [
+    {
+     "palabra": "Hasta",
+     "cosa": "colchon",
+     "plano": "al_ras",
+     "muestra": "colchón en la oscuridad",
+     "camara": "acercar"
+    },
+    {
+     "palabra": "encontré",
+     "cosa": "recibo",
+     "plano": "detalle",
+     "muestra": "la libreta llena de rayitas",
+     "camara": "acercar",
+     "texto": "LIBRETA"
+    }
+   ],
+   "claves": {
+    "libreta": "morado"
+   }
+  },
+  {
+   "parte": "escalada",
+   "bloque": "2",
+   "texto": "Paso uno: la tele costaba ocho mil novecientos de contado.",
+   "escenario": "tienda",
+   "expresion": "desconfiado",
+   "letrero": "Paso uno",
+   "tomas": [
+    {
+     "palabra": "Paso",
+     "cosa": "television",
+     "plano": "medio",
+     "muestra": "la tele en la tienda",
+     "camara": "paneo_izq"
+    },
+    {
+     "palabra": "costaba",
+     "cosa": "etiqueta",
+     "plano": "detalle",
+     "muestra": "etiqueta de $8,999",
+     "camara": "acercar",
+     "texto": "$8,999"
+    }
+   ],
+   "cifra": "$8,999",
+   "color": "azul",
+   "claves": {
+    "contado": "verde"
+   }
+  },
+  {
+   "parte": "escalada",
+   "bloque": "2",
+   "texto": "Pero ella pagaba trescientos veintinueve cada semana.",
+   "escenario": "casa",
+   "expresion": "sorpresa",
+   "letrero": "Cada semana",
+   "tomas": [
+    {
+     "palabra": "Pero",
+     "cosa": "pezuna",
+     "plano": "detalle",
+     "muestra": "pezuña pagando con un billete",
+     "camara": "acercar"
+    },
+    {
+     "palabra": "semana",
+     "cosa": "calendario",
+     "plano": "desde_arriba",
+     "muestra": "calendario de semanas",
+     "camara": "alejar"
+    }
+   ],
+   "cifra": "$329 a la semana",
+   "color": "rojo",
+   "claves": {
+    "veintinueve": "rojo"
+   }
+  },
+  {
+   "parte": "escalada",
+   "bloque": "3",
+   "texto": "Paso dos: conté las rayitas, cincuenta y dos semanas.",
+   "escenario": "casa",
+   "expresion": "desconfiado",
+   "letrero": "Paso dos",
+   "tomas": [
+    {
+     "palabra": "Paso",
+     "cosa": "recibo",
+     "plano": "detalle",
+     "muestra": "las rayitas de la libreta",
+     "camara": "acercar",
+     "texto": "IIII IIII"
+    },
+    {
+     "palabra": "cincuenta",
+     "cosa": "calendario",
+     "plano": "medio",
+     "muestra": "52 semanas pasando",
+     "camara": "alejar"
+    }
+   ],
+   "calendario": 52,
+   "claves": {
+    "cincuenta": "amarillo"
+   }
+  },
+  {
+   "parte": "escalada",
+   "bloque": "3",
+   "texto": "Trescientos veintinueve por cincuenta y dos: diecisiete mil ciento ocho.",
+   "escenario": "oficina",
+   "expresion": "shock",
+   "letrero": "La cuenta",
+   "tomas": [
+    {
+     "palabra": "Trescientos",
+     "cosa": "calculadora",
+     "plano": "detalle",
+     "muestra": "calculadora",
+     "camara": "acercar",
+     "luz": "tension"
+    },
+    {
+     "palabra": "diecisiete",
+     "cosa": "monton_monedas",
+     "plano": "al_ras",
+     "muestra": "torres de monedas",
+     "camara": "acercar",
+     "luz": "tension"
+    }
+   ],
+   "cuenta": "329 x 52 = 17,108",
+   "color": "rojo",
+   "claves": {
+    "diecisiete": "rojo"
+   }
+  },
+  {
+   "parte": "escalada",
+   "bloque": "3",
+   "texto": "Paso tres: casi el doble, y todavía debía el refri.",
+   "escenario": "oficina",
+   "expresion": "susto",
+   "letrero": "Paso tres",
+   "tomas": [
+    {
+     "palabra": "Paso",
+     "cosa": "monton_monedas",
+     "plano": "general",
+     "muestra": "torres más altas que Tepalcate",
+     "camara": "alejar",
+     "luz": "tension"
+    },
+    {
+     "palabra": "doble",
+     "cosa": "cochi",
+     "plano": "primer_plano",
+     "muestra": "Tepalcate en shock",
+     "camara": "temblor",
+     "emocion": "shock",
+     "luz": "tension"
+    },
+    {
+     "palabra": "refri",
+     "cosa": "refrigerador",
+     "plano": "medio",
+     "muestra": "el refri también",
+     "camara": "paneo_der",
+     "luz": "tension"
+    }
+   ],
+   "claves": {
+    "doble": "rojo"
+   }
+  },
+  {
+   "parte": "revelacion",
+   "bloque": "ticket",
+   "texto": "Aquí está la cuenta del Tepalcate, sin trucos.",
+   "escenario": "empeno",
+   "expresion": "desconfiado",
+   "letrero": "",
+   "tomas": [
+    {
+     "palabra": "Aquí",
+     "cosa": "ticket",
+     "plano": "medio",
+     "muestra": "el ticket imprimiéndose",
+     "camara": "quieta",
+     "luz": "revelacion"
+    }
+   ],
+   "claves": {
+    "cuenta": "amarillo"
+   }
+  },
+  {
+   "parte": "revelacion",
+   "bloque": "remate",
+   "texto": "Ocho mil pesos se fueron en puros intereses.",
+   "escenario": "empeno",
+   "expresion": "shock",
+   "letrero": "Intereses",
+   "tomas": [
+    {
+     "palabra": "Ocho",
+     "cosa": "monton_monedas",
+     "plano": "general",
+     "muestra": "montón de monedas que se va",
+     "camara": "alejar",
+     "luz": "revelacion"
+    },
+    {
+     "palabra": "intereses",
+     "cosa": "lagrima",
+     "plano": "primer_plano",
+     "muestra": "lágrima de Tepalcate",
+     "camara": "acercar",
+     "emocion": "shock",
+     "luz": "revelacion"
+    }
+   ],
+   "cifra": "$8,109 de más",
+   "color": "rojo",
+   "claves": {
+    "intereses": "rojo"
+   }
+  },
+  {
+   "parte": "regreso",
+   "bloque": "remate",
+   "texto": "Ahora veo esa tele y ya no veo una tele.",
+   "escenario": "casa",
+   "expresion": "desconfiado",
+   "letrero": "La tele",
+   "tomas": [
+    {
+     "palabra": "Ahora",
+     "cosa": "television",
+     "plano": "medio",
+     "muestra": "la misma tele de la sala",
+     "camara": "acercar",
+     "luz": "calida_recuerdo"
+    },
+    {
+     "palabra": "veo",
+     "cosa": "ojos",
+     "plano": "detalle",
+     "muestra": "ojos detrás de los lentes",
+     "camara": "acercar"
+    }
+   ],
+   "claves": {
+    "tele": "rojo"
+   }
+  },
+  {
+   "parte": "final",
+   "bloque": "remate",
+   "texto": "Y tú, ¿cuántas veces pagaste lo que tienes en casa?",
+   "escenario": "casa",
+   "expresion": "desconfiado",
+   "letrero": "¿Y tú?",
+   "tomas": [
+    {
+     "palabra": "Y",
+     "cosa": "cochi",
+     "plano": "primer_plano",
+     "muestra": "Tepalcate te mira",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "noche"
+    },
+    {
+     "palabra": "pagaste",
+     "cosa": "pezuna",
+     "plano": "detalle",
+     "muestra": "pezuña con billete",
+     "camara": "alejar",
+     "luz": "noche"
+    }
+   ],
+   "claves": {
+    "pagaste": "rojo"
+   }
+  },
+  {
+   "parte": "firma",
+   "bloque": "firma",
+   "texto": "Cuida el varo, que el varo no te cuida a ti.",
+   "escenario": "noche",
+   "expresion": "risa",
+   "letrero": "",
+   "tomas": [
+    {
+     "palabra": "Cuida",
+     "cosa": "ranura",
+     "plano": "desde_arriba",
+     "muestra": "moneda entrando a la ranura",
+     "camara": "acercar"
+    },
+    {
+     "palabra": "varo,",
+     "cosa": "billetes",
+     "plano": "medio",
+     "muestra": "billetes que se quedan",
+     "camara": "alejar"
+    }
+   ],
+   "claves": {
+    "varo,": "verde"
+   }
+  }
+ ],
+ "ticket": {
+  "concepto": "Tele de 50 pulgadas",
+  "contado": 8999,
+  "abonos": 17108
+ },
+ "fuentes": [
+  {
+   "dato": "329 x 52 = 17,108",
+   "fuente": "Operación aritmética del ejemplo"
+  },
+  {
+   "dato": "17,108 - 8,999 = 8,109",
+   "fuente": "Operación aritmética del ejemplo"
+  }
+ ],
+ "aviso": "Historia de ejemplo: los precios son ilustrativos, no de una tienda real.",
+ "descripcion": "¿Cuántas veces ya pagaste tu tele?",
+ "hashtags": [
+  "#abonos",
+  "#finanzaspersonales",
+  "#mexico",
+  "#historias"
+ ]
+}

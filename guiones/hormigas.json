@@ -1,0 +1,229 @@
+{
+ "titulo": "El ejército de hormigas que te toca",
+ "tema": "La cantidad real de hormigas que habitan el planeta",
+ "formato": "curiosidad",
+ "aviso": "VIDEO DE PRUEBA TÉCNICA. Datos tomados de estudios científicos reales. No publicar.",
+ "escenas": [
+  {
+   "bloque": "gancho",
+   "texto": "Crees que mandas en este planeta, pero te equivocas, compa.",
+   "escenario": "calle",
+   "letrero": "Piénsalo bien",
+   "expresion": "desconfiado",
+   "posicion": "cerca",
+   "brazos": "senalar_arriba",
+   "hormigas": "conquistan"
+  },
+  {
+   "bloque": "1",
+   "texto": "Dato uno: unos científicos contaron cuántas hormigas habitan el planeta.",
+   "escenario": "oficina",
+   "letrero": "Estudio real",
+   "expresion": "desconfiado",
+   "posicion": "izquierda",
+   "brazos": "pensar",
+   "hormigas": "marchan"
+  },
+  {
+   "bloque": "1",
+   "texto": "El resultado final de ese censo te va a espantar.",
+   "escenario": "oficina",
+   "letrero": "El censo",
+   "expresion": "susto",
+   "posicion": "derecha",
+   "brazos": "tapar_ojos",
+   "hormigas": "monton"
+  },
+  {
+   "bloque": "1",
+   "texto": "Existen veinte mil billones de hormigas vivas caminando por ahí.",
+   "escenario": "noche",
+   "letrero": "Población total",
+   "expresion": "sorpresa",
+   "cifra": "20,000 billones",
+   "posicion": "centro",
+   "contador": {
+    "desde": 1000,
+    "hasta": 20000,
+    "prefijo": "",
+    "sufijo": " billones"
+   },
+   "hormigas": "planeta"
+  },
+  {
+   "bloque": "1",
+   "texto": "Son tantos ceros juntos que ni la mejor calculadora los aguanta.",
+   "escenario": "casa",
+   "letrero": "Muchos ceros",
+   "expresion": "risa",
+   "posicion": "lejos_izq",
+   "brazos": "tapar_ojos",
+   "hormigas": "marchan"
+  },
+  {
+   "bloque": "2",
+   "texto": "Dato dos: vamos a repartir a esos bichos entre la humanidad.",
+   "escenario": "calle",
+   "letrero": "La repartición",
+   "expresion": "desconfiado",
+   "posicion": "derecha",
+   "brazos": "cadera",
+   "hormigas": "marchan"
+  },
+  {
+   "bloque": "2",
+   "texto": "Actualmente somos ocho mil millones de personas en la Tierra.",
+   "escenario": "oficina",
+   "letrero": "Humanos",
+   "expresion": "desconfiado",
+   "cifra": "8,000 millones",
+   "posicion": "lejos_der"
+  },
+  {
+   "bloque": "2",
+   "texto": "A ti te tocan dos millones y medio de hormigas.",
+   "escenario": "casa",
+   "letrero": "Tu cuota",
+   "expresion": "sorpresa",
+   "cifra": "2.5M hormigas",
+   "cuenta": "20Q / 8B = 2.5M",
+   "posicion": "centro",
+   "hormigas": "monton"
+  },
+  {
+   "bloque": "2",
+   "texto": "Tienes un ejército personal formado en tu propia cocina, carnal.",
+   "escenario": "casa",
+   "letrero": "Tu cocina",
+   "expresion": "risa",
+   "posicion": "izquierda",
+   "brazos": "senalar_arriba",
+   "hormigas": "conquistan"
+  },
+  {
+   "bloque": "2",
+   "texto": "Imagínate tener que alimentar a semejante cantidad de pequeñas bocas.",
+   "escenario": "mercado",
+   "letrero": "Comida diaria",
+   "expresion": "susto",
+   "posicion": "cerca",
+   "brazos": "arriba",
+   "hormigas": "cargan"
+  },
+  {
+   "bloque": "3",
+   "texto": "Dato tres: júntalas a toditas y pésalas en una gran báscula.",
+   "escenario": "oficina",
+   "letrero": "La báscula",
+   "expresion": "desconfiado",
+   "posicion": "derecha",
+   "brazos": "pensar",
+   "hormigas": "bascula"
+  },
+  {
+   "bloque": "3",
+   "texto": "Suman doce millones de toneladas de puro carbono en peso seco.",
+   "escenario": "calle",
+   "letrero": "Peso total",
+   "expresion": "sorpresa",
+   "cifra": "12M toneladas",
+   "posicion": "centro",
+   "contador": {
+    "desde": 1,
+    "hasta": 12,
+    "prefijo": "",
+    "sufijo": "M toneladas"
+   },
+   "hormigas": "bascula"
+  },
+  {
+   "bloque": "3",
+   "texto": "Superan en peso a todas las aves y mamíferos salvajes.",
+   "escenario": "mercado",
+   "letrero": "Biomasa animal",
+   "expresion": "sorpresa",
+   "posicion": "lejos_izq",
+   "brazos": "arriba",
+   "hormigas": "bascula"
+  },
+  {
+   "bloque": "3",
+   "texto": "Si esas canijas nos cobraran renta, ya estaríamos en la ruina.",
+   "escenario": "calle",
+   "letrero": "Desalojo total",
+   "expresion": "enojo",
+   "posicion": "lejos_der",
+   "brazos": "cadera",
+   "hormigas": "conquistan"
+  },
+  {
+   "bloque": "remate",
+   "texto": "Así que no te me sientas el rey del universo.",
+   "escenario": "calle",
+   "letrero": "Bájale dos",
+   "expresion": "enojo",
+   "posicion": "izquierda",
+   "brazos": "senalar_abajo",
+   "hormigas": "suben"
+  },
+  {
+   "bloque": "remate",
+   "texto": "Cualquier plaga diminuta nos quita el terreno sin pedir permiso.",
+   "escenario": "noche",
+   "letrero": "Ojo ahí",
+   "expresion": "susto",
+   "posicion": "asomado",
+   "brazos": "tapar_ojos",
+   "hormigas": "conquistan"
+  },
+  {
+   "bloque": "remate",
+   "texto": "Aprende a respetar a tus dos millones y medio de inquilinas.",
+   "escenario": "casa",
+   "letrero": "Inquilinas",
+   "expresion": "satisfecho",
+   "posicion": "cerca",
+   "hormigas": "marchan"
+  },
+  {
+   "bloque": "remate",
+   "texto": "El verdadero dueño de este mundo ni siquiera hace ruido.",
+   "escenario": "noche",
+   "letrero": "Silencio",
+   "expresion": "desconfiado",
+   "posicion": "derecha",
+   "hormigas": "planeta"
+  },
+  {
+   "bloque": "firma",
+   "texto": "Cuida el varo, que el varo no te cuida a ti.",
+   "escenario": "noche",
+   "letrero": "",
+   "expresion": "risa",
+   "posicion": "centro",
+   "hormigas": "marchan"
+  }
+ ],
+ "fuentes": [
+  {
+   "dato": "20 mil billones (20 x 10^15) de hormigas en la Tierra",
+   "fuente": "Estudio de Schultheiss et al., Universidad de Würzburg / Universidad de Hong Kong, publicado en PNAS (2022)"
+  },
+  {
+   "dato": "Aproximadamente 2.5 millones de hormigas por humano",
+   "fuente": "Cálculo aritmético del estudio PNAS (2022) comparado con 8,000 millones de habitantes de la ONU"
+  },
+  {
+   "dato": "12 millones de toneladas de carbono en biomasa",
+   "fuente": "Estudio de Schultheiss et al., PNAS (2022), superando biomasa combinada de aves y mamíferos silvestres"
+  }
+ ],
+ "descripcion": "¿Sabías que te tocan más de dos millones de hormigas a ti solito? Cuida el varo, que el varo no te cuida a ti.",
+ "hashtags": [
+  "#curiosidades",
+  "#animales",
+  "#hormigas",
+  "#datoscuriosos",
+  "#naturaleza"
+ ]
+}

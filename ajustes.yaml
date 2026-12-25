@@ -1,0 +1,105 @@
+# AJUSTES DE LA FABRICA
+# Cambia cualquier valor y el siguiente video sale con el cambio.
+# Las lineas que empiezan con # son explicaciones.
+
+personaje:
+  nombre: Tepalcate
+  personalidad: "Compa desconfiado que ya vio todo; regaña con cariño, nunca humilla"
+  firma: "Cuida el varo, que el varo no te cuida a ti."
+  nicho: "El costo real de vivir en abonos en México"
+  temas_permitidos: "tiendas departamentales, tandas, meses sin intereses, préstamos de apps, empeño, aguinaldo"
+
+tono:
+  humor: 3            # 1 serio ... 5 muy bromista
+  groserias: suaves   # ninguna | suaves | sin_filtro
+  temas_prohibidos: "política, religión, burlas a personas reales"
+
+guion:
+  palabras_min: 170
+  palabras_max: 200
+  escenas_min: 18
+  escenas_max: 24
+
+voz:
+  proveedor: google            # google = voz natural de Google (necesita la llave GEMINI_API_KEY) | edge = voz de Microsoft, sin llave
+  google_voz: Algenib          # otras: Charon, Puck, Fenrir, Orus, Enceladus, Iapetus, Gacrux, Kore, Leda, Aoede
+  google_modelo: gemini-3.8-flash-tts
+  duracion_minima: 56          # si la voz sale más corta que esto (segundos), se frena un poco para que dé tiempo de leer
+  estilo: "Habla en español de México, a buen ritmo y sin pausas largas, como un compa desconfiado que regaña con cariño"
+  nombre: es-MX-JorgeNeural    # voz de respaldo (edge) si Google no responde o se acaba la cuota del día
+  velocidad: "+18%"
+  tono: "-4Hz"
+
+subtitulos:
+  palabras_por_tarjeta: 3      # 1, 2 o 3 palabras por línea
+  color: "#FFFFFF"             # blanco; la palabra clave de cada línea sale de color
+  color_contorno: "#000000"
+  grosor_contorno: 10
+  tamano: 112
+  altura: 0.58                 # 0 = arriba, 1 = abajo (entre 0.55 y 0.75; debajo de la cara de Tepalcate y encima de las cifras)
+  mayusculas: false
+
+graficos:
+  activos: true                # cifra grande al inicio, cuenta de lo que se va pagando y números que ruedan (HyperFrames)
+
+imagen:
+  segundos_por_escena_min: 2.0
+  segundos_por_escena_max: 4.0
+  zoom: 0.10                   # cuánto se acerca la cámara en cada escena
+  estilo: 3d                   # 3d = Blender, con profundidad y texturas (tarda cerca de 1 hora) | 2d = dibujo plano (1 minuto)
+  tres_d:
+    cuadros_por_segundo: 12    # 12 = estilo plastilina; 15 más fluido pero tarda más
+    calidad: 8                 # más alto = más limpio y más lento
+    ancho: 540                 # se dibuja a 540 de ancho y se agranda a 1080
+    usar_tarjeta_grafica: true # si la máquina tiene, la usa
+
+tomas:                         # cada frase se parte en tomas cortas que enseñan lo que se dice
+  duracion_min: 1.2            # segundos; más corto se junta con la siguiente
+  duracion_max: 2.2            # más largo se parte en dos (con otro plano)
+  duracion_tope: 3.0           # solo en un silencio dramático
+  minimas: 45
+  maximas: 70
+  pausa_dramatica: 1.0         # segundos de silencio antes de la revelación (0 = sin pausa)
+
+colores:                       # código de color de cifras y palabras clave (se puede cambiar el tono)
+  verde: "#34C759"             # ahorro, pago de contado
+  rojo: "#FF3B30"              # dinero que se va (en 3D brilla)
+  amarillo: "#FFD21E"          # la cifra clave
+  azul: "#3FA9FF"              # precio normal
+  naranja: "#FF9500"           # susto (solo subtítulos)
+  morado: "#B36BFF"            # misterio (solo subtítulos)
+
+sonido:
+  cama: true                   # música suave y ambiente siempre debajo de la voz (nunca silencio total)
+  volumen_musica: 0.5          # 0 = sin música de fondo; en la pausa baja a la mitad
+  volumen_ambiente: 0.05
+
+cifras:                        # los números que aparecen en pantalla
+  posicion: flotando           # flotando = cerca de la pantalla, debajo de los subtítulos (no en el suelo)
+  tamano: 1.0                  # 1 = normal; 1.2 más grandes; 0.8 más chicos
+  segundos_de_conteo: 1.1      # cuánto tarda en subir el contador; el resto de la escena el número se queda quieto
+
+animacion:
+  intensidad_camara: 1.0       # 0 = cámara quieta, 1 = normal, 1.5 = muy movida
+  transiciones: true           # barrido rápido al cambiar de escenario
+  ambiente: true               # camión, nubes, focos, reloj y gente de fondo
+
+efectos_de_sonido:
+  activos: true
+  volumen: 0.6                 # 0 = sin efectos, 1 = fuerte
+
+musica:
+  archivo: ""                  # pon un mp3 en la carpeta musica/ y escribe aquí su nombre
+  volumen: 0.12                # 0 = sin música, 1 = igual que la voz
+
+control:
+  modo_automatico: true
+  videos_por_dia: 1
+  calificacion_minima_jefe: 9  # si el jefe califica con menos, el guion se reescribe con sus notas
+  reescrituras_del_jefe: 2     # cuántas veces puede regresar el guion (0 = solo califica)
+  reintentos_por_etapa: 2
+  visto_bueno_del_dueno: true
+
+modelo:
+  proveedor: gemini
+  nombre: gemini-flash-latest

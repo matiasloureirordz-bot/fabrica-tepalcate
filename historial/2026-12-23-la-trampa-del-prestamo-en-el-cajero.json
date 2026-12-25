@@ -1,0 +1,382 @@
+{
+ "fecha": "2026-12-23",
+ "titulo": "La trampa del préstamo en el cajero",
+ "estado": "APROBADO por los supervisores",
+ "duracion": 63.4,
+ "voz": "google",
+ "origen_guion": "modelo",
+ "estandares": [
+  {
+   "id": 4,
+   "area": "Gancho",
+   "regla": "Máximo 10 palabras",
+   "ok": true,
+   "detalle": "10 palabras"
+  },
+  {
+   "id": 7,
+   "area": "Guion",
+   "regla": "170 a 200 palabras",
+   "ok": true,
+   "detalle": "192 palabras"
+  },
+  {
+   "id": 8,
+   "area": "Guion",
+   "regla": "3 bloques con etiqueta",
+   "ok": true,
+   "detalle": "bloques presentes: 1, 2, 3"
+  },
+  {
+   "id": 9,
+   "area": "Guion",
+   "regla": "Un dato concreto por bloque",
+   "ok": true,
+   "detalle": "todos tienen cifra"
+  },
+  {
+   "id": 13,
+   "area": "Veracidad",
+   "regla": "Cada cifra tiene fuente",
+   "ok": true,
+   "detalle": "2 fuentes anotadas"
+  },
+  {
+   "id": 20,
+   "area": "Imagen",
+   "regla": "Un letrero por escenario",
+   "ok": true,
+   "detalle": "todas con letrero"
+  },
+  {
+   "id": 39,
+   "area": "Cifras",
+   "regla": "Cifras de máximo 18 letras o números",
+   "ok": true,
+   "detalle": "todas cortas"
+  },
+  {
+   "id": 28,
+   "area": "Final",
+   "regla": "Termina con la frase de firma",
+   "ok": true,
+   "detalle": "Cuida el varo, que el varo no te cuida a ti."
+  },
+  {
+   "id": 31,
+   "area": "Formato",
+   "regla": "Incluye el ticket La cuenta del Cochi",
+   "ok": true,
+   "detalle": "contado 10000 / abonos 18000"
+  },
+  {
+   "id": 15,
+   "area": "Duración",
+   "regla": "55 a 75 segundos",
+   "ok": true,
+   "detalle": "63.4 s"
+  },
+  {
+   "id": 17,
+   "area": "Voz",
+   "regla": "Ningún silencio de más de 0.6 s",
+   "ok": true,
+   "detalle": "silencio más largo: 0.30 s"
+  },
+  {
+   "id": 23,
+   "area": "Subtítulos",
+   "regla": "Subtítulos iguales al guion aprobado",
+   "ok": true,
+   "detalle": "74 tarjetas"
+  },
+  {
+   "id": 25,
+   "area": "Subtítulos",
+   "regla": "Entre 55 y 75% de la altura",
+   "ok": true,
+   "detalle": "altura 0.58"
+  },
+  {
+   "id": 37,
+   "area": "Cifras",
+   "regla": "Cifras flotando cerca de la pantalla",
+   "ok": true,
+   "detalle": "posición: flotando"
+  },
+  {
+   "id": 38,
+   "area": "Cifras",
+   "regla": "El número final se queda quieto 1.2 s o más",
+   "ok": true,
+   "detalle": "mínimo 2.1 s"
+  },
+  {
+   "id": 32,
+   "area": "Animación",
+   "regla": "Cochi cambia de lugar en cada escena",
+   "ok": true,
+   "detalle": "cambia en todas"
+  },
+  {
+   "id": 33,
+   "area": "Animación",
+   "regla": "Al menos 60% de escenas con algo animado",
+   "ok": true,
+   "detalle": "14 de 18 escenas (78%)"
+  },
+  {
+   "id": 34,
+   "area": "Animación",
+   "regla": "Cochi usa al menos 4 poses de brazos",
+   "ok": true,
+   "detalle": "8 poses de brazos"
+  },
+  {
+   "id": 40,
+   "area": "Tomas",
+   "regla": "Entre 45 y 70 tomas por video",
+   "ok": true,
+   "detalle": "54 tomas"
+  },
+  {
+   "id": 41,
+   "area": "Tomas",
+   "regla": "Cada toma dura de 1 a 3 segundos",
+   "ok": true,
+   "detalle": "de 1.0 a 2.5 s"
+  },
+  {
+   "id": 42,
+   "area": "Tomas",
+   "regla": "6 planos distintos o más, nunca dos iguales seguidos",
+   "ok": true,
+   "detalle": "8 planos distintos, sin repetir seguidos"
+  },
+  {
+   "id": 43,
+   "area": "Tomas",
+   "regla": "80% o más de tomas enseñan literal lo que se dice",
+   "ok": true,
+   "detalle": "54 de 54 tomas enseñan lo que se dice (100%)"
+  },
+  {
+   "id": 44,
+   "area": "Tomas",
+   "regla": "Palabras de emoción en primer plano de Cochi",
+   "ok": true,
+   "detalle": "0 palabras de emoción"
+  },
+  {
+   "id": 47,
+   "area": "Gancho",
+   "regla": "La primera toma ya enseña algo (gancho visual)",
+   "ok": true,
+   "detalle": "primera toma: detalle de celular"
+  },
+  {
+   "id": 48,
+   "area": "Subtítulos",
+   "regla": "1 a 3 palabras y una palabra de color cada 2 líneas",
+   "ok": true,
+   "detalle": "74 líneas; 0 largas; 0 pares sin palabra clave"
+  },
+  {
+   "id": 50,
+   "area": "Cifras",
+   "regla": "Toda cifra con su color (verde, rojo, amarillo, azul)",
+   "ok": true,
+   "detalle": "azul, amarillo, rojo, rojo, verde"
+  },
+  {
+   "id": 29,
+   "area": "Formato",
+   "regla": "1080 x 1920 vertical",
+   "ok": true,
+   "detalle": "1080 x 1920"
+  },
+  {
+   "id": 27,
+   "area": "Audio",
+   "regla": "Música más baja que la voz",
+   "ok": true,
+   "detalle": "volumen 0.12"
+  },
+  {
+   "id": 49,
+   "area": "Audio",
+   "regla": "Nunca silencio total (nada de más de 0.3 s bajo -45 dB)",
+   "ok": true,
+   "detalle": "sin huecos de silencio"
+  }
+ ],
+ "jefe": {
+  "calificacion": 9,
+  "bien": [
+   "El gancho es potente y ataca un dolor común: la impulsividad ante el dinero aparentemente fácil.",
+   "La revelación matemática es el punto más fuerte del guion, desglosando el costo de manera que cualquiera lo entienda.",
+   "El tono es impecable: usa regionalismos mexicanos ('lana', 'varo', 'peladitos') que generan confianza sin perder la autoridad del consejo financiero.",
+   "La solución de ahorrar 14 quincenas en lugar de pagar 24 es una comparativa visual y lógica muy efectiva.",
+   "Existe una correspondencia casi total entre las frases y la lista de tomas, lo que asegura que el mensaje entre por ojos y oídos."
+  ],
+  "mejorar": [
+   "La cantidad de tomas (54) es muy alta para un video de TikTok promedio; el ritmo de edición será extremadamente rápido, lo que podría saturar al espectador.",
+   "El 'regreso' final es un cierre de consejo, pero para cambiar totalmente el sentido del gancho inicial ('trampa'), se podría enfatizar que la trampa no es el cajero, sino la falta de paciencia.",
+   "Asegurarse de que el personaje del 'vendedor malvado' no distraiga del mensaje principal que es el costo financiero."
+  ],
+  "cifras_dudosas": []
+ },
+ "notas_tomas": [],
+ "minutos_render": 3.3,
+ "bitacora": [
+  {
+   "etapa": "Guion",
+   "supervisor": "Supervisor de guion",
+   "aprobado": false,
+   "fallas": [
+    "170 a 200 palabras: 202 palabras"
+   ]
+  },
+  {
+   "etapa": "Guion (intento 2)",
+   "supervisor": "Supervisor de guion",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Voz",
+   "supervisor": "Supervisor de audio",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Subtítulos",
+   "supervisor": "Supervisor de texto",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Animación",
+   "supervisor": "Supervisor de imagen",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Tomas",
+   "supervisor": "Supervisor de tomas",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Montaje",
+   "supervisor": "Supervisor de montaje",
+   "aprobado": true,
+   "fallas": []
+  }
+ ],
+ "avisos": [
+  "VIDEO DE PRUEBA TÉCNICA. Los montos de intereses son ejemplos basados en tasas promedio de préstamos personales bancarios en México."
+ ],
+ "ajustes": {
+  "personaje": {
+   "nombre": "Cochi",
+   "personalidad": "Compa desconfiado que ya vio todo; regaña con cariño, nunca humilla",
+   "firma": "Cuida el varo, que el varo no te cuida a ti.",
+   "nicho": "El costo real de vivir en abonos en México",
+   "temas_permitidos": "tiendas departamentales, tandas, meses sin intereses, préstamos de apps, empeño, aguinaldo"
+  },
+  "tono": {
+   "humor": 3,
+   "groserias": "suaves",
+   "temas_prohibidos": "política, religión, burlas a personas reales"
+  },
+  "guion": {
+   "palabras_min": 170,
+   "palabras_max": 200,
+   "escenas_min": 18,
+   "escenas_max": 24
+  },
+  "voz": {
+   "proveedor": "google",
+   "google_voz": "Algenib",
+   "google_modelo": "gemini-3.8-flash-tts",
+   "duracion_minima": 56,
+   "estilo": "Habla en español de México, a buen ritmo y sin pausas largas, como un compa desconfiado que regaña con cariño",
+   "nombre": "es-MX-JorgeNeural",
+   "velocidad": "+18%",
+   "tono": "-4Hz"
+  },
+  "subtitulos": {
+   "palabras_por_tarjeta": 3,
+   "color": "#FFFFFF",
+   "color_contorno": "#000000",
+   "grosor_contorno": 10,
+   "tamano": 112,
+   "altura": 0.58,
+   "mayusculas": false
+  },
+  "imagen": {
+   "segundos_por_escena_min": 2.0,
+   "segundos_por_escena_max": 4.0,
+   "zoom": 0.1,
+   "estilo": "2d",
+   "tres_d": {
+    "cuadros_por_segundo": 12,
+    "calidad": 8,
+    "ancho": 540,
+    "usar_tarjeta_grafica": true
+   }
+  },
+  "tomas": {
+   "duracion_min": 1.2,
+   "duracion_max": 2.2,
+   "duracion_tope": 3.0,
+   "minimas": 45,
+   "maximas": 70,
+   "pausa_dramatica": 1.0
+  },
+  "colores": {
+   "verde": "#34C759",
+   "rojo": "#FF3B30",
+   "amarillo": "#FFD21E",
+   "azul": "#3FA9FF",
+   "naranja": "#FF9500",
+   "morado": "#B36BFF"
+  },
+  "sonido": {
+   "cama": true,
+   "volumen_musica": 0.5,
+   "volumen_ambiente": 0.05
+  },
+  "cifras": {
+   "posicion": "flotando",
+   "tamano": 1.0,
+   "segundos_de_conteo": 1.1
+  },
+  "animacion": {
+   "intensidad_camara": 1.0,
+   "transiciones": true,
+   "ambiente": true
+  },
+  "efectos_de_sonido": {
+   "activos": true,
+   "volumen": 0.6
+  },
+  "musica": {
+   "archivo": "",
+   "volumen": 0.12
+  },
+  "control": {
+   "modo_automatico": true,
+   "videos_por_dia": 1,
+   "calificacion_minima_jefe": 8,
+   "reintentos_por_etapa": 2,
+   "visto_bueno_del_dueno": true
+  },
+  "modelo": {
+   "proveedor": "gemini",
+   "nombre": "gemini-flash-latest"
+  }
+ },
+ "carpeta": "2026-12-23-la-trampa-del-prestamo-en-el-cajero"
+}

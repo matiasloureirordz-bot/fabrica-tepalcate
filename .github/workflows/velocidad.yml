@@ -1,0 +1,22 @@
+name: Medir velocidad del 3D
+on:
+  workflow_dispatch:
+jobs:
+  medir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q -r requirements.txt
+      - name: Dibujar 6 cuadros y medir
+        env:
+          FABRICA_3D_PRUEBA: "6"
+        run: |
+          nproc; free -g | head -2
+          python -m fabrica.fabricar --guion guiones/hormigas.json --formato curiosidad --simular-voz

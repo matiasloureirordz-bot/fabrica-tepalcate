@@ -1,0 +1,280 @@
+{
+ "fecha": "2026-12-18",
+ "titulo": "El ejército de hormigas que te toca",
+ "estado": "APROBADO por los supervisores",
+ "duracion": 63.1,
+ "voz": "google",
+ "origen_guion": "archivo",
+ "estandares": [
+  {
+   "id": 4,
+   "area": "Gancho",
+   "regla": "Máximo 10 palabras",
+   "ok": true,
+   "detalle": "10 palabras"
+  },
+  {
+   "id": 7,
+   "area": "Guion",
+   "regla": "170 a 200 palabras",
+   "ok": true,
+   "detalle": "197 palabras"
+  },
+  {
+   "id": 8,
+   "area": "Guion",
+   "regla": "3 bloques con etiqueta",
+   "ok": true,
+   "detalle": "bloques presentes: 1, 2, 3"
+  },
+  {
+   "id": 9,
+   "area": "Guion",
+   "regla": "Un dato concreto por bloque",
+   "ok": true,
+   "detalle": "todos tienen cifra"
+  },
+  {
+   "id": 13,
+   "area": "Veracidad",
+   "regla": "Cada cifra tiene fuente",
+   "ok": true,
+   "detalle": "3 fuentes anotadas"
+  },
+  {
+   "id": 20,
+   "area": "Imagen",
+   "regla": "Un letrero por escenario",
+   "ok": true,
+   "detalle": "todas con letrero"
+  },
+  {
+   "id": 28,
+   "area": "Final",
+   "regla": "Termina con la frase de firma",
+   "ok": true,
+   "detalle": "Cuida el varo, que el varo no te cuida a ti."
+  },
+  {
+   "id": 15,
+   "area": "Duración",
+   "regla": "55 a 75 segundos",
+   "ok": true,
+   "detalle": "63.1 s"
+  },
+  {
+   "id": 18,
+   "area": "Imagen",
+   "regla": "Escena nueva cada 2 a 4 segundos",
+   "ok": true,
+   "detalle": "todas en rango"
+  },
+  {
+   "id": 17,
+   "area": "Voz",
+   "regla": "Ningún silencio de más de 0.6 s",
+   "ok": true,
+   "detalle": "silencio más largo: 0.30 s"
+  },
+  {
+   "id": 23,
+   "area": "Subtítulos",
+   "regla": "Subtítulos iguales al guion aprobado",
+   "ok": true,
+   "detalle": "197 tarjetas"
+  },
+  {
+   "id": 25,
+   "area": "Subtítulos",
+   "regla": "Entre 55 y 62% de la altura",
+   "ok": true,
+   "detalle": "altura 0.58"
+  },
+  {
+   "id": 35,
+   "area": "Imagen 3D",
+   "regla": "Video en 3D con texturas (Blender)",
+   "ok": true,
+   "detalle": "estilo 3d"
+  },
+  {
+   "id": 37,
+   "area": "Cifras",
+   "regla": "Cifras flotando cerca de la pantalla",
+   "ok": true,
+   "detalle": "posición: flotando"
+  },
+  {
+   "id": 38,
+   "area": "Cifras",
+   "regla": "El número final se queda quieto 1.2 s o más",
+   "ok": true,
+   "detalle": "mínimo 1.7 s"
+  },
+  {
+   "id": 39,
+   "area": "Cifras",
+   "regla": "Cifras de máximo 18 letras o números",
+   "ok": true,
+   "detalle": "todas cortas"
+  },
+  {
+   "id": 32,
+   "area": "Animación",
+   "regla": "Cochi cambia de lugar en cada escena",
+   "ok": true,
+   "detalle": "cambia en todas"
+  },
+  {
+   "id": 33,
+   "area": "Animación",
+   "regla": "Al menos 60% de escenas con algo animado",
+   "ok": true,
+   "detalle": "14 de 19 escenas (74%)"
+  },
+  {
+   "id": 34,
+   "area": "Animación",
+   "regla": "Cochi usa al menos 4 poses de brazos",
+   "ok": true,
+   "detalle": "8 poses de brazos"
+  },
+  {
+   "id": 36,
+   "area": "Imagen 3D",
+   "regla": "Todos los cuadros 3D quedaron dibujados",
+   "ok": true,
+   "detalle": "758 de 758 cuadros"
+  },
+  {
+   "id": 29,
+   "area": "Formato",
+   "regla": "1080 x 1920 vertical",
+   "ok": true,
+   "detalle": "1080 x 1920"
+  },
+  {
+   "id": 27,
+   "area": "Audio",
+   "regla": "Música más baja que la voz",
+   "ok": true,
+   "detalle": "volumen 0.12"
+  }
+ ],
+ "bitacora": [
+  {
+   "etapa": "Guion",
+   "supervisor": "Supervisor de guion",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Voz",
+   "supervisor": "Supervisor de audio",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Subtítulos",
+   "supervisor": "Supervisor de texto",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Animación",
+   "supervisor": "Supervisor de imagen",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Montaje",
+   "supervisor": "Supervisor de montaje",
+   "aprobado": true,
+   "fallas": []
+  }
+ ],
+ "avisos": [
+  "VIDEO DE PRUEBA TÉCNICA. Datos tomados de estudios científicos reales. No publicar.",
+  "Formato curiosidad: los datos los escribió el modelo y nadie los ha verificado. Revisa las fuentes antes de publicar."
+ ],
+ "ajustes": {
+  "personaje": {
+   "nombre": "Cochi",
+   "personalidad": "Compa desconfiado que ya vio todo; regaña con cariño, nunca humilla",
+   "firma": "Cuida el varo, que el varo no te cuida a ti.",
+   "nicho": "El costo real de vivir en abonos en México",
+   "temas_permitidos": "tiendas departamentales, tandas, meses sin intereses, préstamos de apps, empeño, aguinaldo"
+  },
+  "tono": {
+   "humor": 3,
+   "groserias": "suaves",
+   "temas_prohibidos": "política, religión, burlas a personas reales"
+  },
+  "guion": {
+   "palabras_min": 170,
+   "palabras_max": 200,
+   "escenas_min": 18,
+   "escenas_max": 24
+  },
+  "voz": {
+   "proveedor": "google",
+   "google_voz": "Algenib",
+   "google_modelo": "gemini-3.8-flash-tts",
+   "duracion_minima": 56,
+   "estilo": "Habla en español de México, a buen ritmo y sin pausas largas, como un compa desconfiado que regaña con cariño",
+   "nombre": "es-MX-JorgeNeural",
+   "velocidad": "+18%",
+   "tono": "-4Hz"
+  },
+  "subtitulos": {
+   "palabras_por_tarjeta": 1,
+   "color": "#FFD21E",
+   "color_contorno": "#2A1A0A",
+   "tamano": 118,
+   "altura": 0.58,
+   "mayusculas": false
+  },
+  "imagen": {
+   "segundos_por_escena_min": 2.0,
+   "segundos_por_escena_max": 4.0,
+   "zoom": 0.1,
+   "estilo": "3d",
+   "tres_d": {
+    "cuadros_por_segundo": 12,
+    "calidad": 8,
+    "ancho": 540,
+    "usar_tarjeta_grafica": true
+   }
+  },
+  "cifras": {
+   "posicion": "flotando",
+   "tamano": 1.0,
+   "segundos_de_conteo": 1.1
+  },
+  "animacion": {
+   "intensidad_camara": 1.0,
+   "transiciones": true,
+   "ambiente": true
+  },
+  "efectos_de_sonido": {
+   "activos": true,
+   "volumen": 0.6
+  },
+  "musica": {
+   "archivo": "",
+   "volumen": 0.12
+  },
+  "control": {
+   "modo_automatico": true,
+   "videos_por_dia": 1,
+   "calificacion_minima_jefe": 8,
+   "reintentos_por_etapa": 2,
+   "visto_bueno_del_dueno": true
+  },
+  "modelo": {
+   "proveedor": "gemini",
+   "nombre": "gemini-flash-latest"
+  }
+ },
+ "carpeta": "2026-12-18-el-ejercito-de-hormigas-que-te-toca"
+}
