@@ -430,7 +430,7 @@ def cronometrar(escenas, linea, ajustes):
         a, b = planas[j - 1], planas[j]
         if a["plano"] != b["plano"]:
             continue
-        k = j - 1 if b.get("gag") or b.get("regreso") or (b.get("auto_emocion") and not a.get("auto_emocion")) else j
+        k = j - 1 if b.get("gag") or b["cosa"] == "ojos" or b.get("regreso") or (b.get("auto_emocion") and not a.get("auto_emocion")) else j
         t = planas[k]
         vecinos = {planas[x]["plano"] for x in (k - 1, k + 1) if 0 <= x < len(planas)}
         cara = t["cosa"] in ("cochi", "ojos", "lagrima") + INVITADOS or t.get("partida")      # de una cosa no se hace primer plano: saldría la cara

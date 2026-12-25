@@ -272,6 +272,8 @@ def planear(guion, linea, ajustes):
             e["golpes"].append(b)
         elif e.get("cuenta"):
             e["t_cuenta"] = (0.2, min(seg, max(0.6, dur - 1.3)))
+            if e.get("gag") and e.get("gag_palabra"):      # el resultado sale cuando lo grita, no antes
+                e["t_cuenta"] = (0.2, max(0.6, min(e["t_gag"], dur - 1.25)))
             a, b = e["t_cuenta"]
             n = len(e["cuenta"])
             sfx += [(t0 + a + k * (b - a) / n, "tic", 0.4) for k in range(n)]

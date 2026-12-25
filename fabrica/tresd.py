@@ -2381,7 +2381,7 @@ def _cajas_ahora(M, tk):
         M["letras"] = letras
         bpy.context.view_layer.update()
     cam, U, B = M["cam"], M["U"], M["B"]
-    textos, completas = [], []
+    textos, completas, bocas = [], [], []
     raices = [g["raiz"] for k, g in B.items() if isinstance(g, dict) and k != "mesa" and not k.startswith("monton") and k != "pezuna"]
     completas += [_proyectar(cam, [p for o in g["piezas"] if not _guardado(o) for p in _esquinas(o)])
                   for k, g in B.items() if k.startswith("monton_") and not _guardado(g["raiz"])]
@@ -2405,6 +2405,8 @@ def _cajas_ahora(M, tk):
         textos.append((_proyectar(cam, _esquinas(U["borde"])), True))
     for r in [g["raiz"] for g in M["I"].values() if not _guardado(g["raiz"])]:
         completas.append(_proyectar(cam, [_mundo(r) @ Vector((x, 0, z)) for x in (-0.5, 0.5) for z in (1.4, 2.6)]))
+        if tk["plano"] in ("primer_plano", "detalle"):      # de cerca, el subtítulo no le tapa la boca ni los ojos
+            bocas.append(_proyectar(cam, [_mundo(r) @ Vector((x, -0.45, z)) for x in (-0.24, 0.24) for z in (1.64, 2.1)]))
     r = M["C"]["raiz"]
     de_frente = (_mundo(r).to_3x3() @ Vector((0, -1, 0))).dot(cam.location - _mundo(r).translation) > 0
     ojos = _proyectar(cam, [_mundo(r) @ Vector((x, -1.02, z)) for x in (-0.81, 0.81) for z in (0.92, 1.6)]) if de_frente and not _guardado(r) else None
@@ -2413,7 +2415,7 @@ def _cajas_ahora(M, tk):
     if not _guardado(U["letrero"]):
         puntos = _esquinas(U["let_marco"])
         letrero = _proyectar(cam, puntos)
-    return {"textos": [x for x in textos if x[0]], "completas": [x for x in completas if x], "ojos": ojos, "cuerpo": cuerpo, "letrero": letrero,
+    return {"textos": [x for x in textos if x[0]], "completas": [x for x in completas if x], "ojos": ojos, "cuerpo": cuerpo, "letrero": letrero, "bocas": [x for x in bocas if x],
             "movido": {k: _proyectar(cam, [p + Vector((k[0], 0, k[1])) for p in puntos]) for k in CORRE_LETRERO} if puntos else {}}
 
 
@@ -2484,7 +2486,7 @@ def ensayar(M):
                     break
         # subir la escena para que quede un renglón libre entre 55 y 75% de la altura
         fijas = [c for v in vistas for c, flota in v["textos"] if flota]
-        mueven = [c for v in vistas for c, flota in v["textos"] if not flota] + ([v["ojos"] for v in vistas if v["ojos"]] if cara else [])
+        mueven = [c for v in vistas for c, flota in v["textos"] if not flota] + ([v["ojos"] for v in vistas if v["ojos"]] if cara else []) + [c for v in vistas for c in v["bocas"]]
 
         ensena = [c for v in vistas for c in v["completas"] + ([v["cuerpo"]] if abierto and v["cuerpo"] else [])]
 
@@ -2517,6 +2519,7 @@ def ensayar(M):
             cuando = {"desde": round(a, 3), "hasta": round(b, 3)}
             cajas += [{"clase": "texto", "caja": c, **cuando} for c, _ in v["textos"]]
             cajas += [{"clase": k, "caja": v[k], **cuando} for k in ("ojos", "letrero") if v[k]]
+            cajas += [{"clase": "boca", "caja": c, **cuando} for c in v["bocas"]]
             cajas += [{"clase": "personaje", "caja": v["cuerpo"], **cuando}] if abierto and v["cuerpo"] else []
         e = plan["escenas"][tk["escena"]]
         out.append({"n": tk["n"], "ini": tk["ini"], "fin": tk["fin"], "cajas": cajas, "cara": cara,

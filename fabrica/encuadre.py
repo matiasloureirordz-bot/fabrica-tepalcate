@@ -6,6 +6,7 @@ Los motores 2D y 3D entregan, por cada toma, una lista de cajas con su clase:
   letrero  = el letrero del escenario
   cosa     = un dibujo sin letras (se procura no taparlo, pero no se lee)
   ojos     = los ojos de Tepalcate
+  boca     = la cara de un invitado visto de cerca
   personaje = Tepalcate o un invitado de cuerpo entero, en los planos donde tiene que caber completo
 Con eso se elige la altura de cada subtítulo y el supervisor mide el resultado."""
 from functools import lru_cache
@@ -15,7 +16,7 @@ from PIL import ImageFont
 FUENTE = str(Path(__file__).resolve().parent.parent / "fuentes" / "FredokaFabrica-Bold.ttf")
 AN, AL = 1080, 1920
 ANCHO_SUB = 960                  # un subtítulo más ancho que esto se hace más chico
-PESO = {"texto": 10.0, "cosa": 5.0, "letrero": 8.0, "ojos": 4.0, "personaje": 0.3}
+PESO = {"texto": 10.0, "cosa": 5.0, "letrero": 8.0, "ojos": 4.0, "boca": 7.0, "personaje": 0.3}
 ALTURAS = [0.55, 0.58, 0.61, 0.64, 0.67, 0.70, 0.73, 0.75]
 
 
