@@ -1,5 +1,6 @@
 {
  "titulo": "La cuenta de mi mamá",
+ "tresd": {"fps": 30, "muestras": 8},
  "formato": "comedia",
  "final": "seco",
  "premisa": "Tepalcate le pide doscientos pesos a su mamá y ella le cobra todo lo que gastó en criarlo, hasta que llega la abuela a cobrarle a ella.",

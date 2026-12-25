@@ -403,3 +403,17 @@ def alargar_final(audio, linea, seg):
     tmp.replace(audio)
     linea[-1]["fin"] = total
     return linea, (ini, total)
+
+
+def volumen(audio, por_segundo=30):
+    """Qué tan fuerte suena la voz en cada instante (0 a 1), para mover la boca con ella."""
+    import numpy as np
+    crudo = subprocess.run(["ffmpeg", "-v", "error", "-i", str(audio), "-ac", "1", "-ar", "12000", "-f", "s16le", "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(crudo, dtype=np.int16).astype(np.float32) / 32768
+    paso = 12000 // por_segundo
+    x = x[: len(x) // paso * paso].reshape(-1, paso)
+    if not len(x):
+        return []
+    f = np.sqrt((x ** 2).mean(axis=1))
+    f = f / max(1e-4, float(np.percentile(f, 92)))
+    return [round(float(min(1.0, v)), 2) for v in f]

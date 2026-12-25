@@ -11,9 +11,10 @@ import re
 import bpy
 from mathutils import Matrix, Vector
 try:
-    from . import encuadre, tomas as tomas_mod
+    from . import encuadre, sketch3d, tomas as tomas_mod
 except ImportError:
-    import encuadre, tomas as tomas_mod
+    import encuadre, sketch3d, tomas as tomas_mod
+sketch3d.T = sys.modules[__name__]        # el sketch usa los mismos materiales y figuras que este motor
 
 RAIZ = Path(__file__).resolve().parent.parent
 FUENTE = str(RAIZ / "fuentes" / "FredokaFabrica-Bold.ttf")
@@ -30,16 +31,19 @@ POSES = {
     "senalar_abajo": ((95, 735), (900, 850), 0), "arriba": ((5, 345), (895, 345), 0),
     "cadera": ((180, 705), (720, 705), 1), "tapar_ojos": ((335, 470), (565, 470), 2),
     "calculadora": ((95, 735), (850, 585), 0), "pensar": ((95, 735), (585, 700), 2),
-    "cargar": ((150, 250), (750, 250), 0), "pagar": ((95, 735), (870, 600), 0),
+    "cargar": ((150, 250), (750, 250), 0), "pagar": ((95, 735), (870, 600), 0), "mostrar": ((95, 735), (905, 560), 0),
+    "baston": ((10, 650), (720, 705), 0), "mostrar_baston": ((10, 650), (905, 530), 0),
 }
 AMBIENTE = {   # escenario: (color del cielo/ambiente, fuerza, luz principal, color de luz)
     "tienda": ((0.95, 0.88, 0.75), 0.30, 750, (1, 0.95, 0.85)), "banco": ((0.8, 0.86, 0.95), 0.32, 700, (0.95, 0.97, 1)),
     "casa": ((1, 0.84, 0.72), 0.28, 700, (1, 0.9, 0.78)), "calle": ((0.55, 0.78, 1), 0.55, 800, (1, 0.97, 0.88)),
     "oficina": ((0.3, 0.33, 0.5), 0.2, 650, (1, 0.93, 0.82)), "mercado": ((1, 0.9, 0.62), 0.4, 800, (1, 0.95, 0.8)),
     "noche": ((0.05, 0.07, 0.2), 0.25, 520, (1, 0.85, 0.6)), "empeno": ((0.85, 0.8, 0.9), 0.3, 700, (1, 0.94, 0.9)),
+    "cobranza": ((1, 0.86, 0.76), 0.26, 640, (1, 0.91, 0.8)),
 }
 COLOR_LETRERO = {"tienda": (200, 40, 40), "banco": (24, 60, 120), "casa": (120, 70, 30), "calle": (30, 110, 70),
-                 "oficina": (240, 190, 40), "mercado": (220, 60, 120), "noche": (240, 190, 40), "empeno": (110, 40, 130)}
+                 "oficina": (240, 190, 40), "mercado": (220, 60, 120), "noche": (240, 190, 40), "empeno": (110, 40, 130),
+                 "cobranza": (196, 30, 70)}
 
 
 def clamp(x, a=0.0, b=1.0):
@@ -315,16 +319,18 @@ def hijos(raiz, antes):
 
 
 # ------------------------------------------------------------------ Tepalcate
-def hacer_cochi():
+def hacer_cochi(quien="tepalcate"):
+    """Tepalcate, o alguien de su familia: el mismo molde con otro barro, otro pelo y otra ropa."""
     antes = set(bpy.context.scene.objects)
-    raiz = vacio("cochi")
+    raiz = vacio("cochi" if quien == "tepalcate" else quien)
     antes.add(raiz)
-    barro = mat((217, 119, 43), "barro")
-    barro_osc = mat((165, 80, 26), "barro")
-    barro_luz = mat((236, 150, 74), "barro")
+    tonos = {"tepalcate": ((217, 119, 43), (165, 80, 26), (236, 150, 74))}.get(quien) or sketch3d.BARROS[quien]
+    barro, barro_osc, barro_luz = (mat(c, "barro") for c in tonos)
+    metal = sketch3d.AROS.get(quien) or mat((25, 25, 35), "metal")
+    metal = metal if quien == "tepalcate" else mat(*metal)
     tinta = mat(TINTA, "liso", 0.3)
     blanco = mat((255, 250, 240), "liso", 0.25)
-    C = {"raiz": raiz}
+    C = {"raiz": raiz, "quien": quien}
     C["cuerpo"] = esfera((0, 0, 1.0), (1.25, 1.0, 0.95), barro, 64)
     for sx in (-1, 1):
         for y in (-0.45, 0.45):
@@ -346,10 +352,10 @@ def hacer_cochi():
             tubo(q, p0, p1)
             C[f"arco{sx}"].append(q)
         C[f"ceja{sx}"] = cilindro((0, 0, 0), 0.035, 0.42, tinta, redondo=0.9)
-        C[f"aro{sx}"] = toro((0, 0, 0), 0.31, 0.022, mat((25, 25, 35), "metal"), (math.pi / 2, 0, 0))
+        C[f"aro{sx}"] = toro((0, 0, 0), 0.31, 0.034 if quien == "mama" else 0.022, metal, (math.pi / 2, 0, 0))
         esfera((sx * 0.13, -1.37, 0.84), (0.055, 0.035, 0.085), tinta, 16)
         # flores pintadas (relieve) a los lados
-        for (fx, fz, col, r) in ((0.98, 0.7, (255, 255, 255) if sx < 0 else (70, 150, 230), 0.11), (0.8, 0.42, (240, 90, 120) if sx < 0 else (255, 255, 255), 0.085)):
+        for (fx, fz, col, r) in () if quien != "tepalcate" else ((0.98, 0.7, (255, 255, 255) if sx < 0 else (70, 150, 230), 0.11), (0.8, 0.42, (240, 90, 120) if sx < 0 else (255, 255, 255), 0.085)):
             x = sx * fx
             y = -math.sqrt(max(0.0, 1 - (x / 1.25) ** 2 - ((fz - 1) / 0.95) ** 2)) - 0.01
             for k in range(5):
@@ -358,10 +364,13 @@ def hacer_cochi():
             esfera((x, y - 0.025, fz), (r * 0.5, 0.03, r * 0.5), mat((255, 205, 40), "liso", 0.4), 16)
             esfera((x - sx * r * 1.5, y + 0.03, fz - r * 1.3), (r * 0.9, 0.025, r * 0.4), mat((46, 125, 70), "liso", 0.5), 16)
     cilindro((0, -1.12, 0.84), 0.33, 0.5, barro_luz, (math.pi / 2, 0, 0))
-    C["puente"] = cilindro((0, 0, 0), 0.02, 0.36, mat((25, 25, 35), "metal"), (0, math.pi / 2, 0), 0)
-    cubo((0, -0.05, 1.935), (0.3, 0.05, 0.03), tinta, 0.02)                         # ranura
+    C["puente"] = cilindro((0, 0, 0), 0.02, 0.36, metal, (0, math.pi / 2, 0), 0)
+    if quien != "tepalcate":
+        sketch3d.vestir(C, quien, barro_osc, tinta)
+    else:
+        cubo((0, -0.05, 1.935), (0.3, 0.05, 0.03), tinta, 0.02)                         # ranura
     pts = [(0.3, -0.07, 1.93), (0.42, -0.3, 1.86), (0.36, -0.48, 1.78), (0.52, -0.6, 1.66), (0.47, -0.72, 1.55)]
-    for a, b in zip(pts, pts[1:]):                                                   # grieta
+    for a, b in zip(pts, pts[1:]) if quien == "tepalcate" else ():                    # grieta
         tubo(cilindro((0, 0, 0), 0.016, 1, tinta, redondo=0), a, b)
     C["boca"] = esfera((0, -0.93, 0.47), (0.16, 0.06, 0.03), tinta, 24)
     C["lengua"] = esfera((0, -0.97, 0.42), (0.09, 0.03, 0.04), mat((230, 90, 90)), 16)
@@ -382,7 +391,7 @@ def _mano3(p, frente):
 
 
 def mover_cochi(C, e, tl, t, prev_lugar):
-    x, y, giro = LUGARES[e["posicion"]]
+    x, y, giro = e.get("sitio") or LUGARES[e["posicion"]]
     z, sq = 0.0, 1.0
     ent = e["entrada"]
     k = clamp(tl / 0.45)
@@ -424,7 +433,9 @@ def mover_cochi(C, e, tl, t, prev_lugar):
             sq *= 1 + 0.02 * math.sin(u * 7)
             giro += 0.06 * math.sin(u * 2.2)
     r = C["raiz"]
-    E = 0.82
+    E = 0.82 * e.get("talla", 1.0)
+    sq *= e.get("aplasta", 1.0)
+    z += e.get("sube", 0.0)
     caida = 0.0
     if gag == "desmayo":                          # se queda tieso, se va de lado y rebota una vez
         u = clamp((gt - 0.25) / 0.45)
@@ -438,8 +449,9 @@ def mover_cochi(C, e, tl, t, prev_lugar):
     r.rotation_euler = (0, math.radians(88) * caida, giro * (1 - caida))
     r.scale = (E * (1 + (1 - sq) * 0.6), E * (1 + (1 - sq) * 0.6), E * sq)
     # cara
-    hablando = e.get("habla") in (None, "tepalcate") and any(a <= t < b for a, b in e["palabras"])
-    abierta = hablando and int(t * 6) % 2 == 0
+    hablando = e.get("habla") in (None, C.get("quien", "tepalcate")) and any(a <= t < b for a, b in e["palabras"])
+    abre = e.get("abre")                             # sketch: la boca sigue el volumen de la voz grabada
+    abierta = hablando and (int(t * 6) % 2 == 0 if abre is None else abre > 0.12)
     parpadeo = expr != "risa" and (t % 2.9) < 0.14 and not gag
     cerrado = {"desconfiado": 0.5, "sorpresa": 0.0, "enojo": 0.35, "risa": 1.0, "satisfecho": 0.6, "susto": 0.0}[expr]
     if parpadeo:
@@ -464,7 +476,7 @@ def mover_cochi(C, e, tl, t, prev_lugar):
             q.hide_render = cerrado <= 0.9
         C[f"parpado{sx}"].scale = (0.275, 0.15, 0.2 + 0.08 * cerrado)
         alto, inc = cej[0], cej[1] if sx < 0 else cej[2]
-        C[f"ceja{sx}"].location = (ex, -0.98, 1.66 + alto)
+        C[f"ceja{sx}"].location = (ex, -0.98, 1.66 + alto) if abre is None else (ex, -0.99, 1.62 + 0.45 * alto)      # en el sketch, pegadas a los lentes
         C[f"ceja{sx}"].rotation_euler = (0, math.pi / 2 + sx * inc * (1 if expr == "enojo" else -1) * (1 if expr != "desconfiado" else -sx), 0)
         C[f"aro{sx}"].location = (ex, -1.0, 1.25 - baja)
         # los ojos se le salen de los lentes y se quedan temblando
@@ -487,10 +499,15 @@ def mover_cochi(C, e, tl, t, prev_lugar):
     risa = expr in ("risa", "satisfecho")
     if abierta or expr in ("sorpresa", "susto") or (expr == "risa" and hablando):
         C["boca"].scale = (0.17 if not risa else 0.24, 0.07, 0.13 if abierta else 0.09)
+        if abierta and abre is not None:
+            C["boca"].scale = ((0.19 if not risa else 0.25) - 0.05 * abre, 0.07, 0.05 + 0.11 * abre)
         C["lengua"].hide_render = False
     else:
         C["boca"].scale = (0.2 if risa else 0.15, 0.06, 0.035)
         C["lengua"].hide_render = True
+    if "labios" in C:
+        a, _, h = C["boca"].scale
+        C["labios"].scale = (a + 0.035, 0.05, h + 0.032)
     C["gota"].hide_render = expr != "susto"
     C["gota"].location = (0.95, -0.5, 1.75 - 0.25 * ((t * 1.3) % 1))
     # brazos
@@ -524,7 +541,7 @@ def mover_cochi(C, e, tl, t, prev_lugar):
         C[f"codo{n}"].location = codo
         C[f"mano{n}"].location = mano
     mano_activa = mi if espejo else md
-    return dict(x=x, y=y, z=z, giro=giro, E=E, mano=r.matrix_basis @ mano_activa if False else Vector((x, y, z)) + Vector((mano_activa.x * E, mano_activa.y * E, mano_activa.z * E)))
+    return dict(x=x, y=y, z=z, giro=giro, E=E, manos=(mi, md), espejo=espejo, mano=r.matrix_basis @ mano_activa if False else Vector((x, y, z)) + Vector((mano_activa.x * E, mano_activa.y * E, mano_activa.z * E)))
 
 
 # ------------------------------------------------------------------ invitados
@@ -533,11 +550,11 @@ def hacer_invitado(tipo):
     raiz = vacio(tipo)
     antes.add(raiz)
     piel = mat({"vendedor": (240, 200, 160), "cobrador": (220, 180, 140), "tia": (235, 190, 150),
-                "mama": (238, 196, 160), "vecino": (200, 150, 110)}[tipo], "liso", 0.45)
+                "vecino": (200, 150, 110)}[tipo], "liso", 0.45)
     ropa = mat({"vendedor": (200, 40, 40), "cobrador": (90, 96, 110), "tia": (150, 70, 170),
-                "mama": (60, 150, 130), "vecino": (230, 150, 40)}[tipo], "tela")
+                "vecino": (230, 150, 40)}[tipo], "tela")
     pelo = mat({"vendedor": (40, 30, 30), "cobrador": (30, 30, 40), "tia": (90, 60, 40),
-                "mama": (50, 30, 25), "vecino": (70, 70, 70)}[tipo], "tela")
+                "vecino": (70, 70, 70)}[tipo], "tela")
     tinta = mat(TINTA, "liso", 0.3)
     brazos, cuernos = [], []
     for sx in (-1, 1):
@@ -564,11 +581,6 @@ def hacer_invitado(tipo):
         cubo((0.45, -0.4, 1.1), (0.2, 0.02, 0.27), mat((255, 250, 235), "papel"), 0.01)
         for sx in (-1, 1):
             c = cilindro((sx * 0.17, -0.44, 2.14), 0.02, 0.2, tinta, (0, math.pi / 2 + sx * 0.4, 0), 0)
-    elif tipo == "mama":          # pelo largo con trenza y mandil
-        esfera((0, 0.08, 2.1), (0.52, 0.5, 0.45), pelo, 32)
-        cilindro((0, 0.42, 1.55), 0.09, 0.9, pelo, redondo=0.6)
-        esfera((0, 0.42, 1.08), 0.1, mat((200, 40, 60), "tela"), 12)
-        cubo((0, -0.44, 1.0), (0.32, 0.03, 0.4), mat((250, 230, 120), "tela"), 0.02)
     elif tipo == "vecino":        # gorra y bigote
         cilindro((0, 0.02, 2.32), 0.47, 0.18, mat((40, 90, 170), "tela"), redondo=0.5)
         cubo((0, -0.42, 2.26), (0.34, 0.22, 0.03), mat((40, 90, 170), "tela"), 0.03)
@@ -745,6 +757,8 @@ def hacer_escenarios():
 
 def animar_escenario(S, tipo, t):
     s = S[tipo]
+    if tipo == "cobranza":
+        return sketch3d.animar_oficina(s, t)
     if tipo == "banco":
         for k, o in enumerate((s["rueda"], s["rueda2"])):
             o.rotation_euler = (0, t * 0.8, 0)
@@ -1042,8 +1056,8 @@ def poner_objetos(U, C, e, tl, t, c, plan, cam):
         fin = tl >= b
         s = rebote(tl / 0.22) * (1 + 0.12 * clamp(1 - (tl - b) / 0.22) * fin)
         _cartel(U, txt[:n] or " ", fin, zona, s, txt, True)
-    elif e.get("cifra") and tl >= 0.3:
-        _cartel(U, e["cifra"], tomas_mod.color_cifra(e), zona, rebote((tl - 0.3) / 0.24))
+    elif e.get("cifra") and tl >= e.get("t_cartel", 0.3):
+        _cartel(U, e["cifra"], tomas_mod.color_cifra(e), zona, rebote((tl - e.get("t_cartel", 0.3)) / 0.24))
     ranura = Vector((cx, cy, c["z"] + 1.95 * c["E"]))
     if ob == "billetes_salen":
         j = 0
@@ -2183,10 +2197,14 @@ def construir(plan, carpeta):
     conf = plan.get("tresd", {})
     M = {"plan": plan, "aj": {}}               # aj: ajustes de encuadre de cada toma (los decide ensayar)
     M["S"] = hacer_escenarios()
+    if any(e["escenario"] == "cobranza" for e in plan["escenas"]):
+        sketch3d.oficina(M["S"], carpeta)
     _COL[0] = coleccion("personajes")
     M["C"] = hacer_cochi()
     quienes = {e["invitado"] for e in plan["escenas"] if e.get("invitado")}
-    quienes |= {x["cosa"] for x in plan.get("tomas", []) if x["cosa"] in ("vendedor", "cobrador", "tia", "mama", "vecino")}
+    quienes |= {x["cosa"] for x in plan.get("tomas", []) if x["cosa"] in ("vendedor", "cobrador", "tia", "vecino")}
+    M["K"] = sketch3d.construir(plan, carpeta, M) if sketch3d.toca(plan) else None      # la familia de barro
+    quienes -= set(sketch3d.BARROS)
     M["I"] = {t: hacer_invitado(t) for t in sorted(quienes)}
     M["U"] = hacer_utileria(plan, carpeta)
     if any(e.get("gag") == "grillos" for e in plan["escenas"]):
@@ -2293,6 +2311,8 @@ def poner(M, t):
                 e["brazos"] = e["brazos_prev"] = "abajo"     # la calculadora está en la mesa, o la toma enseña otra cosa
     for nombre, s in M["S"].items():
         s["col"].hide_render = nombre != e["escenario"]
+    if M["K"]:
+        sketch3d.guardar(M)
     if tk:
         luz_toma(M, e, tk)
     else:
@@ -2302,6 +2322,8 @@ def poner(M, t):
             d.energy = amb[2] * k
             d.color = amb[3]
     animar_escenario(M["S"], e["escenario"], t)
+    if tk and M["K"] and sketch3d.es_suya(tk, e):      # sketch de familia: otra puesta en escena, otra cámara
+        return sketch3d.poner(M, e, tk, tl, tlt, t)
     prev = esc[i - 1]["posicion"] if (i > 0 and not e["corte"]) else None
     c = mover_cochi(M["C"], e, tl, t, prev)
     if tk and tk["plano"] in ("hombro", "desde_atras") and tk["cosa"] not in ("cochi", "ojos") + PEGADAS_AL_PISO:      # Tepalcate voltea hacia lo que está viendo
@@ -2352,6 +2374,13 @@ def _proyectar(cam, puntos):
     return (min(xs), min(ys), max(xs), max(ys))
 
 
+def guardar_todo(M):
+    """Quita de la vista a los actores y las cosas de este motor (el sketch de familia pone los suyos)."""
+    M["C"]["raiz"].location = LEJOS
+    for g in list(M["B"].values()) + list(M["I"].values()):
+        (g["raiz"] if isinstance(g, dict) else g).location = LEJOS
+
+
 def _guardado(o):
     return _mundo(o).translation.z < -30
 
@@ -2381,6 +2410,8 @@ def _cajas_ahora(M, tk):
         M["letras"] = letras
         bpy.context.view_layer.update()
     cam, U, B = M["cam"], M["U"], M["B"]
+    if M["K"] and M["K"]["vista"]:
+        return sketch3d.cajas(M)
     textos, completas, bocas = [], [], []
     raices = [g["raiz"] for k, g in B.items() if isinstance(g, dict) and k != "mesa" and not k.startswith("monton") and k != "pezuna"]
     completas += [_proyectar(cam, [p for o in g["piezas"] if not _guardado(o) for p in _esquinas(o)])
@@ -2462,6 +2493,11 @@ def ensayar(M):
             return r
 
         abierto = tk["plano"] in ("medio", "general", "desde_arriba", "al_ras")
+        if M["K"]:
+            poner(M, tiempos[0])
+            if M["K"]["vista"]:                         # en el sketch manda la puesta: cara de alguien, varios de cuerpo entero o una cosa
+                cara, abierto = M["K"]["vista"]["modo"] == "cara", M["K"]["vista"]["modo"] == "elenco"
+
         def deben(v):
             q = [] if cara else list(v["completas"])
             return q + ([v["cuerpo"]] if abierto and v["cuerpo"] else [v["ojos"]] if cara and v["ojos"] else [])      # en planos abiertos cabe entero
@@ -2470,7 +2506,8 @@ def ensayar(M):
         if cara and any(encuadre.cortada(c) for v in vistas for c in v["completas"]):
             aj["sin_cosa"] = True                       # en un acercamiento a la cara no sale media cosa
             vistas = ver()
-        for _ in range(9):                              # alejarse hasta que quepa
+        fija = M["K"] and M["K"]["vista"] and M["K"]["vista"]["modo"] == "cosa"      # ya viene compuesta
+        for _ in range(0 if fija else 9):               # alejarse hasta que quepa
             if all(c[0] >= 0.03 and c[2] <= 0.97 and c[3] - c[1] <= 0.6 for v in vistas for c in deben(v)):
                 break
             aj["f"] *= 1.09
@@ -2497,7 +2534,7 @@ def ensayar(M):
             abajo = sum(max(0.0, c[3] - 0.98) for c in cs)
             tapa = sum(encuadre.encima(f, (a, b - sube, c, d - sube)) for f in fijas for a, b, c, d in ensena)      # la cifra no tapa lo que se enseña
             return mejor + 1.5 * tapa / len(vistas) + 5 * arriba + 5 * abajo + 0.25 * abs(sube)
-        aj["sube"] = min([0.02 * k for k in range(-4, 17)], key=estorbo) if mueven or (fijas and ensena) else 0.0
+        aj["sube"] = min([0.02 * k for k in range(-4, 17)], key=estorbo) if not fija and (mueven or (fijas and ensena)) else 0.0
         # letrero: completo o nada
         aj["letrero"] = (0.0, 0.0)
         vistas = ver()
@@ -2523,7 +2560,7 @@ def ensayar(M):
             cajas += [{"clase": "personaje", "caja": v["cuerpo"], **cuando}] if abierto and v["cuerpo"] else []
         e = plan["escenas"][tk["escena"]]
         out.append({"n": tk["n"], "ini": tk["ini"], "fin": tk["fin"], "cajas": cajas, "cara": cara,
-                    "manos_en_ojos": cara and tomas_mod.brazos_en_toma(tk, e["brazos"]) == "tapar_ojos", "ajuste": dict(aj)})
+                    "manos_en_ojos": cara and not (M["K"] and M["K"]["vista"]) and tomas_mod.brazos_en_toma(tk, e["brazos"]) == "tapar_ojos", "ajuste": dict(aj)})
     for m in finos:
         m.show_viewport = True
     for x in capas:
