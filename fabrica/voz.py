@@ -75,7 +75,10 @@ def _google(texto, v, destino):
     from . import modelo
     base = "https://generativelanguage.googleapis.com/v1beta"
     entrada = ("Synthesize speech for the transcript below. Do not read these directions aloud. Speak in Mexican Spanish.\n"
-               f"Style: {v['estilo']}\n\n#### TRANSCRIPT\n{texto}")
+               f"Style: {v['estilo']}\n\n#### TRANSCRIPT\n{texto}") if not v.get("actor") else (
+               "Synthesize speech for the transcript below. Do not read these directions aloud.\n\n"
+               f"# AUDIO PROFILE: {v['actor']}\n\n### DIRECTOR'S NOTES\nStyle: {v['estilo']}\nAccent: Mexican Spanish, Mexico City.\n"
+               f"Pacing: quick sitcom banter, short pause between lines.\n\n#### TRANSCRIPT\n{texto}")
     otros = modelo.modelos(lambda n, m: "tts" in n)
     datos, errores = None, []
     for nombre in [v["google_modelo"]] + [n for n in otros if n != v["google_modelo"]][:4]:
@@ -182,7 +185,7 @@ def _recortar_sobrante(audio, palabras, oidas, dur):
     tmp = Path(str(audio) + ".corte.wav")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(audio), "-ss", f"{ini:.3f}", "-to", f"{fin:.3f}", str(tmp)], check=True)
     tmp.replace(audio)
-    print(f"  [voz] la voz dijo cosas fuera del guion; corté {ini:.1f} s al inicio y {dur - fin:.1f} s al final")
+    print(f"  [voz] la voz dijo cosas fuera del guion; corté {ini:.1f} s al inicio y {dur - fin:.1f} s al final: {' '.join(w for w, a, b in oidas if a < ini or b > fin)[:160]}")
     oidas = [(w, a - ini, b - ini) for w, a, b in oidas if a >= ini - 0.02 and b <= fin + 0.02]
     return oidas, _duracion(audio)
 
@@ -233,6 +236,21 @@ def _cortes(audio, trozos):
     return out + [len(onda) / 16000]
 
 
+def _arranque(audio, desde, palabra):
+    """Dónde empieza a sonar la frase: a veces la primera palabra se detecta tarde y se perdería su inicio."""
+    import numpy as np
+    ini = max(0.0, desde)
+    crudo = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{ini:.3f}", "-t", f"{max(0.05, palabra - ini + 0.1):.3f}", "-i", str(audio),
+                            "-f", "f32le", "-ac", "1", "-ar", "16000", "-"], capture_output=True, check=True).stdout
+    onda = np.frombuffer(crudo, dtype=np.float32)
+    n = len(onda) // 160
+    fuerza = np.sqrt((onda[:n * 160].reshape(n, 160) ** 2).mean(axis=1)) if n else np.zeros(1)
+    k = min(n - 1, int((palabra - ini) * 100))
+    while k > 0 and (fuerza[k] > 0.008 or fuerza[max(0, k - 12):k].max() > 0.008):      # hacia atrás hasta encontrar silencio de verdad
+        k -= 1
+    return min(palabra, ini + max(0, k) / 100)
+
+
 def _narrar_dialogo(escenas, v, carpeta):
     """Una petición de voz por personaje (así nunca se confunden las voces); luego se intercalan las frases como plática."""
     piezas, aprox = [None] * len(escenas), False
@@ -241,7 +259,7 @@ def _narrar_dialogo(escenas, v, carpeta):
         nombre, estilo = comedia.VOCES[quien]
         nombre, estilo = (v.get("voces") or {}).get(quien, nombre), estilo
         audio = carpeta / f"voz_{quien}.wav"
-        _google("\n\n".join(f"{escenas[i].get('actua', '')} {escenas[i]['texto']}".strip() for i in suyas), {**v, "google_voz": nombre, "estilo": estilo}, audio)
+        _google("\n\n".join(f"{escenas[i].get('actua', '')} {escenas[i]['texto']}".strip() for i in suyas), {**v, "google_voz": nombre, "estilo": estilo, "actor": quien}, audio)
         dur, todas = _duracion(audio), [p for i in suyas for p in escenas[i]["texto"].split()]
         oidas = _oir_palabras(audio)
         aprox = aprox or not oidas
@@ -253,7 +271,7 @@ def _narrar_dialogo(escenas, v, carpeta):
             k += n
         cortes = _cortes(audio, trozos)
         for i, ts, a, b in zip(suyas, trozos, cortes, cortes[1:]):
-            a, b = max(a, ts[0][0] - 0.12), min(b, ts[-1][1] + 0.35)      # la risa o el suspiro del final cabe
+            a, b = max(a, _arranque(audio, a, ts[0][0]) - 0.06), min(b, ts[-1][1] + 0.35)      # la risa o el suspiro del final cabe
             wav = carpeta / f"frase_{i:02d}.wav"
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(audio), "-af",
                             f"atrim={a:.3f}:{b:.3f},asetpts=N/SR/TB,afade=t=in:d=0.01,afade=t=out:st={max(0, b - a - 0.03):.3f}:d=0.03",

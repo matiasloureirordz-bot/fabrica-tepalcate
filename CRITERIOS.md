@@ -84,7 +84,19 @@ Cada frase se parte en **tomas** cortas que enseñan literal lo que se dice (si 
 
 **El jefe**: lo que no se puede medir (¿engancha?, ¿se resuelve el misterio?, ¿alguna cifra suena exagerada?) lo revisa el modelo con una sola llamada por video y lo escribe en el informe con calificación de 1 a 10.
 
-## 8. Cómo cambiar algo sin tocar código
+## 8. Formato "comedia" (regla 58): el estilo de todos los días
+
+Desde el 25 de diciembre el video diario es un **sketch**: Tepalcate platica con un invitado (vendedor, cobrador, tía, mamá o vecino) que le contesta.
+
+- **Una premisa absurda y clara**, distinta cada vez. La primera: un vendedor que amaneció sin poder mentir.
+- **Dos voces**: cada personaje se graba aparte y luego se arma la plática. Los subtítulos del invitado salen de otro color.
+- **De 4 a 8 gags**: grillos, telenovela, desmayo, ojos saltones, vapor y cuernitos. Los tres primeros pasan en silencio, para que caiga el chiste.
+- **Cumbia y sonidos cómicos** hechos por código. La música se calla en los silencios.
+- La cuenta y el ticket siguen ahí, pero nadie da clase: la lección va dentro del chiste.
+
+Para volver al estilo anterior, en `ajustes.yaml` cambia `formato: comedia` por `formato: abonos`.
+
+## 9. Cómo cambiar algo sin tocar código
 | Quiero... | Cambio en `ajustes.yaml` |
 | --- | --- |
 | Cifras más grandes o más chicas | `cifras.tamano` |
@@ -103,6 +115,6 @@ Cada frase se parte en **tomas** cortas que enseñan literal lo que se dice (si 
 | Subtítulos más arriba o abajo | `subtitulos.altura` (3D) y `subtitulos.altura_2d` |
 | Apagar o cambiar una regla | `estandares.yaml` (`activo: false` o el `valor`) |
 
-## 9. Lo que cuesta
+## 10. Lo que cuesta
 - Todo es gratis. Un video en 3D tarda cerca de 50 minutos en dibujarse en la nube; la fábrica lo hace sola.
 - Si un supervisor rechaza algo, el informe del video dice qué regla falló y por qué.
