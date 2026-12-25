@@ -109,7 +109,14 @@
    "area": "Subtítulos",
    "regla": "Entre 55 y 75% de la altura",
    "ok": true,
-   "detalle": "altura 0.66"
+   "detalle": "altura 0.58"
+  },
+  {
+   "id": 35,
+   "area": "Imagen 3D",
+   "regla": "Video en 3D con texturas (Blender)",
+   "ok": true,
+   "detalle": "estilo 3d"
   },
   {
    "id": 37,
@@ -231,6 +238,13 @@
    "detalle": "nadie cortado por la orilla"
   },
   {
+   "id": 36,
+   "area": "Imagen 3D",
+   "regla": "Todos los cuadros 3D quedaron dibujados",
+   "ok": true,
+   "detalle": "868 de 868 cuadros"
+  },
+  {
    "id": 29,
    "area": "Formato",
    "regla": "1080 x 1920 vertical",
@@ -252,39 +266,11 @@
    "detalle": "sin huecos de silencio"
   }
  ],
- "jefe": {
-  "calificacion": 8.0,
-  "bien": [
-   "La premisa se entiende de inmediato y el tropo del vendedor que no puede mentir encaja perfecto con la dinámica de abonos chiquitos en México.",
-   "La aritmética es 100% exacta y transparente: 52 x 250 = 13,000; 8,000 / 250 = 32 semanas; diferencia de 20 semanas y 5,000 pesos.",
-   "El remate con el vendedor pidiendo copia porque él también debe la suya cierra el ciclo con empatía sin burlarse del cliente.",
-   "Tiene al menos 5 remates visuales y verbales potentes que generan risa genuina (las vacaciones en Cancún, la tienda triste, la llorada en el estacionamiento)."
-  ],
-  "mejorar": [
-   "Cambiar la frase 'vendedor: Cincuenta y dos semanas. Lo escribimos chiquito para que no se espantara.' por 'vendedor: Cincuenta y dos semanotas. Lo pusimos con letra microscópica para que no le diera el soponcio antes de firmar.'",
-   "Cambiar la frase final 'tepalcate: Cuida el varo, que el varo no te cuida a ti.' por 'tepalcate: Cuida el varo, compa, que si te descuidas te lo sacan en pesitos.'"
-  ],
-  "cifras_dudosas": []
- },
- "vueltas_jefe": [
-  {
-   "calificacion": 8.0,
-   "bien": [
-    "La premisa se entiende de inmediato y el tropo del vendedor que no puede mentir encaja perfecto con la dinámica de abonos chiquitos en México.",
-    "La aritmética es 100% exacta y transparente: 52 x 250 = 13,000; 8,000 / 250 = 32 semanas; diferencia de 20 semanas y 5,000 pesos.",
-    "El remate con el vendedor pidiendo copia porque él también debe la suya cierra el ciclo con empatía sin burlarse del cliente.",
-    "Tiene al menos 5 remates visuales y verbales potentes que generan risa genuina (las vacaciones en Cancún, la tienda triste, la llorada en el estacionamiento)."
-   ],
-   "mejorar": [
-    "Cambiar la frase 'vendedor: Cincuenta y dos semanas. Lo escribimos chiquito para que no se espantara.' por 'vendedor: Cincuenta y dos semanotas. Lo pusimos con letra microscópica para que no le diera el soponcio antes de firmar.'",
-    "Cambiar la frase final 'tepalcate: Cuida el varo, que el varo no te cuida a ti.' por 'tepalcate: Cuida el varo, compa, que si te descuidas te lo sacan en pesitos.'"
-   ],
-   "cifras_dudosas": []
-  }
- ],
+ "jefe": null,
+ "vueltas_jefe": [],
  "notas_numeros": [],
  "notas_tomas": [],
- "minutos_render": 2.1,
+ "minutos_render": 1.3,
  "bitacora": [
   {
    "etapa": "Guion",
@@ -368,7 +354,7 @@
    "color_contorno": "#000000",
    "grosor_contorno": 10,
    "tamano": 112,
-   "altura": 0.66,
+   "altura": 0.58,
    "altura_2d": 0.66,
    "mayusculas": false
   },
@@ -379,7 +365,7 @@
    "segundos_por_escena_min": 2.0,
    "segundos_por_escena_max": 4.0,
    "zoom": 0.1,
-   "estilo": "2d",
+   "estilo": "3d",
    "tres_d": {
     "cuadros_por_segundo": 12,
     "calidad": 16,
