@@ -21,8 +21,11 @@ def cuadro(k, n, boca=True, color=(217, 119, 43)):
     d.ellipse((x, 110, x + 150, 270), fill=color)
     d.ellipse((x + 35, 150, x + 60, 175), fill=(255, 255, 255))
     d.ellipse((x + 90, 150, x + 115, 175), fill=(255, 255, 255))
+    d.ellipse((x + 50, 172, x + 100, 212), fill=(236, 150, 74))
+    d.ellipse((x + 62, 184, x + 70, 200), fill=(40, 10, 10))
+    d.ellipse((x + 80, 184, x + 88, 200), fill=(40, 10, 10))
     alto = 3 + (10 * abs(np.sin(k * 0.9)) if boca else 0)
-    d.ellipse((x + 58, 222 - alto, x + 92, 222 + alto), fill=(40, 10, 10))
+    d.ellipse((x + 58, 226 - alto, x + 92, 226 + alto), fill=(40, 10, 10))
     return np.asarray(im)
 
 
@@ -62,7 +65,7 @@ class Pruebas(unittest.TestCase):
                 Image.fromarray(cuadro(k, self.n)).save(self.dir / f"t{n}-{cual}.png")
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=300:duration=2", "-ar", "44100", "-ac", "1", str(self.dir / f"t{n}.wav")], check=True)
             out["tomas"].append({"n": n, "cuadros": [a, a + self.n - 1], "fotos": [f"t{n}-primera.png", f"t{n}-ultima.png"], "voz": f"t{n}.wav", "texto": "x", "callado": False,
-                                 "boca": [0.42, 0.55, 0.62, 0.61], "gente": ["tepalcate"], "frase": "Hola"})
+                                 "boca": [0.42, 0.57, 0.62, 0.61], "gente": ["tepalcate"], "frase": "Hola"})
         return out
 
     def bueno(self, **k):

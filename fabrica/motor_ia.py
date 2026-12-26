@@ -226,6 +226,7 @@ def producir(pedido, carpeta, animar):
         medidas, malas = revisar(carpeta / nombre, x, pedido, carpeta)
         print(f"[IA] toma {x['n'] + 1}: {tardo:.0f} s de tarjeta, {'aprobada' if not malas else 'no pasó: ' + '; '.join(malas.values())} {medidas}", flush=True)
         if not malas:
+            out["blender"].pop(str(x["n"]), None)
             out["tomas"].append({"n": x["n"], "cuadros": x["cuadros"], "clip": nombre, "medidas": medidas, "vuelta": vuelta + 1})
         elif vuelta < pedido["reintentos"]:
             cola.append((x, vuelta + 1))
@@ -250,7 +251,7 @@ def _rechazar(out, x, razon, clip=None, medidas=None):
 
 
 # ------------------------------------------------------------------ supervisor de clips (reglas 60 a 64)
-LIMITES = {"extremos": 14.0, "color": 0.72, "quieto": 0.75, "salto": 7.0, "boca": 1.15}
+LIMITES = {"extremos": 14.0, "color": 0.72, "quieto": 0.75, "salto": 7.0, "boca": 1.5}
 
 
 def _leer(clip, w=CH, h=AL):
@@ -309,26 +310,35 @@ def revisar(clip, x, pedido, carpeta):
         malas[61] = f"da un brinco ({m['salto']} veces lo normal)"
     # 62: en los acercamientos, la boca se mueve cuando hay voz
     if x.get("boca") and not x["callado"]:
-        m["boca"] = _boca(f, x, pedido, carpeta)
+        m["boca"] = _boca(clip, x, pedido, carpeta)
         if m["boca"] is not None and m["boca"] < LIMITES["boca"]:
             malas[62] = f"la boca casi no se mueve con la voz ({m['boca']:.2f})"
     return m, malas
 
 
-def _boca(f, x, pedido, carpeta):
-    """Cuánto cambia la boca mientras hay voz, comparado con lo que cambia el resto de la cara. None si casi no hay voz."""
+def _boca(clip, x, pedido, carpeta):
+    """Cuánto cambia la boca mientras hay voz, comparado con la nariz, que se usa para seguir la cara. Cerca de 1 = boca quieta. None si casi no hay voz."""
     import numpy as np
     from . import voz
+    W, H = 270, 480
+    f = _leer(clip, W, H).mean(axis=3).astype(np.float32)
     fuerte = np.array(voz.volumen(carpeta / x["voz"], 30) or [0.0])
-    habla = np.array([fuerte[min(len(fuerte) - 1, int(k / pedido["fps"] * 30))] for k in range(len(f))]) > 0.15
-    if habla.sum() < 0.3 * pedido["fps"]:
+    habla = np.array([fuerte[min(len(fuerte) - 1, int(k / pedido["fps"] * 30))] for k in range(1, len(f))]) > 0.15
+    if habla.sum() < 0.2 * pedido["fps"]:
         return None
-    x0, y0, x1, y1 = (max(0.0, min(1.0, v)) for v in x["boca"])
-    dx, dy = (x1 - x0) * 0.25, (y1 - y0) * 0.35
-    c = lambda q, k: int(max(0, min(1, q)) * k)
-    zona = f[habla][:, c(y0 - dy, AL):max(c(y1 + dy, AL), 1), c(x0 - dx, CH):max(c(x1 + dx, CH), 1)].mean(axis=3)
-    cara = f[habla][:, c(y0 - 0.3, AL):c(y1 + dy, AL), c(x0 - 0.2, CH):c(x1 + 0.2, CH)].mean(axis=3)
-    return round(float(zona.std(axis=0).mean() / max(1.0, cara.std(axis=0).mean())), 2) if zona.size and cara.size else None
+    x0, y0, x1, y1 = x["boca"]
+    an, alto, brinco = 76, 90, 5                              # ventana de la cara: arriba la nariz, abajo la boca
+    X = int(min(max((x0 + x1) / 2 * W - an / 2, 0), W - an))
+    Y = int(min(max((y0 + y1) / 2 * H - 55, 0), H - alto))
+    nariz, boca = [], []
+    for a, b in zip(f, f[1:]):
+        va = a[Y:Y + alto, X:X + an]
+        _, y, xx = min((float(np.abs(va[:45] - b[q:q + 45, r:r + an]).mean()), q, r) for q in range(max(0, Y - brinco), min(H - alto, Y + brinco) + 1) for r in range(max(0, X - brinco), min(W - an, X + brinco) + 1))
+        vb = b[y:y + alto, xx:xx + an]
+        nariz.append(float(np.abs(va[:45] - vb[:45]).mean()))
+        boca.append(float(np.abs(va[50:, 12:64] - vb[50:, 12:64]).mean()))
+        Y, X = y, xx
+    return round(float(np.array(boca)[habla].mean() / max(0.5, np.array(nariz)[habla].mean())), 2)
 
 
 def hoja(clip, foto, fotos=6):
