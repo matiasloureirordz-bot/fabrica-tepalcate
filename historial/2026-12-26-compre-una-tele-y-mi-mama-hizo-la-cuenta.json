@@ -1,0 +1,445 @@
+{
+ "fecha": "2026-12-26",
+ "titulo": "Compré una tele y mi mamá hizo la cuenta",
+ "estado": "APROBADO por los supervisores",
+ "duracion": 36.6,
+ "voz": "google",
+ "origen_guion": "archivo",
+ "estandares": [
+  {
+   "id": 4,
+   "area": "Gancho",
+   "regla": "Máximo 10 palabras",
+   "ok": true,
+   "detalle": "6 palabras"
+  },
+  {
+   "id": 7,
+   "area": "Guion",
+   "regla": "55 a 95 palabras",
+   "ok": true,
+   "detalle": "66 palabras"
+  },
+  {
+   "id": 13,
+   "area": "Veracidad",
+   "regla": "Cada cifra tiene fuente",
+   "ok": true,
+   "detalle": "1 fuentes anotadas"
+  },
+  {
+   "id": 20,
+   "area": "Imagen",
+   "regla": "Un letrero por escenario",
+   "ok": true,
+   "detalle": "todas con letrero"
+  },
+  {
+   "id": 39,
+   "area": "Cifras",
+   "regla": "Cifras de máximo 18 letras o números",
+   "ok": true,
+   "detalle": "todas cortas"
+  },
+  {
+   "id": 54,
+   "area": "Cifras",
+   "regla": "La cifra en pantalla es la que dice la voz",
+   "ok": true,
+   "detalle": "todas coinciden"
+  },
+  {
+   "id": 59,
+   "area": "Tomas",
+   "regla": "El producto del video es uno que la fábrica sabe dibujar",
+   "ok": true,
+   "detalle": "sí"
+  },
+  {
+   "id": 58,
+   "area": "Comedia",
+   "regla": "Sketch de dos voces con 2 gags distintos o más",
+   "ok": true,
+   "detalle": "8 frases del invitado; gags: grillos, ojos_saltones, telenovela"
+  },
+  {
+   "id": 15,
+   "area": "Duración",
+   "regla": "18 a 38 segundos",
+   "ok": true,
+   "detalle": "36.6 s"
+  },
+  {
+   "id": 17,
+   "area": "Voz",
+   "regla": "Ningún silencio de más de 0.6 s",
+   "ok": true,
+   "detalle": "silencio más largo: 0.50 s"
+  },
+  {
+   "id": 23,
+   "area": "Subtítulos",
+   "regla": "Subtítulos iguales al guion aprobado",
+   "ok": true,
+   "detalle": "34 tarjetas"
+  },
+  {
+   "id": 25,
+   "area": "Subtítulos",
+   "regla": "Entre 55 y 75% de la altura",
+   "ok": true,
+   "detalle": "altura 0.66"
+  },
+  {
+   "id": 37,
+   "area": "Cifras",
+   "regla": "Cifras flotando cerca de la pantalla",
+   "ok": true,
+   "detalle": "posición: flotando"
+  },
+  {
+   "id": 38,
+   "area": "Cifras",
+   "regla": "El número final se queda quieto 1.2 s o más",
+   "ok": true,
+   "detalle": "mínimo 1.5 s"
+  },
+  {
+   "id": 33,
+   "area": "Animación",
+   "regla": "Al menos 60% de escenas con algo animado",
+   "ok": true,
+   "detalle": "13 de 13 escenas (100%)"
+  },
+  {
+   "id": 34,
+   "area": "Animación",
+   "regla": "Tepalcate usa al menos 3 poses de brazos",
+   "ok": true,
+   "detalle": "4 poses de brazos"
+  },
+  {
+   "id": 40,
+   "area": "Tomas",
+   "regla": "Entre 14 y 40 tomas por video",
+   "ok": true,
+   "detalle": "19 tomas"
+  },
+  {
+   "id": 41,
+   "area": "Tomas",
+   "regla": "Cada toma dura de 1 a 3 segundos",
+   "ok": true,
+   "detalle": "de 1.0 a 2.8 s"
+  },
+  {
+   "id": 57,
+   "area": "Tomas",
+   "regla": "Ninguna toma se pasa a la frase siguiente",
+   "ok": true,
+   "detalle": "cada toma cambia con su frase"
+  },
+  {
+   "id": 42,
+   "area": "Tomas",
+   "regla": "5 planos distintos o más, nunca dos iguales seguidos",
+   "ok": true,
+   "detalle": "6 planos distintos, sin repetir seguidos"
+  },
+  {
+   "id": 55,
+   "area": "Tomas",
+   "regla": "El objeto del tema sale en el gancho y en 3 tomas o más",
+   "ok": true,
+   "detalle": "television en 4 tomas"
+  },
+  {
+   "id": 43,
+   "area": "Tomas",
+   "regla": "80% o más de tomas enseñan literal lo que se dice",
+   "ok": true,
+   "detalle": "19 de 19 tomas enseñan lo que se dice (100%)"
+  },
+  {
+   "id": 47,
+   "area": "Gancho",
+   "regla": "La primera toma ya enseña algo (gancho visual)",
+   "ok": true,
+   "detalle": "primera toma: medio de television"
+  },
+  {
+   "id": 48,
+   "area": "Subtítulos",
+   "regla": "1 a 3 palabras y una palabra de color cada 2 líneas",
+   "ok": true,
+   "detalle": "34 líneas; 0 largas; 0 pares sin palabra clave"
+  },
+  {
+   "id": 50,
+   "area": "Cifras",
+   "regla": "Toda cifra con su color (verde, rojo, amarillo, azul)",
+   "ok": true,
+   "detalle": "azul"
+  },
+  {
+   "id": 51,
+   "area": "Encuadre",
+   "regla": "Los subtítulos no tapan otras letras (máximo 2)",
+   "ok": true,
+   "detalle": "ninguno encima de otras letras"
+  },
+  {
+   "id": 52,
+   "area": "Encuadre",
+   "regla": "Los letreros salen completos o no salen",
+   "ok": true,
+   "detalle": "todos completos"
+  },
+  {
+   "id": 53,
+   "area": "Encuadre",
+   "regla": "Los ojos de Tepalcate siempre se ven en sus acercamientos",
+   "ok": true,
+   "detalle": "siempre a la vista"
+  },
+  {
+   "id": 56,
+   "area": "Encuadre",
+   "regla": "Tepalcate y los invitados salen completos en los planos abiertos",
+   "ok": true,
+   "detalle": "nadie cortado por la orilla"
+  },
+  {
+   "id": 29,
+   "area": "Formato",
+   "regla": "1080 x 1920 vertical",
+   "ok": true,
+   "detalle": "1080 x 1920"
+  },
+  {
+   "id": 27,
+   "area": "Audio",
+   "regla": "Música más baja que la voz",
+   "ok": true,
+   "detalle": "volumen 0.12"
+  },
+  {
+   "id": 49,
+   "area": "Audio",
+   "regla": "Nunca silencio total (nada de más de 0.3 s bajo -45 dB)",
+   "ok": true,
+   "detalle": "sin huecos de silencio"
+  }
+ ],
+ "jefe": {
+  "calificacion": 7.0,
+  "bien": [
+   "El remate de la abuela cierra perfecto la escalada: conecta la trampa de los abonos con una deuda personal del pasado sin caer en sermones moralinos.",
+   "El tono de los diálogos suena natural y cotidiano en México, utilizando expresiones como 'Jefa', 'pesitos' y 'mija'.",
+   "Los números son exactos y fáciles de seguir (100 x 120 = 12,000; 12,000 / 4,000 = 3 teles) y la burla se enfoca en los intereses, no en la falta de dinero.",
+   "Tiene al menos 4 momentos de risa clara: la revelación de las 120 semanas, el remate de las teles en casa del dueño, la mandada a cenar y el secreto de la boda."
+  ],
+  "mejorar": [
+   "La premisa de calcular el costo total de una tele a abonos es un chiste recurrente y popular en redes sociales; por regla de originalidad no sube de 7.",
+   "Cambiar 'tepalcate: Este... ciento veinte.' por 'tepalcate: Pues nomás ciento veinte semanitas, jefa.' para acentuar la culpa y sonar más natural.",
+   "Cambiar 'tepalcate: ¿En casa del dueño?' por 'tepalcate: Pues... ¿con el abonero?' para que el remate de la mamá ('Pues que él te dé de cenar') sea más contundente."
+  ],
+  "cifras_dudosas": []
+ },
+ "vueltas_jefe": [
+  {
+   "calificacion": 7.0,
+   "bien": [
+    "El remate de la abuela cierra perfecto la escalada: conecta la trampa de los abonos con una deuda personal del pasado sin caer en sermones moralinos.",
+    "El tono de los diálogos suena natural y cotidiano en México, utilizando expresiones como 'Jefa', 'pesitos' y 'mija'.",
+    "Los números son exactos y fáciles de seguir (100 x 120 = 12,000; 12,000 / 4,000 = 3 teles) y la burla se enfoca en los intereses, no en la falta de dinero.",
+    "Tiene al menos 4 momentos de risa clara: la revelación de las 120 semanas, el remate de las teles en casa del dueño, la mandada a cenar y el secreto de la boda."
+   ],
+   "mejorar": [
+    "La premisa de calcular el costo total de una tele a abonos es un chiste recurrente y popular en redes sociales; por regla de originalidad no sube de 7.",
+    "Cambiar 'tepalcate: Este... ciento veinte.' por 'tepalcate: Pues nomás ciento veinte semanitas, jefa.' para acentuar la culpa y sonar más natural.",
+    "Cambiar 'tepalcate: ¿En casa del dueño?' por 'tepalcate: Pues... ¿con el abonero?' para que el remate de la mamá ('Pues que él te dé de cenar') sea más contundente."
+   ],
+   "cifras_dudosas": []
+  }
+ ],
+ "notas_numeros": [],
+ "notas_tomas": [],
+ "minutos_render": 1.2,
+ "bitacora": [
+  {
+   "etapa": "Guion",
+   "supervisor": "Supervisor de guion",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Voz",
+   "supervisor": "Supervisor de audio",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Subtítulos",
+   "supervisor": "Supervisor de texto",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Animación",
+   "supervisor": "Supervisor de imagen",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Tomas",
+   "supervisor": "Supervisor de tomas",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Encuadre",
+   "supervisor": "Supervisor de encuadre",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Montaje",
+   "supervisor": "Supervisor de montaje",
+   "aprobado": true,
+   "fallas": []
+  }
+ ],
+ "avisos": [
+  "Los precios son un ejemplo."
+ ],
+ "ajustes": {
+  "personaje": {
+   "nombre": "Tepalcate",
+   "personalidad": "Compa desconfiado que ya vio todo; regaña con cariño, nunca humilla",
+   "firma": "Cuida el varo, que el varo no te cuida a ti.",
+   "nicho": "El costo real de vivir en abonos en México",
+   "temas_permitidos": "tiendas departamentales, tandas, meses sin intereses, préstamos de apps, empeño, aguinaldo"
+  },
+  "tono": {
+   "humor": 3,
+   "groserias": "suaves",
+   "temas_prohibidos": "política, religión, burlas a personas reales"
+  },
+  "guion": {
+   "formato": "comedia",
+   "corta": true,
+   "palabras_min": 55,
+   "palabras_max": 95,
+   "escenas_min": 10,
+   "escenas_max": 15
+  },
+  "corta": {
+   "segundos": [
+    18,
+    38
+   ],
+   "palabras": [
+    55,
+    95
+   ],
+   "escenas": [
+    10,
+    15
+   ],
+   "tomas": [
+    14,
+    40
+   ]
+  },
+  "voz": {
+   "proveedor": "google",
+   "google_voz": "Algenib",
+   "google_modelo": "gemini-3.8-flash-tts",
+   "duracion_minima": 0,
+   "estilo": "Habla en español de México, a buen ritmo y sin pausas largas, como un compa desconfiado que regaña con cariño",
+   "nombre": "es-MX-JorgeNeural",
+   "velocidad": "+18%",
+   "tono": "-4Hz"
+  },
+  "subtitulos": {
+   "palabras_por_tarjeta": 3,
+   "color": "#FFFFFF",
+   "color_contorno": "#000000",
+   "grosor_contorno": 10,
+   "tamano": 112,
+   "altura": 0.66,
+   "altura_2d": 0.66,
+   "mayusculas": false
+  },
+  "graficos": {
+   "activos": true
+  },
+  "imagen": {
+   "segundos_por_escena_min": 2.0,
+   "segundos_por_escena_max": 4.0,
+   "zoom": 0.1,
+   "estilo": "2d",
+   "tres_d": {
+    "cuadros_por_segundo": 24,
+    "calidad": 8,
+    "ancho": 1080,
+    "usar_tarjeta_grafica": true
+   }
+  },
+  "tomas": {
+   "duracion_min": 1.0,
+   "duracion_max": 2.2,
+   "duracion_tope": 3.0,
+   "minimas": 45,
+   "minimas_comedia": 14,
+   "maximas": 70,
+   "pausa_dramatica": 1.0
+  },
+  "colores": {
+   "verde": "#34C759",
+   "rojo": "#FF3B30",
+   "amarillo": "#FFD21E",
+   "azul": "#3FA9FF",
+   "naranja": "#FF9500",
+   "morado": "#B36BFF"
+  },
+  "sonido": {
+   "cama": true,
+   "volumen_musica": 0.5,
+   "volumen_ambiente": 0.05
+  },
+  "cifras": {
+   "posicion": "flotando",
+   "tamano": 1.0,
+   "segundos_de_conteo": 1.1
+  },
+  "animacion": {
+   "intensidad_camara": 1.0,
+   "transiciones": true,
+   "ambiente": true
+  },
+  "efectos_de_sonido": {
+   "activos": true,
+   "volumen": 0.6
+  },
+  "musica": {
+   "archivo": "",
+   "volumen": 0.12
+  },
+  "control": {
+   "modo_automatico": true,
+   "videos_por_dia": 1,
+   "calificacion_minima_jefe": 9,
+   "reescrituras_del_jefe": 2,
+   "minutos_para_guion": 15,
+   "reintentos_por_etapa": 2,
+   "visto_bueno_del_dueno": true
+  },
+  "modelo": {
+   "proveedor": "gemini",
+   "nombre": "gemini-flash-latest"
+  }
+ },
+ "carpeta": "2026-12-26-compre-una-tele-y-mi-mama-hizo-la-cuenta"
+}
