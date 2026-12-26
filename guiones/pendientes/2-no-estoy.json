@@ -1,0 +1,361 @@
+{
+ "formato": "comedia",
+ "corta": true,
+ "final": "seco",
+ "tresd": {
+  "fps": 30,
+  "muestras": 8
+ },
+ "aviso": "Los precios son un ejemplo.",
+ "titulo": "Mi cobrador vino por el refri",
+ "premisa": "Tepalcate se hace pasar por su refrigerador para no pagar, y el cobrador viene justo por el refrigerador.",
+ "tema": "Un refrigerador en abonos",
+ "cartel": {
+  "grande": "NO ESTOY",
+  "chico": "CUANDO TOCA EL COBRADOR"
+ },
+ "fuentes": [
+  "100 x 40 = 4,000; al principio, la mayor parte de cada abono son intereses (precios de ejemplo)"
+ ],
+ "descripcion": "¿Tú qué voz haces cuando tocan la puerta? 😂 Los precios son un ejemplo.",
+ "hashtags": [
+  "#humormexicano",
+  "#cobrador",
+  "#comedia",
+  "#abonos",
+  "#deudas"
+ ],
+ "escenas": [
+  {
+   "bloque": "gancho",
+   "habla": "cobrador",
+   "actua": "[shouting from outside, cheerful menace]",
+   "texto": "¡Tepalcate! ¡Vengo por el abono del refri!",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "satisfecho",
+   "invitado": "cobrador",
+   "brazos": "arriba",
+   "claves": {
+    "abono": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Tepalcate!",
+     "cosa": "cobrador",
+     "muestra": "el cobrador grita en la puerta",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    },
+    {
+     "palabra": "refri!",
+     "cosa": "refrigerador",
+     "muestra": "el refri que debe",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "tepalcate",
+   "actua": "[terrible fake voice, panicking]",
+   "texto": "¡No está!",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "susto",
+   "invitado": "cobrador",
+   "brazos": "arriba",
+   "claves": {
+    "está": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "¡No",
+     "cosa": "cochi",
+     "muestra": "Tepalcate finge la voz",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "cobrador",
+   "actua": "[suspicious, amused]",
+   "texto": "¿Entonces quién habla?",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "cobrador",
+   "brazos": "abajo",
+   "claves": {
+    "quién": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Entonces",
+     "cosa": "cobrador",
+     "muestra": "el cobrador sospecha",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "tepalcate",
+   "actua": "[deep robotic fake voice]",
+   "texto": "El refrigerador.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "cobrador",
+   "brazos": "abajo",
+   "claves": {
+    "refrigerador": "azul"
+   },
+   "tomas": [
+    {
+     "palabra": "El",
+     "cosa": "refrigerador",
+     "muestra": "Tepalcate se hace pasar por el refri",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ],
+   "gag": "grillos"
+  },
+  {
+   "bloque": "2",
+   "habla": "cobrador",
+   "actua": "[delighted, slow]",
+   "texto": "Perfecto. Vengo por el refrigerador.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "satisfecho",
+   "invitado": "cobrador",
+   "brazos": "abajo",
+   "claves": {
+    "vengo": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Perfecto.",
+     "cosa": "cobrador",
+     "muestra": "el cobrador sonríe",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[indignant, normal voice]",
+   "texto": "¡Oiga, ya pagué cuatro mil!",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "enojo",
+   "invitado": "cobrador",
+   "brazos": "cadera",
+   "claves": {
+    "cuatro": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Oiga,",
+     "cosa": "cochi",
+     "muestra": "Tepalcate se enoja",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "enojo",
+     "luz": "dia"
+    }
+   ],
+   "cuenta": "100 x 40 = 4,000",
+   "color": "verde",
+   "gag": "vapor",
+   "gag_palabra": "pagué"
+  },
+  {
+   "bloque": "2",
+   "habla": "cobrador",
+   "actua": "[cheerful bureaucrat]",
+   "texto": "Casi puros intereses. Lleva pagada la puerta.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "satisfecho",
+   "invitado": "cobrador",
+   "brazos": "abajo",
+   "claves": {
+    "intereses": "rojo",
+    "puerta": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "Casi",
+     "cosa": "recibo",
+     "muestra": "el recibo de los abonos",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    },
+    {
+     "palabra": "Lleva",
+     "cosa": "refrigerador",
+     "muestra": "la puerta del refri",
+     "plano": "hombro",
+     "camara": "acercar",
+     "emocion": "sorpresa",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "tepalcate",
+   "actua": "[shocked, high voice]",
+   "texto": "¿Cuatro mil por una puerta?",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "shock",
+   "invitado": "cobrador",
+   "brazos": "arriba",
+   "claves": {
+    "puerta": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Cuatro",
+     "cosa": "cochi",
+     "muestra": "Tepalcate se espanta",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "shock",
+     "luz": "dia"
+    }
+   ],
+   "gag": "ojos_saltones",
+   "gag_palabra": "Cuatro"
+  },
+  {
+   "bloque": "3",
+   "habla": "cobrador",
+   "actua": "[deadpan]",
+   "texto": "Y sin el foquito.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "satisfecho",
+   "invitado": "cobrador",
+   "brazos": "abajo",
+   "claves": {
+    "foquito": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "Y",
+     "cosa": "cobrador",
+     "muestra": "el cobrador remata",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "tepalcate",
+   "actua": "[dignified, defeated]",
+   "texto": "Llévese todo. Pero déjeme mi puerta.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "susto",
+   "invitado": "cobrador",
+   "brazos": "senalar_abajo",
+   "claves": {
+    "puerta": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "Llévese",
+     "cosa": "refrigerador",
+     "muestra": "Tepalcate se despide del refri",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "cobrador",
+   "actua": "[genuinely confused]",
+   "texto": "¿Y para qué quiere una puerta?",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "cobrador",
+   "brazos": "abajo",
+   "claves": {
+    "puerta": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Y",
+     "cosa": "cobrador",
+     "muestra": "el cobrador no entiende",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "tepalcate",
+   "actua": "[deadpan, proud]",
+   "texto": "Para no abrirle.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "satisfecho",
+   "invitado": "cobrador",
+   "brazos": "cadera",
+   "claves": {
+    "abrirle": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Para",
+     "cosa": "cochi",
+     "muestra": "Tepalcate muy digno",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ],
+   "gag": "telenovela",
+   "gag_toma": {
+    "cosa": "cobrador",
+    "emocion": "shock"
+   }
+  }
+ ]
+}

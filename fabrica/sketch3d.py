@@ -408,6 +408,19 @@ def oficina(S, carpeta):
     S["cobranza"] = s
 
 
+def decorar(S, escenario, cae=0.0):
+    """La casa y la cobranza son la misma sala, antes y después de que caiga la cobranza; así ninguna toma cambia de casa."""
+    sala = S.get("cobranza")
+    if not sala or escenario not in ("casa", "cobranza"):
+        return
+    sala["col"].hide_render = False
+    if "casa" in S:
+        S["casa"]["col"].hide_render = True
+    cobra = escenario == "cobranza"
+    sala["cobranza"].location = (0, 0, 8 * cae) if cobra else T.LEJOS
+    sala["hogar"].location = T.LEJOS if cobra else (0, 0, 0)
+
+
 def animar_oficina(s, t):
     for k, q in enumerate(s["papeles"]):
         q.rotation_euler = (math.pi / 2 + 0.12 * math.sin(t * 1.5 + k * 0.9), 0, 0.05 * math.sin(t * 1.1 + k))
@@ -1161,15 +1174,7 @@ def poner(M, e, tk, tl, tlt, t):
     """Una toma del sketch, completa: actores, cosas, luz, cámara, letrero y cifra."""
     K, plano = M["K"], tk["plano"]
     T.guardar_todo(M)
-    sala = M["S"].get("cobranza")
-    if sala and e["escenario"] in ("casa", "cobranza"):  # es la misma sala, antes y después de que caiga la cobranza
-        M["S"]["cobranza"]["col"].hide_render = False
-        if "casa" in M["S"]:
-            M["S"]["casa"]["col"].hide_render = True
-        cobra = e["escenario"] == "cobranza"
-        cae = max(0.0, 1 - tlt / 0.36) ** 0.8 if tk.get("cae") else 0.0
-        sala["cobranza"].location = (0, 0, 8 * cae) if cobra else T.LEJOS
-        sala["hogar"].location = T.LEJOS if cobra else (0, 0, 0)
+    decorar(M["S"], e["escenario"], max(0.0, 1 - tlt / 0.36) ** 0.8 if tk.get("cae") else 0.0)
     if tk.get("teles"):
         _torre(M, e, tk, tl, tlt, t)
     elif tk["cosa"] in COSAS and plano != "primer_plano":

@@ -1,0 +1,443 @@
+{
+ "formato": "comedia",
+ "corta": true,
+ "final": "seco",
+ "tresd": {
+  "fps": 30,
+  "muestras": 8
+ },
+ "aviso": "Los precios son un ejemplo.",
+ "titulo": "Mi colchón nuevo no me deja dormir",
+ "premisa": "Tepalcate no duerme por lo que debe del colchón; su mamá le renta un lado de la cama y la abuela le cobra a ella.",
+ "tema": "Un colchón en abonos",
+ "cartel": {
+  "grande": "NO DUERMO",
+  "chico": "POR MI COLCHÓN NUEVO"
+ },
+ "fuentes": [
+  "200 x 40 = 8,000; 100 x 7 = 700 por semana (precios de ejemplo)"
+ ],
+ "descripcion": "¿Qué cosa debes que ya no te deja dormir? 😂 Los precios son un ejemplo.",
+ "hashtags": [
+  "#humormexicano",
+  "#mamamexicana",
+  "#comedia",
+  "#abonos",
+  "#deudas"
+ ],
+ "escenas": [
+  {
+   "bloque": "gancho",
+   "habla": "tepalcate",
+   "actua": "[exhausted, whining]",
+   "texto": "Jefa, este colchón no me deja dormir.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "susto",
+   "invitado": "mama",
+   "brazos": "abajo",
+   "claves": {
+    "dormir": "morado"
+   },
+   "tomas": [
+    {
+     "palabra": "Jefa,",
+     "cosa": "colchon",
+     "muestra": "Tepalcate y su colchón nuevo",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "mama",
+   "actua": "[sweet, worried]",
+   "texto": "¿Está duro, mi amor?",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "satisfecho",
+   "invitado": "mama",
+   "brazos": "abajo",
+   "claves": {
+    "duro": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Está",
+     "cosa": "mama",
+     "muestra": "mamá preocupada",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama"
+     ],
+     "caras": {
+      "tepalcate": "susto"
+     },
+     "poses": {
+      "mama": "mostrar"
+     }
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "tepalcate",
+   "actua": "[flat, ashamed]",
+   "texto": "No. Lo debo.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "susto",
+   "invitado": "mama",
+   "brazos": "abajo",
+   "claves": {
+    "debo": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "No.",
+     "cosa": "cochi",
+     "muestra": "Tepalcate confiesa",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ],
+   "gag": "grillos",
+   "gag_toma": {
+    "cosa": "mama",
+    "reparto": [
+     "tepalcate",
+     "mama"
+    ],
+    "poses": {
+     "mama": "cadera"
+    },
+    "caras": {
+     "mama": "desconfiado",
+     "tepalcate": "susto"
+    }
+   }
+  },
+  {
+   "bloque": "1",
+   "habla": "mama",
+   "actua": "[suddenly dry]",
+   "texto": "¿Cuánto te falta?",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "mama",
+   "brazos": "abajo",
+   "claves": {
+    "falta": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Cuánto",
+     "cosa": "mama",
+     "muestra": "mamá sospecha",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[tiny guilty voice]",
+   "texto": "Cuarenta semanas de doscientos.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "susto",
+   "invitado": "mama",
+   "brazos": "abajo",
+   "claves": {
+    "cuarenta": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Cuarenta",
+     "cosa": "colchon",
+     "muestra": "el colchón que falta pagar",
+     "plano": "hombro",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "mama",
+   "actua": "[shocked, scolding]",
+   "texto": "¡Ocho mil! ¡Por eso no duerme nadie!",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "shock",
+   "invitado": "mama",
+   "brazos": "arriba",
+   "claves": {
+    "ocho": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Ocho",
+     "cosa": "mama",
+     "muestra": "mamá se espanta",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "shock",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama"
+     ],
+     "caras": {
+      "tepalcate": "susto"
+     },
+     "poses": {
+      "mama": "arriba",
+      "tepalcate": "arriba"
+     }
+    }
+   ],
+   "cuenta": "200 x 40 = 8,000",
+   "color": "rojo",
+   "gag": "ojos_saltones",
+   "gag_palabra": "ocho"
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[childlike, pleading]",
+   "texto": "¿Puedo dormir contigo?",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "susto",
+   "invitado": "mama",
+   "brazos": "abajo",
+   "claves": {
+    "contigo": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Puedo",
+     "cosa": "cochi",
+     "muestra": "Tepalcate pone ojitos",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "mama",
+   "actua": "[sweetest voice, then businesslike]",
+   "texto": "Claro, mi vida. Cien la noche.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "satisfecho",
+   "invitado": "mama",
+   "brazos": "cadera",
+   "claves": {
+    "cien": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Claro,",
+     "cosa": "mama",
+     "muestra": "mamá sonríe",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama"
+     ],
+     "caras": {},
+     "poses": {
+      "mama": "cadera"
+     }
+    },
+    {
+     "palabra": "Cien",
+     "cosa": "mama",
+     "muestra": "mamá cobra",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "tepalcate",
+   "actua": "[outraged]",
+   "texto": "¡Setecientos por semana! ¡Mejor pago el colchón!",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "enojo",
+   "invitado": "mama",
+   "brazos": "arriba",
+   "claves": {
+    "setecientos": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Setecientos",
+     "cosa": "cochi",
+     "muestra": "Tepalcate saca la cuenta",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "enojo",
+     "luz": "dia"
+    },
+    {
+     "palabra": "¡Mejor",
+     "cosa": "colchon",
+     "muestra": "abraza su colchón",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "enojo",
+     "luz": "dia"
+    }
+   ],
+   "gag": "vapor",
+   "gag_palabra": "Setecientos"
+  },
+  {
+   "bloque": "3",
+   "habla": "mama",
+   "actua": "[proud, sweet]",
+   "texto": "¿Ya ves? Ya te dio sueño.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "satisfecho",
+   "invitado": "mama",
+   "brazos": "cadera",
+   "claves": {
+    "sueño": "morado"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Ya",
+     "cosa": "mama",
+     "muestra": "mamá orgullosa",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "abuela",
+   "actua": "[dry, unimpressed, slow]",
+   "texto": "Mija, tú me debes treinta años.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "abuela",
+   "brazos": "abajo",
+   "claves": {
+    "treinta": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Mija,",
+     "cosa": "abuela",
+     "muestra": "llega la abuela a cobrar",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama",
+      "abuela"
+     ],
+     "caras": {
+      "mama": "susto",
+      "tepalcate": "sorpresa"
+     },
+     "poses": {
+      "abuela": "mostrar"
+     },
+     "entra": "abuela"
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "mama",
+   "actua": "[panicked]",
+   "texto": "¡Mamá, yo era una bebé!",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "susto",
+   "invitado": "mama",
+   "brazos": "arriba",
+   "claves": {
+    "bebé": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Mamá,",
+     "cosa": "mama",
+     "muestra": "mamá se defiende",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "abuela",
+   "actua": "[deadpan, savoring it]",
+   "texto": "Roncabas como adulto.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "abuela",
+   "brazos": "abajo",
+   "claves": {
+    "roncabas": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Roncabas",
+     "cosa": "abuela",
+     "muestra": "la abuela remata",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ],
+   "gag": "telenovela",
+   "gag_toma": {
+    "cosa": "mama",
+    "caras": {
+     "mama": "shock"
+    }
+   }
+  }
+ ]
+}

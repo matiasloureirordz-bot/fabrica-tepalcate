@@ -171,7 +171,7 @@ VERSIÓN CORTA (manda sobre TODO lo anterior donde choque). El video dura unos 3
 - De {ajustes['corta']['tomas'][0] + 2} a 24 tomas. En las tomas donde se ven varios de la familia agrega "reparto": ["tepalcate", "mama"] y, si ayuda, "caras": {{"mama": "satisfecho"}} y "poses": {{"mama": "cadera", "tepalcate": "arriba"}} (poses: abajo, arriba, cadera, mostrar, pensar). "entra": "abuela" la hace llegar caminando.
   "cosa": "chancla" es el chanclazo de la mamá a Tepalcate. Con "television": "teles": 1 es la tele nueva y "teles": 3 una torre de tres.
 - Agrega al JSON "corta": true y "final": "seco".
-El ejemplo de abajo YA SE USÓ: copia su ritmo y su forma, nunca su situación, su comparación ni su remate.
+El ejemplo de abajo YA SE USÓ: copia su ritmo y su forma, nunca su situación, su comparación ni su remate. PROHIBIDO: "pagaste tres en uno", preguntar "¿cuántas semanas?" para llegar a la cuenta, y que la abuela cierre con algo que la mamá sigue pagando.
 """
     prompt += f"""
 TOMAS (obligatorio en todos los formatos): cada escena lleva "tomas", una lista de {"1 o 2" if formato == "comedia" else "2 a 4"} tomas que ENSEÑAN LITERAL lo que se dice.

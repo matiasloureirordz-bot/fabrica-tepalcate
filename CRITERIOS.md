@@ -94,7 +94,7 @@ Desde el 25 de diciembre el video diario es un **sketch**: Tepalcate platica con
 - **Cumbia y sonidos cómicos** hechos por código. La música se calla en los silencios.
 - La cuenta y el ticket siguen ahí, pero nadie da clase: la lección va dentro del chiste.
 
-**Versión corta (desde el 26 de diciembre, la de todos los días):** unos 30 segundos, de 55 a 95 palabras. Empieza a media pelea, tiene una sola situación
+**Versión corta (desde el 26 de diciembre, la de todos los días):** unos 30 segundos, de 55 a 85 palabras. Empieza a media pelea, tiene una sola situación
 y una sola idea de dinero dicha como chiste, y se corta en el remate: sin ticket, sin firma y sin moraleja. Las medidas están en `ajustes.yaml`, en `corta`.
 Para volver a los largos: `guion.corta: false`.
 

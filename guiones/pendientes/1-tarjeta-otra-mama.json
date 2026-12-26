@@ -1,0 +1,427 @@
+{
+ "formato": "comedia",
+ "corta": true,
+ "final": "seco",
+ "tresd": {
+  "fps": 30,
+  "muestras": 8
+ },
+ "aviso": "Los precios son un ejemplo.",
+ "titulo": "Me dieron tarjeta y ya tengo otra mamá",
+ "premisa": "Tepalcate presume que paga el mínimo de su tarjeta; su mamá descubre que casi no bajó la deuda y la abuela la remata a ella.",
+ "tema": "Una tarjeta pagando el mínimo",
+ "cartel": {
+  "grande": "PAGO EL MÍNIMO",
+  "chico": "Y MI MAMÁ SE ENTERÓ"
+ },
+ "fuentes": [
+  "1,200 - 1,100 = 100; 10,000 - 9,900 = 100; pagó 1,200, así que 1,100 fueron intereses (ejemplo)"
+ ],
+ "descripcion": "Etiqueta al que paga el mínimo y se siente rico 😂 Las cuentas son un ejemplo.",
+ "hashtags": [
+  "#humormexicano",
+  "#mamamexicana",
+  "#comedia",
+  "#tarjetadecredito",
+  "#deudas"
+ ],
+ "escenas": [
+  {
+   "bloque": "gancho",
+   "habla": "tepalcate",
+   "actua": "[ecstatic, bragging]",
+   "texto": "¡Jefa, soy rico! ¡Me dieron tarjeta!",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "satisfecho",
+   "invitado": "mama",
+   "brazos": "arriba",
+   "claves": {
+    "rico": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Jefa,",
+     "cosa": "cochi",
+     "muestra": "Tepalcate presume",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    },
+    {
+     "palabra": "¡Me",
+     "cosa": "tarjeta",
+     "muestra": "su tarjeta nueva",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "mama",
+   "actua": "[sweet, then dry]",
+   "texto": "Ay, mi rey. ¿Y cuánto debes?",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "satisfecho",
+   "invitado": "mama",
+   "brazos": "abajo",
+   "claves": {
+    "debes": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Ay,",
+     "cosa": "mama",
+     "muestra": "mamá sonríe",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama"
+     ],
+     "caras": {},
+     "poses": {
+      "mama": "cadera",
+      "tepalcate": "arriba"
+     }
+    },
+    {
+     "palabra": "¿Y",
+     "cosa": "mama",
+     "muestra": "mamá sospecha",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "tepalcate",
+   "actua": "[smug, relaxed]",
+   "texto": "Nada. Pago el mínimo.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "satisfecho",
+   "invitado": "mama",
+   "brazos": "cadera",
+   "claves": {
+    "mínimo": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "Nada.",
+     "cosa": "tarjeta",
+     "muestra": "Tepalcate y su tarjeta",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "mama",
+   "actua": "[sweet but menacing]",
+   "texto": "¿Cuánto llevas pagado?",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "mama",
+   "brazos": "abajo",
+   "claves": {
+    "pagado": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Cuánto",
+     "cosa": "mama",
+     "muestra": "mamá se acerca",
+     "plano": "al_ras",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama"
+     ],
+     "caras": {
+      "tepalcate": "susto"
+     },
+     "poses": {
+      "mama": "cadera"
+     }
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[less confident]",
+   "texto": "Mil doscientos. Y debía diez mil.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "mama",
+   "brazos": "pensar",
+   "claves": {
+    "doscientos": "verde",
+    "diez": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Mil",
+     "cosa": "cochi",
+     "muestra": "Tepalcate hace cuentas",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "mama",
+   "actua": "[slow, deadly]",
+   "texto": "¿Y ahora cuánto debes?",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "mama",
+   "brazos": "abajo",
+   "claves": {
+    "ahora": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Y",
+     "cosa": "mama",
+     "muestra": "mamá espera",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[tiny guilty voice]",
+   "texto": "Nueve mil novecientos.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "susto",
+   "invitado": "mama",
+   "brazos": "abajo",
+   "claves": {
+    "novecientos": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Nueve",
+     "cosa": "tarjeta",
+     "muestra": "la tarjeta casi no bajó",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ],
+   "gag": "grillos",
+   "gag_toma": {
+    "cosa": "mama",
+    "reparto": [
+     "tepalcate",
+     "mama"
+    ],
+    "poses": {
+     "mama": "cadera"
+    },
+    "caras": {
+     "mama": "desconfiado",
+     "tepalcate": "susto"
+    }
+   }
+  },
+  {
+   "bloque": "3",
+   "habla": "mama",
+   "actua": "[cold, fast, like an accountant]",
+   "texto": "Pagaste mil doscientos para bajar cien.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "enojo",
+   "invitado": "mama",
+   "brazos": "abajo",
+   "claves": {
+    "cien": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Pagaste",
+     "cosa": "mama",
+     "muestra": "mamá saca la cuenta",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "enojo",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama"
+     ],
+     "caras": {
+      "tepalcate": "shock"
+     },
+     "poses": {
+      "mama": "mostrar",
+      "tepalcate": "arriba"
+     }
+    }
+   ],
+   "cuenta": "1200 - 1100 = 100",
+   "color": "rojo",
+   "gag": "ojos_saltones",
+   "gag_palabra": "mil"
+  },
+  {
+   "bloque": "3",
+   "habla": "mama",
+   "actua": "[calm, cruel, sweet]",
+   "texto": "Ese banco no te prestó. Te adoptó.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "mama",
+   "brazos": "cadera",
+   "claves": {
+    "adoptó": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "Ese",
+     "cosa": "tarjeta",
+     "muestra": "la tarjeta del banco",
+     "plano": "hombro",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    },
+    {
+     "palabra": "Te",
+     "cosa": "mama",
+     "muestra": "mamá remata",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "tepalcate",
+   "actua": "[hopeful, childlike]",
+   "texto": "¿O sea que tengo otra mamá?",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "sorpresa",
+   "invitado": "mama",
+   "brazos": "arriba",
+   "claves": {
+    "otra": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "¿O",
+     "cosa": "cochi",
+     "muestra": "Tepalcate se ilusiona",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "sorpresa",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "mama",
+   "actua": "[offended, dramatic]",
+   "texto": "¡Sí! ¡Y que ésa te mantenga!",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "susto",
+   "invitado": "mama",
+   "brazos": "arriba",
+   "claves": {
+    "mantenga": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Sí!",
+     "cosa": "chancla",
+     "muestra": "chanclazo de la mamá",
+     "plano": "medio",
+     "camara": "temblor",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "abuela",
+   "actua": "[deadpan, savoring it]",
+   "texto": "Ojalá ésa sí te eduque.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "abuela",
+   "brazos": "abajo",
+   "claves": {
+    "eduque": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Ojalá",
+     "cosa": "abuela",
+     "muestra": "la abuela llega a rematar",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama",
+      "abuela"
+     ],
+     "caras": {
+      "mama": "shock",
+      "tepalcate": "risa"
+     },
+     "poses": {
+      "abuela": "mostrar"
+     },
+     "entra": "abuela"
+    }
+   ],
+   "gag": "telenovela",
+   "gag_toma": {
+    "cosa": "mama",
+    "caras": {
+     "mama": "shock"
+    }
+   }
+  }
+ ]
+}

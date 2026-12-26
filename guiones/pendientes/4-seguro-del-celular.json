@@ -1,0 +1,438 @@
+{
+ "formato": "comedia",
+ "corta": true,
+ "final": "seco",
+ "tresd": {
+  "fps": 30,
+  "muestras": 8
+ },
+ "aviso": "Los precios son un ejemplo.",
+ "titulo": "Mi abuela y el seguro de mi celular",
+ "premisa": "La abuela descubre el seguro escondido en el celular de Tepalcate, y resulta que ella se lo vendió.",
+ "tema": "Un celular a meses con seguro escondido",
+ "cartel": {
+  "grande": "¿SEGURO?",
+  "chico": "MI ABUELA REVISÓ MI RECIBO"
+ },
+ "fuentes": [
+  "150 x 24 = 3,600 (ejemplo)"
+ ],
+ "descripcion": "Revisa tu recibo: ¿tú también pagas un seguro que no pediste? 😂 Es un ejemplo.",
+ "hashtags": [
+  "#humormexicano",
+  "#abuelas",
+  "#comedia",
+  "#celular",
+  "#finanzaspersonales"
+ ],
+ "escenas": [
+  {
+   "bloque": "gancho",
+   "habla": "tepalcate",
+   "actua": "[bragging, thrilled]",
+   "texto": "¡Abuela, celular nuevo! ¡Y sin intereses!",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "satisfecho",
+   "invitado": "abuela",
+   "brazos": "arriba",
+   "claves": {
+    "intereses": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Abuela,",
+     "cosa": "celular",
+     "muestra": "Tepalcate presume su celular",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "abuela",
+   "actua": "[dry, squinting]",
+   "texto": "Qué bueno. ¿Y ese cargo de ciento cincuenta?",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "abuela",
+   "brazos": "abajo",
+   "claves": {
+    "cargo": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Qué",
+     "cosa": "abuela",
+     "muestra": "la abuela revisa",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "abuela"
+     ],
+     "caras": {},
+     "poses": {
+      "abuela": "mostrar",
+      "tepalcate": "cadera"
+     }
+    },
+    {
+     "palabra": "ciento",
+     "cosa": "recibo",
+     "muestra": "el recibo con un cargo",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "tepalcate",
+   "actua": "[casual, dismissive]",
+   "texto": "Ah, es del seguro.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "satisfecho",
+   "invitado": "abuela",
+   "brazos": "cadera",
+   "claves": {
+    "seguro": "azul"
+   },
+   "tomas": [
+    {
+     "palabra": "Ah,",
+     "cosa": "celular",
+     "muestra": "Tepalcate muy tranquilo",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "abuela",
+   "actua": "[suspicious]",
+   "texto": "¿Seguro?",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "abuela",
+   "brazos": "abajo",
+   "claves": {
+    "seguro": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Seguro?",
+     "cosa": "abuela",
+     "muestra": "la abuela duda",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[less sure]",
+   "texto": "Sí, seguro.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "abuela",
+   "brazos": "abajo",
+   "claves": {
+    "seguro": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "Sí,",
+     "cosa": "cochi",
+     "muestra": "Tepalcate empieza a dudar",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ],
+   "gag": "grillos",
+   "gag_toma": {
+    "cosa": "abuela",
+    "reparto": [
+     "tepalcate",
+     "abuela"
+    ],
+    "poses": {
+     "abuela": "abajo"
+    },
+    "caras": {
+     "abuela": "desconfiado",
+     "tepalcate": "susto"
+    }
+   }
+  },
+  {
+   "bloque": "2",
+   "habla": "abuela",
+   "actua": "[slow, deadly]",
+   "texto": "¿Y cuántos meses?",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "abuela",
+   "brazos": "abajo",
+   "claves": {
+    "meses": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Y",
+     "cosa": "abuela",
+     "muestra": "la abuela aprieta",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[tiny guilty voice]",
+   "texto": "Veinticuatro.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "susto",
+   "invitado": "abuela",
+   "brazos": "abajo",
+   "claves": {
+    "veinticuatro": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Veinticuatro.",
+     "cosa": "celular",
+     "muestra": "el celular nuevo",
+     "plano": "hombro",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "abuela",
+   "actua": "[cold, like an accountant]",
+   "texto": "Tres mil seiscientos pesos de seguro.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "enojo",
+   "invitado": "abuela",
+   "brazos": "abajo",
+   "claves": {
+    "seiscientos": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Tres",
+     "cosa": "abuela",
+     "muestra": "la abuela saca la cuenta",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "enojo",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "abuela"
+     ],
+     "caras": {
+      "tepalcate": "shock"
+     },
+     "poses": {
+      "abuela": "mostrar",
+      "tepalcate": "arriba"
+     }
+    }
+   ],
+   "cuenta": "150 x 24 = 3,600",
+   "color": "rojo",
+   "gag": "ojos_saltones",
+   "gag_palabra": "mil"
+  },
+  {
+   "bloque": "3",
+   "habla": "tepalcate",
+   "actua": "[worried]",
+   "texto": "¿Y qué cubre?",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "susto",
+   "invitado": "abuela",
+   "brazos": "arriba",
+   "claves": {
+    "cubre": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Y",
+     "cosa": "cochi",
+     "muestra": "Tepalcate se asusta",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "abuela",
+   "actua": "[deadpan]",
+   "texto": "Robo. Y ya te robaron.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "abuela",
+   "brazos": "cadera",
+   "claves": {
+    "robaron": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Robo.",
+     "cosa": "celular",
+     "muestra": "el celular asegurado",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    },
+    {
+     "palabra": "Y",
+     "cosa": "abuela",
+     "muestra": "la abuela sentencia",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "tepalcate",
+   "actua": "[suspicious, narrowing eyes]",
+   "texto": "¿Y usted cómo sabe tanto?",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "abuela",
+   "brazos": "pensar",
+   "claves": {
+    "sabe": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Y",
+     "cosa": "cochi",
+     "muestra": "Tepalcate sospecha",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "abuela"
+     ],
+     "caras": {
+      "abuela": "satisfecho"
+     },
+     "poses": {
+      "tepalcate": "pensar"
+     }
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "abuela",
+   "actua": "[sweet, unbothered]",
+   "texto": "Yo te lo vendí por teléfono.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "satisfecho",
+   "invitado": "abuela",
+   "brazos": "abajo",
+   "claves": {
+    "vendí": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Yo",
+     "cosa": "abuela",
+     "muestra": "la abuela confiesa",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ],
+   "gag": "telenovela",
+   "gag_toma": {
+    "cosa": "cochi",
+    "emocion": "shock"
+   }
+  },
+  {
+   "bloque": "remate",
+   "habla": "abuela",
+   "actua": "[cheerful call center voice]",
+   "texto": "Gracias por su preferencia, mijo.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "risa",
+   "invitado": "abuela",
+   "brazos": "arriba",
+   "claves": {
+    "preferencia": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "Gracias",
+     "cosa": "abuela",
+     "muestra": "la abuela se despide",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "risa",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "abuela"
+     ],
+     "caras": {
+      "tepalcate": "shock"
+     },
+     "poses": {
+      "abuela": "arriba",
+      "tepalcate": "abajo"
+     }
+    }
+   ]
+  }
+ ]
+}

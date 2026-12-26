@@ -324,7 +324,7 @@ def planear(guion, linea, ajustes):
         if rev:
             sfx.append((rev["ini"], "boom", 1.0))
         sfx.append((max(0.0, total - 0.45), "boom", 0.9))
-    return {"escenas": esc, "total": total, "sfx": [s for s in sfx if 0 <= s[0] < total], "tomas": tomas, "notas_tomas": notas,
+    return {"escenas": esc, "total": total, "corta": bool(guion.get("corta")), "sfx": [s for s in sfx if 0 <= s[0] < total], "tomas": tomas, "notas_tomas": notas,
             "formato": guion.get("formato"), "cartel": guion.get("cartel"), "tema": tema, "ticket": guion.get("ticket"), "ajustes": ajustes.get("animacion", {}), "cifras": cif}
 
 

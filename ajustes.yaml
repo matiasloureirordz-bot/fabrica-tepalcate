@@ -23,8 +23,8 @@ guion:
   escenas_max: 24
 
 corta:                         # medidas de los videos cortos: [mínimo, máximo]
-  segundos: [18, 38]
-  palabras: [55, 95]
+  segundos: [18, 42]
+  palabras: [55, 85]
   escenas: [10, 15]
   tomas: [14, 40]
 
