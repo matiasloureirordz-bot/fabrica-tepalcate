@@ -185,6 +185,13 @@ class Pruebas(unittest.TestCase):
         self.assertEqual(len(out["tomas"]), 2)
         self.assertTrue(out["avisos"])
 
+    def test_revision_que_truena(self):
+        with mock.patch.object(motor_ia, "revisar", side_effect=ZeroDivisionError):
+            out = motor_ia.producir(self.pedido((1,), reintentos=0), self.dir, lambda x, s, p: (self.bueno(), 5.0, 0.0))
+        self.assertEqual(out["tomas"], [])
+        self.assertIn("no se pudo revisar", out["blender"]["1"])
+        self.assertEqual(motor_ia.opciones({"motor_ia": {"reintentos": 99}})["reintentos"], len(motor_ia.SEMILLAS) - 1)
+
     # ---- después
     def test_clips_de_otro_video(self):
         motor_ia.producir(self.pedido(), self.dir, lambda x, s, p: (self.bueno(), 5.0, 0.0))

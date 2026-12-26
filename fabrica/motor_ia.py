@@ -36,7 +36,7 @@ PERSONAS = {"cochi": "tepalcate", "ojos": "tepalcate"}      # las demás persona
 def opciones(ajustes):
     m = ajustes.get("motor_ia") or {}
     return {"activo": bool(m.get("activo")), "tomas_max": int(m.get("tomas_max", 12)), "gasto_max_video": float(m.get("gasto_max_video", 0.6)),
-            "gasto_max_mes": float(m.get("gasto_max_mes", 18)), "reintentos": int(m.get("reintentos", 1)), "segundos": [float(x) for x in m.get("segundos", (0.9, 4.0))]}
+            "gasto_max_mes": float(m.get("gasto_max_mes", 18)), "reintentos": max(0, min(len(SEMILLAS) - 1, int(m.get("reintentos", 1)))), "segundos": [float(x) for x in m.get("segundos", (0.9, 4.0))]}
 
 
 def gastado_en_el_mes(hoy=None):
@@ -223,7 +223,10 @@ def producir(pedido, carpeta, animar):
         out["gasto"] = round(segundos * PRECIO, 4)
         nombre = f"toma-{x['n']:02d}-s{SEMILLAS[vuelta]}.mp4"
         (carpeta / nombre).write_bytes(clip)
-        medidas, malas = revisar(carpeta / nombre, x, pedido, carpeta)
+        try:
+            medidas, malas = revisar(carpeta / nombre, x, pedido, carpeta)
+        except Exception as ex:                               # si no se puede medir, no entra
+            medidas, malas = {}, {64: f"no se pudo revisar ({type(ex).__name__})"}
         print(f"[IA] toma {x['n'] + 1}: {tardo:.0f} s de tarjeta, {'aprobada' if not malas else 'no pasó: ' + '; '.join(malas.values())} {medidas}", flush=True)
         if not malas:
             out["blender"].pop(str(x["n"]), None)
