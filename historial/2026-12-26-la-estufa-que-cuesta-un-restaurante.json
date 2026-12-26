@@ -4,7 +4,7 @@
  "estado": "APROBADO por los supervisores",
  "duracion": 71.9,
  "voz": "google",
- "origen_guion": "modelo",
+ "origen_guion": "archivo",
  "estandares": [
   {
    "id": 4,
@@ -68,6 +68,13 @@
    "regla": "Termina con la frase de firma",
    "ok": true,
    "detalle": "Cuida el varo, que el varo no te cuida a ti."
+  },
+  {
+   "id": 59,
+   "area": "Tomas",
+   "regla": "El producto del video es uno que la fábrica sabe dibujar",
+   "ok": true,
+   "detalle": "sí"
   },
   {
    "id": 58,
@@ -175,6 +182,13 @@
    "detalle": "7 planos distintos, sin repetir seguidos"
   },
   {
+   "id": 55,
+   "area": "Tomas",
+   "regla": "El objeto del tema sale en el gancho y en 4 tomas o más",
+   "ok": true,
+   "detalle": "estufa en 4 tomas"
+  },
+  {
    "id": 43,
    "area": "Tomas",
    "regla": "80% o más de tomas enseñan literal lo que se dice",
@@ -259,71 +273,17 @@
    "detalle": "sin huecos de silencio"
   }
  ],
- "jefe": {
-  "calificacion": 7.0,
-  "bien": [
-   "El lenguaje es auténtico, el uso de 'tepalcate', 'varo' y 'chamaqueen' suena a calle en México.",
-   "El gag del 'sartén feo' es muy real y aterriza perfectamente el absurdo de la oferta.",
-   "La aritmética es impecable y se integra al diálogo sin detener el ritmo.",
-   "Se ríe de la trampa del vendedor y no de la necesidad del comprador."
-  ],
-  "mejorar": [
-   "Cambiar 'Ciento cincuenta por ciento cuatro... ¡quince mil seiscientos pesos!' por '¡A la mecha! ¡Son quince mil seiscientos por un fierro de cinco mil!' para que no parezca que está leyendo una calculadora.",
-   "Cambiar 'Cuida el varo, que el varo no te cuida a ti' por 'Mejor me espero mis ocho meses y estreno sin que me persigan los de la moto' para quitarle el tono de eslogan educativo.",
-   "Cambiar '¿Y si ahorro esos ciento cincuenta yo solito, compa?' por '¿Y si mejor los echo al cochinito de a ciento cincuenta?' para que suene menos a pregunta de examen."
-  ],
-  "cifras_dudosas": []
- },
- "vueltas_jefe": [
-  {
-   "calificacion": 7.0,
-   "bien": [
-    "El lenguaje es auténtico, el uso de 'tepalcate', 'varo' y 'chamaqueen' suena a calle en México.",
-    "El gag del 'sartén feo' es muy real y aterriza perfectamente el absurdo de la oferta.",
-    "La aritmética es impecable y se integra al diálogo sin detener el ritmo.",
-    "Se ríe de la trampa del vendedor y no de la necesidad del comprador."
-   ],
-   "mejorar": [
-    "Cambiar 'Ciento cincuenta por ciento cuatro... ¡quince mil seiscientos pesos!' por '¡A la mecha! ¡Son quince mil seiscientos por un fierro de cinco mil!' para que no parezca que está leyendo una calculadora.",
-    "Cambiar 'Cuida el varo, que el varo no te cuida a ti' por 'Mejor me espero mis ocho meses y estreno sin que me persigan los de la moto' para quitarle el tono de eslogan educativo.",
-    "Cambiar '¿Y si ahorro esos ciento cincuenta yo solito, compa?' por '¿Y si mejor los echo al cochinito de a ciento cincuenta?' para que suene menos a pregunta de examen."
-   ],
-   "cifras_dudosas": []
-  }
- ],
+ "jefe": null,
+ "vueltas_jefe": [],
  "notas_numeros": [],
  "notas_tomas": [],
- "minutos_render": 1.1,
+ "minutos_render": 1.0,
  "bitacora": [
   {
    "etapa": "Guion",
    "supervisor": "Supervisor de guion",
-   "aprobado": false,
-   "fallas": [
-    "170 a 200 palabras: 204 palabras"
-   ]
-  },
-  {
-   "etapa": "Guion (versión 2)",
-   "supervisor": "Supervisor de guion",
    "aprobado": true,
    "fallas": []
-  },
-  {
-   "etapa": "Guion (versión 3)",
-   "supervisor": "Supervisor de guion",
-   "aprobado": false,
-   "fallas": [
-    "170 a 200 palabras: 201 palabras"
-   ]
-  },
-  {
-   "etapa": "Guion (versión 4)",
-   "supervisor": "Supervisor de guion",
-   "aprobado": false,
-   "fallas": [
-    "Incluye el ticket La cuenta del Tepalcate: contado 10000 / abonos 10000"
-   ]
   },
   {
    "etapa": "Voz",
