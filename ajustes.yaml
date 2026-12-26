@@ -63,6 +63,14 @@ imagen:
     ancho: 1080                # tamaño real del video; en una sola computadora pon 540 y calidad 8 para que no tarde horas
     usar_tarjeta_grafica: true # si la máquina tiene, la usa
 
+motor_ia:                      # LTX-2.5 anima a los personajes; Blender hace cifras, letreros y gags (necesita la llave de Modal)
+  activo: false                # true = todos los días; false = todo en Blender, como siempre
+  tomas_max: 12                # cuántas tomas de cada video puede hacer la IA
+  segundos: [0.9, 4.0]         # solo tomas de este largo; más largas, la cara empieza a cambiar
+  gasto_max_video: 0.60        # dólares del crédito gratis de Modal por video; al llegar, sigue Blender
+  gasto_max_mes: 18            # de los 30 dólares gratis que da Modal cada mes
+  reintentos: 1                # si el supervisor rechaza un clip, cuántas veces más se intenta
+
 tomas:                         # cada frase se parte en tomas cortas que enseñan lo que se dice
   duracion_min: 1.2            # segundos; más corto se junta con la siguiente
   duracion_max: 2.2            # más largo se parte en dos (con otro plano)

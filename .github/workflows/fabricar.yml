@@ -25,18 +25,28 @@ on:
         description: "Prueba rápida en 2D (3 minutos) para revisar guion y voz sin esperar el 3D"
         type: boolean
         default: false
+      motor_ia:
+        description: "Tomas con IA: vacío = lo que diga ajustes.yaml; también: si, no"
+        required: false
+        default: ""
+      clips:
+        description: "Etiqueta de una Entrega para usar los clips de IA que ya se hicieron (con la misma voz y guion)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
 
 # El 3D se hace en tres pasos: "fabricar" escribe el guion y graba la voz, "dibujar" reparte los cuadros
 # entre 20 máquinas y "montar" arma el video. El 2D sale completo en el primer paso.
+# Si motor_ia está prendido, "animar" hace antes las tomas de personajes con IA. Si falla, "dibujar" las hace como siempre.
 jobs:
   fabricar:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     outputs:
       listo: ${{ steps.producir.outputs.listo }}
+      ia: ${{ steps.modo.outputs.ia }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -56,12 +66,19 @@ jobs:
         id: modo
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MODAL: ${{ secrets.MODAL_TOKEN_ID }}
+          MOTOR_IA: ${{ inputs.motor_ia }}
+          CLIPS: ${{ inputs.clips }}
         run: |
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import os, yaml
           a = yaml.safe_load(open("ajustes.yaml", encoding="utf-8"))
           # sin la llave de Google no hay guionista: el video diario no se hace para no gastar minutos
           print("auto=" + str(bool(a["control"]["modo_automatico"]) and bool(os.environ.get("GEMINI_API_KEY"))).lower())
+          # las tomas con IA necesitan estar prendidas y tener la llave de Modal (o clips ya hechos)
+          pide = os.environ["MOTOR_IA"].strip().lower()
+          quiere = pide in ("si", "sí") or (pide != "no" and bool(a.get("motor_ia", {}).get("activo")))
+          print("ia=" + str(bool(os.environ["CLIPS"]) or (quiere and bool(os.environ["MODAL"]))).lower())
           PY
       - name: Producir
         id: producir
@@ -112,9 +129,58 @@ jobs:
         if: steps.producir.outputs.codigo != '0' && steps.producir.outputs.codigo != ''
         run: exit 1
 
-  dibujar:
+  animar:
     needs: fabricar
-    if: needs.fabricar.outputs.listo == 'true'
+    if: needs.fabricar.outputs.listo == 'true' && needs.fabricar.outputs.ia == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    continue-on-error: true              # si la IA falla, el video sale todo en Blender
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q -r requirements.txt modal
+      - uses: actions/download-artifact@v4
+        with:
+          name: trabajo
+          path: trabajo
+      - name: Usar clips ya hechos
+        if: inputs.clips != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLIPS: ${{ inputs.clips }}
+        run: |
+          gh release download "$CLIPS" -p clips-ia.zip && unzip -q clips-ia.zip -d ia
+          python -m fabrica.motor_ia usar trabajo ia
+      - name: Escoger las tomas y dibujar sus fotos
+        if: inputs.clips == ''
+        run: python -W ignore -m fabrica.motor_ia claves trabajo ia
+      - name: Animar con LTX en Modal
+        if: inputs.clips == ''
+        timeout-minutes: 30
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+        run: bash .github/scripts/animar.sh ia/pedido.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ia
+          path: |
+            ia/ia.json
+            ia/*.mp4
+          if-no-files-found: ignore
+          compression-level: 0
+          retention-days: 7
+
+  dibujar:
+    needs: [fabricar, animar]
+    if: always() && needs.fabricar.outputs.listo == 'true' && !cancelled()
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
@@ -134,8 +200,14 @@ jobs:
         with:
           name: trabajo
           path: trabajo
+      - uses: actions/download-artifact@v4
+        if: needs.fabricar.outputs.ia == 'true'
+        continue-on-error: true
+        with:
+          name: ia
+          path: ia
       - name: Dibujar la parte ${{ matrix.parte }}
-        run: python -W ignore -m fabrica.tresd trabajo/plan.json cuadros ${{ matrix.parte }}/20
+        run: python -W ignore -m fabrica.tresd trabajo/plan.json cuadros ${{ matrix.parte }}/20 --sin ia/ia.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -173,12 +245,18 @@ jobs:
           pattern: cuadros-*
           path: cuadros
           merge-multiple: true
+      - uses: actions/download-artifact@v4
+        if: needs.fabricar.outputs.ia == 'true'
+        continue-on-error: true
+        with:
+          name: ia
+          path: ia
       - name: Armar el video
         id: producir
         run: |
           set +e
           echo "cuadros dibujados: $(ls cuadros/[0-9]*.png | wc -l)"
-          python -m fabrica.fabricar --continuar trabajo --cuadros cuadros
+          python -m fabrica.fabricar --continuar trabajo --cuadros cuadros --ia ia
           echo "codigo=$?" >> "$GITHUB_OUTPUT"
           echo "carpeta=$(ls -d salida/*/ | head -1)" >> "$GITHUB_OUTPUT"
           cat salida/*/informe.md >> "$GITHUB_STEP_SUMMARY"

@@ -2,7 +2,7 @@
 import argparse, datetime, json, os, re, shutil, subprocess, sys, tempfile, time, unicodedata
 from pathlib import Path
 import yaml
-from . import comedia, voz, subtitulos, animacion, supervisores, modelo, encuadre, graficos, numeros
+from . import comedia, voz, subtitulos, animacion, supervisores, modelo, encuadre, graficos, motor_ia, numeros
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -110,6 +110,7 @@ def main():
     ap.add_argument("--cuadros", help="carpeta donde guardar los cuadros 3D (permite retomar un video a medias)")
     ap.add_argument("--preparar", help="escribe el guion, graba la voz y deja el plan en esta carpeta, sin dibujar (para repartir el 3D)")
     ap.add_argument("--continuar", help="arma el video con lo que dejó --preparar en esta carpeta")
+    ap.add_argument("--ia", help="carpeta con ia.json y los clips que hizo la IA (motor_ia.py); lo que no esté ahí lo dibuja Blender")
     a = ap.parse_args()
     previo = None
     if a.continuar:
@@ -171,7 +172,7 @@ def main():
         for n in ("voz.flac", "tiempos.json"):
             shutil.copy(Path(a.voz) / n, carpeta / n)
     video, modo_voz, duracion = None, "", 0
-    notas_tomas, minutos_render = [], 0
+    notas_tomas, minutos_render, ia = [], 0, None
 
     estado_guion = {"origen": origen, "jefe": jefe, "vueltas_jefe": vueltas_jefe, "notas_numeros": notas_numeros, "aprobado": aprobado,
                     "resultados": list(resultados), "bitacora": list(bitacora), "carpeta": carpeta.name}
@@ -240,9 +241,15 @@ def main():
                     shutil.copy(dir3 / "plan.json", sale / "plan.json")
                     for n in ("guion.json", "voz.flac", "tiempos.json"):
                         shutil.copy((Path(a.voz) if a.voz and n != "guion.json" else carpeta) / n, sale / n)
+                    # la voz como queda en el video, ya con sus silencios: es la que oye la IA para mover la boca
+                    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(audio), str(sale / "voz-montada.flac")], check=True)
                     (sale / "estado.json").write_text(json.dumps({**estado_guion, "voz": modo_voz}, ensure_ascii=False), encoding="utf-8")
                     print(f"[preparar] listo para dibujar {round(plan['total'] * plan['tresd']['fps'])} cuadros: {sale}")
                     return
+                if a.ia:
+                    ia = motor_ia.leer(a.ia, plan)
+                    if ia:
+                        motor_ia.poner(a.ia, dir3, ia)
                 prueba = int(os.environ.get("FABRICA_3D_PRUEBA") or 0)      # solo medir: dibuja unos cuadros y termina
                 orden = [sys.executable, "-W", "ignore", "-m", "fabrica.tresd", str(dir3 / "plan.json"), str(dir3)]
                 if prueba:
@@ -272,6 +279,8 @@ def main():
             minutos_render = (datetime.datetime.now() - t_render).total_seconds() / 60
             res, duracion = supervisores.montaje(video, ajustes, estandares, conteo3d)
             res += supervisores.sin_silencio(video, estandares)
+            if ia:
+                res += supervisores.clips_ia(ia, estandares)
             aprobado &= etapa("Montaje", "Supervisor de montaje", res)
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", "1.2", "-i", str(video), "-frames:v", "1",
                             str(carpeta / "portada.jpg")])
@@ -288,6 +297,7 @@ def main():
         avisos.append(f"Formato {g.get('formato')}: los datos los escribió el modelo y nadie los ha verificado. Revisa las fuentes antes de publicar.")
     if modo_voz == "simulada":
         avisos.append("Voz simulada (sin sonido): este video solo sirve para revisar imagen y subtítulos.")
+    avisos += (ia or {}).get("avisos", [])
     informe = [f"# {g['titulo']}", "", f"**Estado:** {estado}. {pasan} de {len(resultados)} estándares pasan.",
                f"**Duración:** {duracion:.1f} s. **Voz:** {modo_voz or 'no generada'}. **Guion:** {origen}.", ""]
     informe.append(f"**Tiempo de dibujo y montaje:** {minutos_render:.1f} min.")
@@ -304,12 +314,14 @@ def main():
         informe += ["## Cifras que no coincidían con la voz (ya corregidas)", ""] + [f"- {x}" for x in notas_numeros] + [""]
     if notas_tomas:
         informe += ["## Cambios del director de tomas", ""] + [f"- {x}" for x in notas_tomas] + [""]
+    if ia:
+        informe += motor_ia.informe(ia, plan)
     informe += ["## Bitácora", ""]
     informe += [f"- {b['etapa']}: {'aprobado' if b['aprobado'] else 'rechazado'} por {b['supervisor']}" for b in bitacora]
     (carpeta / "informe.md").write_text("\n".join(informe) + "\n", encoding="utf-8")
     registro = {"fecha": hoy, "titulo": g["titulo"], "estado": estado, "duracion": round(duracion, 1), "voz": modo_voz,
                 "origen_guion": origen, "estandares": resultados, "jefe": jefe, "vueltas_jefe": vueltas_jefe, "notas_numeros": notas_numeros, "notas_tomas": notas_tomas,
-                "minutos_render": round(minutos_render, 1), "bitacora": bitacora, "avisos": avisos,
+                "motor_ia": motor_ia.resumen(ia), "minutos_render": round(minutos_render, 1), "bitacora": bitacora, "avisos": avisos,
                 "ajustes": ajustes, "carpeta": carpeta.name}
     (carpeta / "informe.json").write_text(json.dumps(registro, ensure_ascii=False, indent=1), encoding="utf-8")
     hist = RAIZ / "historial"; hist.mkdir(exist_ok=True)

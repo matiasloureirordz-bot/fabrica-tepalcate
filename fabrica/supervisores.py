@@ -261,3 +261,20 @@ def sin_silencio(video, estandares):
                        capture_output=True, text=True)
     n = len(re.findall(r"silence_start", p.stderr))
     return [_res(r["sin_silencio_total"], n == 0, "sin huecos de silencio" if n == 0 else f"{n} huecos de silencio total")]
+
+
+def clips_ia(ia, estandares):
+    """Estándares 60 a 65: las tomas que hizo la IA. Los clips se miden y se miran en motor_ia.py; el que no pasó ya no está en el video."""
+    r, out = _reglas(estandares), []
+    n = len(ia["tomas"])
+    fuera = [str(x["n"] + 1) for x in ia["rechazadas"]]
+    nota = f"{n} tomas de IA en el video" + (f"; regresaron a Blender: {', '.join(fuera)}" if fuera else "")
+    peor = lambda k, f: f(v) if (v := [t["medidas"][k] for t in ia["tomas"] if t["medidas"].get(k) is not None]) else None
+    detalle = {"ia_identidad": f"parecido de color mínimo {peor('color', min)}", "ia_movimiento": f"lo más quieto: {peor('quieto', max)} s", "ia_boca": f"movimiento mínimo de boca {peor('boca', min)}",
+               "ia_sin_letras": "revisadas por Gemini" if ia.get("gemini") else "SIN revisar: Gemini no contestó", "ia_medidas": nota}
+    for clave, texto in detalle.items():
+        if clave in r:
+            out.append(_res(r[clave], True, texto if n else "ninguna toma de IA quedó en el video"))
+    if "ia_gasto" in r:
+        out.append(_res(r["ia_gasto"], ia["gasto"] <= ia["tope"] * 1.25 + 0.05, f"{ia['gasto']:.2f} de {ia['tope']:.2f} dólares de crédito"))
+    return out

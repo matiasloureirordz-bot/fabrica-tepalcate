@@ -2595,18 +2595,58 @@ def ensayar(M):
     return out
 
 
+def cuadros_de(plan, tk):
+    """Números del primer y del último cuadro de una toma, contados igual que toma_en."""
+    fps = int(plan.get("tresd", {}).get("fps", 12))
+    total = round(plan["total"] * fps)
+    suyos = [n for n in range(max(0, int(tk["ini"] * fps) - 2), min(total, int(tk["fin"] * fps) + 3)) if (toma_en(plan, n / fps)[0] or {}).get("n") == tk["n"]]
+    return suyos[0], suyos[-1]
+
+
+def dibujar_claves(plan, carpeta, escoger):
+    """Dibuja el primer y el último cuadro de las tomas que "escoger" elija después de ver el ensayo.
+    Son las fotos entre las que actúa la IA (motor_ia.py). El letrero del lugar se quita: la IA deforma las letras."""
+    carpeta = Path(carpeta)
+    carpeta.mkdir(parents=True, exist_ok=True)
+    M = construir(plan, carpeta)
+    cajas = ensayar(M)
+    fps, sc, out = int(plan["tresd"]["fps"]), bpy.context.scene, []
+    for tk in escoger(cajas):
+        a, b = cuadros_de(plan, tk)
+        M["aj"][tk["n"]]["letrero"] = None
+        fotos = []
+        for cual, n in (("primera", a), ("ultima", b)):
+            foto = carpeta / f"toma-{tk['n']:02d}-{cual}.png"
+            if not foto.exists():
+                poner(M, n / fps)
+                sc.render.filepath = str(foto)
+                bpy.ops.render.render(write_still=True)
+            fotos.append(foto.name)
+        out.append({"n": tk["n"], "cuadros": [a, b], "fotos": fotos})
+        print(f"[3D] fotos de la toma {tk['n'] + 1}: cuadros {a} y {b}", flush=True)
+    return out, cajas
+
+
 def main():
     plan = json.load(open(sys.argv[1], encoding="utf-8"))
     carpeta = Path(sys.argv[2])
     carpeta.mkdir(parents=True, exist_ok=True)
     fps = int(plan.get("tresd", {}).get("fps", 12))
     total = round(plan["total"] * fps)
+    de_la_ia = set()                          # --sin lista.json: cuadros que ya hizo la IA; aquí no se dibujan
+    if "--sin" in sys.argv:
+        k = sys.argv.index("--sin")
+        lista = Path(sys.argv[k + 1])
+        del sys.argv[k:k + 2]
+        if lista.exists():
+            for x in json.loads(lista.read_text(encoding="utf-8")).get("tomas", []):
+                de_la_ia |= set(range(x["cuadros"][0], x["cuadros"][1] + 1))
     parte = [int(x) for x in sys.argv.pop(3).split("/")] if len(sys.argv) > 3 and "/" in sys.argv[3] else None
     a = int(sys.argv[3]) if len(sys.argv) > 3 else 0
     b = int(sys.argv[4]) if len(sys.argv) > 4 else total
     sueltos = [int(x) for x in sys.argv[5].split(",")] if len(sys.argv) > 5 else None
     if parte:                                 # salteados, para que a todas las máquinas les toque trabajo parecido
-        sueltos = list(range(parte[0], total, parte[1]))
+        sueltos = [n for n in range(total) if n not in de_la_ia][parte[0]::parte[1]]
     pendientes = [n for n in (sueltos or range(a, min(b, total))) if not (carpeta / f"{n:05d}.png").exists()]
     if not pendientes and (carpeta / "cajas.json").exists():
         return
