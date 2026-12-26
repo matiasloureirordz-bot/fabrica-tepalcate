@@ -251,7 +251,7 @@ def _rechazar(out, x, razon, clip=None, medidas=None):
 
 
 # ------------------------------------------------------------------ supervisor de clips (reglas 60 a 64)
-LIMITES = {"extremos": 14.0, "color": 0.72, "quieto": 0.75, "salto": 7.0, "boca": 1.5}
+LIMITES = {"extremos": 14.0, "color": 0.88, "quieto": 0.75, "salto": 7.0, "boca": 1.5}
 
 
 def _leer(clip, w=CH, h=AL):
