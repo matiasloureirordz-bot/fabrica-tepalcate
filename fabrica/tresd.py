@@ -2647,7 +2647,7 @@ def main():
     sueltos = [int(x) for x in sys.argv[5].split(",")] if len(sys.argv) > 5 else None
     if parte:                                 # salteados, para que a todas las máquinas les toque trabajo parecido
         sueltos = [n for n in range(total) if n not in de_la_ia][parte[0]::parte[1]]
-    pendientes = [n for n in (sueltos or range(a, min(b, total))) if not (carpeta / f"{n:05d}.png").exists()]
+    pendientes = [n for n in (range(a, min(b, total)) if sueltos is None else sueltos) if not (carpeta / f"{n:05d}.png").exists()]
     if not pendientes and (carpeta / "cajas.json").exists():
         return
     M = construir(plan, carpeta)

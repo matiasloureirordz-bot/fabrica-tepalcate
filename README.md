@@ -79,3 +79,15 @@ En la nube el video diario en 3D (1080 x 1920) se hace en tres pasos: `fabricar`
 (`--preparar trabajo`), `dibujar` reparte los cuadros entre 20 máquinas (`python -m fabrica.tresd plan.json cuadros 3/20`)
 y `montar` arma el video (`--continuar trabajo --cuadros cuadros`). Si una máquina falla, el último paso dibuja lo que faltó.
 Solo conviene con el repositorio público, porque ahí las máquinas son gratis; en privado el diario sale en 2D.
+
+## Tomas con IA (LTX-2.5 en Modal)
+
+Con `motor_ia.activo: true` y el secreto `MODAL_TOKEN_ID` (y `MODAL_TOKEN_SECRET`), la nube agrega el paso `animar` entre `fabricar` y `dibujar`:
+
+1. `python -m fabrica.motor_ia claves trabajo ia` ensaya las tomas, escoge las de personajes sin letras y dibuja su primera y su última foto.
+2. `fabrica/ltx_modal.py` anima entre las dos fotos en una tarjeta gráfica rentada por segundo, oyendo `voz-montada.flac`. Los pesos del modelo viven en el disco `ltx-2-5` de Modal.
+3. `motor_ia.producir` mide cada clip (límites en `motor_ia.LIMITES`), reintenta los malos, cuida el gasto y escribe `ia/ia.json`.
+4. `dibujar` se salta los cuadros que ya hizo la IA (`--sin ia/ia.json`) y `montar` junta todo (`--ia ia`). Lo que falte lo dibuja Blender.
+
+Al lanzar a mano: `motor_ia` = `si` o `no` manda sobre los ajustes, y `clips` = etiqueta de una Entrega reutiliza su `clips-ia.zip` sin volver a pagar (con la misma voz y guion).
+Pruebas sin gastar: `python -m unittest pruebas/probar_motor_ia.py`.
