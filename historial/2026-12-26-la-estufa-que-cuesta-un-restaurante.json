@@ -116,14 +116,7 @@
    "area": "Subtítulos",
    "regla": "Entre 55 y 75% de la altura",
    "ok": true,
-   "detalle": "altura 0.58"
-  },
-  {
-   "id": 35,
-   "area": "Imagen 3D",
-   "regla": "Video en 3D con texturas (Blender)",
-   "ok": true,
-   "detalle": "estilo 3d"
+   "detalle": "altura 0.66"
   },
   {
    "id": 37,
@@ -245,13 +238,6 @@
    "detalle": "nadie cortado por la orilla"
   },
   {
-   "id": 36,
-   "area": "Imagen 3D",
-   "regla": "Todos los cuadros 3D quedaron dibujados",
-   "ok": true,
-   "detalle": "863 de 863 cuadros"
-  },
-  {
    "id": 29,
    "area": "Formato",
    "regla": "1080 x 1920 vertical",
@@ -277,7 +263,7 @@
  "vueltas_jefe": [],
  "notas_numeros": [],
  "notas_tomas": [],
- "minutos_render": 1.0,
+ "minutos_render": 2.1,
  "bitacora": [
   {
    "etapa": "Guion",
@@ -361,7 +347,7 @@
    "color_contorno": "#000000",
    "grosor_contorno": 10,
    "tamano": 112,
-   "altura": 0.58,
+   "altura": 0.66,
    "altura_2d": 0.66,
    "mayusculas": false
   },
@@ -372,7 +358,7 @@
    "segundos_por_escena_min": 2.0,
    "segundos_por_escena_max": 4.0,
    "zoom": 0.1,
-   "estilo": "3d",
+   "estilo": "2d",
    "tres_d": {
     "cuadros_por_segundo": 12,
     "calidad": 16,
