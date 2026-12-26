@@ -54,6 +54,9 @@ def guion(g, ajustes, estandares):
     if "firma_final" in r:
         ok = _norm(esc[-1]["texto"]) == _norm(ajustes["personaje"]["firma"])
         out.append(_res(r["firma_final"], ok, esc[-1]["texto"]))
+    if "producto_con_dibujo" in r:
+        falta = tomas_mod.producto_sin_dibujo(g)
+        out.append(_res(r["producto_con_dibujo"], not falta, "sí" if not falta else f'"{falta}" no se sabe dibujar; cambia el producto por uno de estos: {tomas_mod.productos()}'))
     if "sketch" in r and comedia.es(g):
         v = r["sketch"]["valor"]
         otras = sum(comedia.quien(e) != "tepalcate" for e in esc)

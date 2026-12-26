@@ -34,6 +34,7 @@ BIBLIOTECA = {
     "television":     ("televisión", "tele television pantalla", "golpe"),
     "refrigerador":   ("refrigerador", "refri refrigerador nevera", "golpe"),
     "lavadora":       ("lavadora", "lavadora lavar ropa", "golpe"),
+    "estufa":         ("estufa con horno", "estufa horno parrilla quemador quemadores cocinar", "golpe"),
     "colchon":        ("colchón", "colchon cama dormir", "golpe"),
     "moto":           ("moto", "moto motocicleta", "golpe"),
     "puerta":         ("puerta que se abre", "puerta entrar salir tocar", "puerta"),
@@ -59,12 +60,15 @@ BIBLIOTECA = {
 }
 INVITADOS = ("vendedor", "cobrador", "tia", "mama", "vecino")
 PARTES_COCHI = ("pezuna", "ojos", "ranura", "lagrima")
-GRANDES = ("television", "refrigerador", "lavadora", "colchon", "moto", "puerta", "monton_recibos", "monton_monedas", "monton_cajas")
+GRANDES = ("television", "refrigerador", "lavadora", "estufa", "colchon", "moto", "puerta", "monton_recibos", "monton_monedas", "monton_cajas")
 # De qué trata el video: palabras del ticket o del título → la cosa que se tiene que ver
-TEMAS = (("television", "tele teles television televisor pantalla pantallas"), ("refrigerador", "refri refrigerador nevera"), ("lavadora", "lavadora lavadoras"),
+TEMAS = (("television", "tele teles television televisor pantalla pantallas"), ("refrigerador", "refri refrigerador nevera"), ("lavadora", "lavadora lavadoras"), ("estufa", "estufa estufas"),
          ("colchon", "colchon colchones cama"), ("moto", "moto motos motocicleta"), ("laptop", "laptop computadora compu"),
          ("celular", "celular celulares telefono iphone"), ("tarjeta", "tarjeta tarjetas"),
          ("billetes", "prestamo prestamos aguinaldo dinero efectivo tanda empeno deuda deudas"))
+# Productos que se venden en abonos y que el motor todavía no sabe dibujar: enseñar otra cosa en su lugar confunde (regla 59)
+SIN_DIBUJO = ("microondas licuadora sala sillon comedor ropero closet bici bicicleta consola videojuego videojuegos audifonos bocina tenis zapatos "
+              "carro coche auto camioneta clima minisplit ventilador plancha aspiradora boiler calentador tinaco freidora cafetera anillo joya").split()
 CON_LETRAS = ("recibo", "etiqueta", "laptop", "celular", "reloj")         # en 2D, las cosas que llevan algo que leer
 TEMA_MINIMO = 4                   # en cuántas tomas sale, por lo menos, el objeto del tema
 PALABRAS_EMOCION = ("miedo", "terror", "susto", "asust", "espant", "coraje", "enoj", "rabia", "nocreia", "podiacreer",
@@ -119,6 +123,17 @@ def objeto_del_tema(guion):
                 if w in claves.split():
                     return cosa
     return None
+
+
+def producto_sin_dibujo(guion):
+    """El producto del ticket, si es de los que el motor no sabe dibujar; si no, None."""
+    if objeto_del_tema(guion):
+        return None
+    return next((w for w in normal((guion.get("ticket") or {}).get("concepto") or "").split() if w in SIN_DIBUJO), None)
+
+
+def productos():
+    return ", ".join(c for c, _ in TEMAS if c not in ("tarjeta", "billetes"))
 
 
 def _nombra(texto, tema):

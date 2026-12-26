@@ -66,7 +66,7 @@ Cada frase se parte en **tomas** cortas que enseñan literal lo que se dice (si 
 - Las palabras de emoción (miedo, coraje, no lo podía creer) siempre en primer plano de la cara de Tepalcate.
 - La cámara siempre se mueve: acercar, alejar, paneo, seguir, temblor (miedo) o ladeada (tensión).
 - Luz según la parte: día, cálida para recuerdos, noche, roja de tensión (crece en la escalada) y blanca en la revelación.
-- La biblioteca tiene reloj, calendario, recibo, tarjeta, billetes, monedas, celular, sobre, llave, candado, etiqueta, calculadora, tele, refri, colchón, moto, puerta, montones de recibos, monedas y cajas, partes de Tepalcate (pezuña, ojos, ranura, lágrima) e invitados (vendedor, cobrador, tía, mamá, vecino). Si el guion pide algo que no existe, se usa lo más parecido y el informe lo anota.
+- La biblioteca tiene reloj, calendario, recibo, tarjeta, billetes, monedas, celular, sobre, llave, candado, etiqueta, calculadora, tele, refri, lavadora, estufa, colchón, moto, puerta, montones de recibos, monedas y cajas, partes de Tepalcate (pezuña, ojos, ranura, lágrima) e invitados (vendedor, cobrador, tía, mamá, vecino). Si el guion pide algo que no existe, se usa lo más parecido y el informe lo anota; pero el producto del que trata el video tiene que ser uno que sí exista (regla 59).
 
 **Encuadre** (reglas 51 a 53, 56 y 57): antes de dibujar, la fábrica ensaya cada toma y corrige lo que estorbe.
 - En 2D cada toma se arma para que todo quepa: Tepalcate completo de un lado y la cosa del otro, los dos parados en el mismo piso;

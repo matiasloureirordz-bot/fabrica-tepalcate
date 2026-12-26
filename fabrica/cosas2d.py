@@ -217,6 +217,25 @@ def lavadora(p, texto):
         p.bola(x - r, y - r, x + r, y + r, (235, 248, 255), 2)
 
 
+def estufa(p, texto):
+    for x in (74, 226):
+        p.caja(x, 288, x + 20, 304, (60, 64, 74), 2, 0)
+    p.caja(56, 20, 264, 70, (226, 233, 240), 8)                  # respaldo
+    for x0, x1 in ((72, 142), (178, 248)):                       # parrillas y sus llamas
+        for x in (x0 + 14, x0 + 34, x0 + 54):
+            p.forma([(x - 8, 74), (x, 48), (x + 8, 74)], (70, 150, 240), 2)
+        p.caja(x0, 70, x1, 80, (60, 64, 74), 2, 0)
+    p.caja(46, 78, 274, 294, (232, 237, 243), 14)
+    p.raya([(50, 126), (270, 126)], None, 5)
+    for x in (72, 112, 152, 192, 232):                           # perillas
+        p.bola(x - 5, 90, x + 21, 116, (60, 64, 74), 3)
+        p.raya([(x + 8, 103), (x + 8, 94)], (255, 255, 255), 3)
+    p.caja(78, 140, 242, 152, (120, 128, 142), 6, 4)             # jaladera del horno
+    p.caja(76, 168, 244, 264, (70, 60, 66), 12, 5)
+    p.caja(92, 184, 228, 250, (250, 165, 70), 8, 0)              # horno prendido
+    p.raya([(92, 222), (228, 222)], (110, 70, 50), 4)
+
+
 def colchon(p, texto):
     p.forma([(60, 112), (306, 112), (266, 206), (14, 206)], (250, 250, 255))
     p.caja(14, 200, 268, 270, (214, 222, 246), 14)
@@ -297,7 +316,7 @@ def pezuna(p, texto):
     p.raya([(140, 114), (136, 160)], None, 4)
 
 
-DIBUJOS = {f.__name__: f for f in (billetes, calculadora, calendario, monedas, recibo, tarjeta, laptop, celular, sobre, llave, candado, etiqueta, refrigerador, lavadora,
+DIBUJOS = {f.__name__: f for f in (billetes, calculadora, calendario, monedas, recibo, tarjeta, laptop, celular, sobre, llave, candado, etiqueta, refrigerador, lavadora, estufa,
                                    colchon, moto, puerta, monton_recibos, monton_monedas, monton_cajas, pezuna)}
 
 

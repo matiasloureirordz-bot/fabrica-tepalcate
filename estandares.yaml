@@ -45,5 +45,6 @@
 # Composición (25 dic 2026)
 - {id: 56, area: Encuadre,   regla: "Tepalcate y los invitados salen completos en los planos abiertos", clave: personajes_completos, valor: 0, activo: true}
 - {id: 57, area: Tomas,      regla: "Ninguna toma se pasa a la frase siguiente",    clave: toma_en_su_frase,   valor: true, activo: true}
+- {id: 59, area: Tomas,      regla: "El producto del video es uno que la fábrica sabe dibujar", clave: producto_con_dibujo, valor: true, activo: true}
 # Comedia (25 dic 2026): Tepalcate y un invitado que contesta
 - {id: 58, area: Comedia,    regla: "Sketch de dos voces con 4 gags distintos o más", clave: sketch, valor: {frases_invitado: 6, gags: 4, gags_max: 8}, activo: true}

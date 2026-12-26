@@ -1745,6 +1745,32 @@ def _cosa_lavadora():
     return _grupo("lavadora", hacer)
 
 
+def _cosa_estufa():
+    def hacer():
+        blanco, metal, negro = mat((238, 241, 245), "liso", 0.2), mat((170, 176, 188), "metal"), mat((40, 42, 48), "liso", 0.3)
+        cubo((0, 0, 0.74), (0.64, 0.5, 0.74), blanco, 0.07)
+        cubo((0, 0, 1.49), (0.62, 0.48, 0.02), negro, 0.01)
+        cubo((0, 0.45, 1.68), (0.64, 0.05, 0.2), blanco, 0.04)                                 # respaldo
+        for x in (-0.3, 0.3):
+            for y in (-0.22, 0.2):
+                toro((x, y, 1.56), 0.17, 0.022, metal)
+                cilindro((x, y, 1.53), 0.07, 0.05, metal)
+                for k in range(8):                                                             # llamas azules
+                    a = k * math.pi / 4
+                    esfera((x + 0.115 * math.cos(a), y + 0.115 * math.sin(a), 1.6), (0.026, 0.026, 0.065), mat((60, 140, 255), "liso", 0.1), 8)
+        acostado = (math.pi / 2, 0, 0)
+        for x in (-0.46, -0.23, 0.0, 0.23, 0.46):
+            cilindro((x, -0.53, 1.31), 0.07, 0.08, negro, acostado)
+            cubo((x, -0.575, 1.335), (0.01, 0.006, 0.03), mat((245, 245, 245)), 0.0)
+        cubo((0, -0.505, 1.17), (0.6, 0.01, 0.01), metal, 0.0)
+        cubo((0, -0.57, 1.05), (0.44, 0.03, 0.03), metal, 0.02)                                # jaladera del horno
+        cubo((0, -0.5, 0.58), (0.48, 0.03, 0.34), negro, 0.05)
+        cubo((0, -0.53, 0.58), (0.4, 0.012, 0.26), mat((255, 160, 60), "liso", 0.15), 0.03)    # horno prendido
+        for z in (0.5, 0.66):
+            cubo((0, -0.545, z), (0.39, 0.006, 0.01), mat((120, 70, 40), "metal"), 0.0)
+    return _grupo("estufa", hacer)
+
+
 def _cosa_colchon():
     def hacer():
         tela = mat((235, 235, 250), "tela")
@@ -1842,7 +1868,7 @@ def hacer_biblioteca(plan, carpeta):
         textos.setdefault(t["cosa"], []).append(str(t.get("texto") or ""))       # sin texto también cuenta: no toma el de otra toma
     B = {}
     hechura = {"tarjeta": _cosa_tarjeta, "sobre": _cosa_sobre, "llave": _cosa_llave, "candado": _cosa_candado,
-               "refrigerador": _cosa_refri, "lavadora": _cosa_lavadora, "colchon": _cosa_colchon, "moto": _cosa_moto, "puerta": _cosa_puerta,
+               "refrigerador": _cosa_refri, "lavadora": _cosa_lavadora, "estufa": _cosa_estufa, "colchon": _cosa_colchon, "moto": _cosa_moto, "puerta": _cosa_puerta,
                "billetes": _cosa_fajo, "pezuna": _cosa_fajo,
                "monton_recibos": lambda: _cosa_monton("monton_recibos"), "monton_monedas": lambda: _cosa_monton("monton_monedas"),
                "monton_cajas": lambda: _cosa_monton("monton_cajas")}
@@ -1868,7 +1894,7 @@ def hacer_biblioteca(plan, carpeta):
 
 
 MESA = 0.59                       # altura de la mesita
-PEGADAS_AL_PISO = ("lavadora", "monedas", "monton_recibos", "monton_monedas", "colchon")
+PEGADAS_AL_PISO = ("lavadora", "estufa", "monedas", "monton_recibos", "monton_monedas", "colchon")
 CHICAS = ("laptop", "reloj", "recibo", "tarjeta", "celular", "sobre", "llave", "candado", "etiqueta", "billetes", "calculadora", "calendario")
 
 
@@ -2013,13 +2039,13 @@ def poner_cosa(M, tk, tlt, t, c, e):
         return raiz.location + Vector((0, 0, 1.2)), 1.3
     raiz.location = P + Vector((lado * 0.4, 0.3, 0))
     raiz.scale = (1.0,) * 3
-    altura = {"refrigerador": 1.2, "lavadora": 0.85, "colchon": 0.4, "moto": 0.8}.get(cosa, 0.8)
-    return raiz.location + Vector((0, 0, altura)), {"refrigerador": 1.4, "lavadora": 1.15, "colchon": 1.2, "moto": 1.1}.get(cosa, 1.0)
+    altura = {"refrigerador": 1.2, "lavadora": 0.85, "estufa": 0.9, "colchon": 0.4, "moto": 0.8}.get(cosa, 0.8)
+    return raiz.location + Vector((0, 0, altura)), {"refrigerador": 1.4, "lavadora": 1.15, "estufa": 1.25, "colchon": 1.2, "moto": 1.1}.get(cosa, 1.0)
 
 
 # dónde cuelga la etiqueta en cada producto: (altura, qué tan enfrente, centro que ve la cámara, tamaño)
-ETIQUETA = {"refrigerador": (1.3, 0.75, 1.2, 1.4), "lavadora": (0.62, 0.8, 0.85, 1.15), "colchon": (0.42, 1.0, 0.45, 1.2), "moto": (0.62, 0.75, 0.75, 1.15)}
-CARGADO = {"refrigerador": 0.5, "lavadora": 0.6, "colchon": 0.62, "moto": 0.6}            # tamaño de lo que carga sobre la cabeza
+ETIQUETA = {"refrigerador": (1.3, 0.75, 1.2, 1.4), "lavadora": (0.62, 0.8, 0.85, 1.15), "estufa": (0.6, 0.85, 0.9, 1.25), "colchon": (0.42, 1.0, 0.45, 1.2), "moto": (0.62, 0.75, 0.75, 1.15)}
+CARGADO = {"refrigerador": 0.5, "lavadora": 0.6, "estufa": 0.58, "colchon": 0.62, "moto": 0.6}            # tamaño de lo que carga sobre la cabeza
 
 
 def cargar_tema(M, e, tk, c):

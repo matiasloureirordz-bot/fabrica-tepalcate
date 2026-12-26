@@ -1,0 +1,692 @@
+{
+ "titulo": "La estufa que cuesta un restaurante",
+ "formato": "comedia",
+ "premisa": "Un vendedor ofrece una estufa en abonos que termina costando el triple del precio original por el plazo de dos años.",
+ "tema": "Costo de una estufa de contado contra pagos semanales a dos años",
+ "aviso": "Los precios son un ejemplo con aritmética comprobable, no los de una tienda real.",
+ "cartel": {
+  "grande": "ESTUFA DE LUJO",
+  "chico": "ABONOS DE DOS AÑOS"
+ },
+ "escenas": [
+  {
+   "bloque": "gancho",
+   "habla": "tepalcate",
+   "actua": "[whispers, conspiratorial]",
+   "texto": "¿Compraste una estufa o rentaste un chef francés, compa?",
+   "escenario": "tienda",
+   "letrero": "Cocina",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "objeto": "estufa",
+   "claves": {
+    "chef": "azul"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Compraste",
+     "cosa": "cochi",
+     "muestra": "Tepalcate mirando fijamente a la cámara",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    },
+    {
+     "palabra": "estufa",
+     "cosa": "estufa",
+     "muestra": "una estufa reluciente en la tienda",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "sorpresa",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "vendedor",
+   "actua": "[excited, like a TV commercial]",
+   "texto": "¡Pásele! Cocine como rey con esta estufa de lujo.",
+   "escenario": "tienda",
+   "letrero": "Oferta",
+   "expresion": "satisfecho",
+   "invitado": "vendedor",
+   "claves": {
+    "rey": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Pásele!",
+     "cosa": "vendedor",
+     "muestra": "vendedor invitando a pasar con alegría",
+     "plano": "medio",
+     "camara": "seguir",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    },
+    {
+     "palabra": "lujo",
+     "cosa": "estufa",
+     "muestra": "detalle de los quemadores de la estufa",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "tepalcate",
+   "actua": "[casual]",
+   "texto": "Se ve buena. ¿Cuánto sale de puro contado, carnal?",
+   "escenario": "tienda",
+   "letrero": "Precio",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "objeto": "estufa",
+   "claves": {
+    "contado": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "Se",
+     "cosa": "estufa",
+     "muestra": "Tepalcate tocando la estufa con duda",
+     "plano": "medio",
+     "camara": "alejar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    },
+    {
+     "palabra": "¿Cuánto",
+     "cosa": "cochi",
+     "muestra": "cara de Tepalcate preguntando el precio",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "vendedor",
+   "actua": "[friendly, then making a dramatic face]",
+   "texto": "Cinco mil pesitos. Pero soltar el fajo duele, jefe.",
+   "escenario": "tienda",
+   "letrero": "Contado",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "cifra": "$5,000",
+   "color": "azul",
+   "claves": {
+    "duele": "naranja"
+   },
+   "tomas": [
+    {
+     "palabra": "Cinco",
+     "cosa": "etiqueta",
+     "muestra": "etiqueta con el precio de cinco mil",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    },
+    {
+     "palabra": "duele",
+     "cosa": "vendedor",
+     "muestra": "vendedor haciendo gesto de dolor",
+     "plano": "medio",
+     "camara": "quieta",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "tepalcate",
+   "actua": "[interested]",
+   "texto": "Cierto. ¿Y en abonos chiquitos de cuánto queda?",
+   "escenario": "tienda",
+   "letrero": "Abonos",
+   "expresion": "sorpresa",
+   "invitado": "vendedor",
+   "claves": {
+    "abonos": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "Cierto",
+     "cosa": "cochi",
+     "muestra": "Tepalcate rascándose la nuca",
+     "plano": "hombro",
+     "camara": "acercar",
+     "emocion": "sorpresa",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "vendedor",
+   "actua": "[shouting with joy, proud]",
+   "texto": "¡Ganga! Ciento cincuenta pesitos por semana, casi regalada.",
+   "escenario": "tienda",
+   "letrero": "Semanal",
+   "expresion": "satisfecho",
+   "invitado": "vendedor",
+   "cifra": "$150 por semana",
+   "color": "azul",
+   "claves": {
+    "regalada": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Ganga!",
+     "cosa": "vendedor",
+     "muestra": "vendedor señalando un cartel de oferta",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    },
+    {
+     "palabra": "semana",
+     "cosa": "monedas",
+     "muestra": "monedas cayendo sobre el mostrador",
+     "plano": "detalle",
+     "camara": "alejar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "tepalcate",
+   "actua": "[relieved, smiling]",
+   "texto": "Así ni se siente, me la voy llevando.",
+   "escenario": "tienda",
+   "letrero": "Vendido",
+   "expresion": "satisfecho",
+   "objeto": "billetes",
+   "claves": {
+    "siente": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "Así",
+     "cosa": "estufa",
+     "muestra": "Tepalcate llevándose la estufa",
+     "plano": "medio",
+     "camara": "seguir",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ],
+   "invitado": "vendedor"
+  },
+  {
+   "bloque": "2",
+   "habla": "vendedor",
+   "actua": "[casual, pulling out papers]",
+   "texto": "Firme aquí por ciento cuatro semanitas de nada.",
+   "escenario": "tienda",
+   "letrero": "Contrato",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "cifra": "104 semanas",
+   "color": "rojo",
+   "calendario": 104,
+   "claves": {
+    "semanitas": "morado"
+   },
+   "tomas": [
+    {
+     "palabra": "Firme",
+     "cosa": "recibo",
+     "muestra": "contrato con muchas hojas",
+     "plano": "desde_arriba",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    },
+    {
+     "palabra": "semanitas",
+     "cosa": "calendario",
+     "muestra": "calendario pasando hojas rápido",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[nervous, suspicious]",
+   "texto": "¿Ciento cuatro semanas? ¡Son dos años dándoles mi lana!",
+   "escenario": "tienda",
+   "letrero": "Mucho",
+   "expresion": "susto",
+   "objeto": "monedas",
+   "claves": {
+    "lana": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Ciento",
+     "cosa": "cochi",
+     "muestra": "Tepalcate con cara de terror",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "tension"
+    },
+    {
+     "palabra": "lana",
+     "cosa": "monedas",
+     "muestra": "montón de monedas que desaparecen",
+     "plano": "al_ras",
+     "camara": "alejar",
+     "emocion": "susto",
+     "luz": "tension"
+    }
+   ],
+   "invitado": "vendedor"
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[counting slowly, then screaming]",
+   "texto": "Ciento cincuenta por ciento cuatro... ¡quince mil seiscientos pesos!",
+   "escenario": "tienda",
+   "letrero": "La cuenta",
+   "expresion": "susto",
+   "cifra": "$15,600",
+   "color": "rojo",
+   "cuenta": "150 x 104 = 15,600",
+   "claves": {
+    "quince": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Ciento",
+     "cosa": "calculadora",
+     "muestra": "calculadora con la operación",
+     "plano": "detalle",
+     "camara": "quieta",
+     "emocion": "shock",
+     "luz": "dia"
+    },
+    {
+     "palabra": "quince",
+     "cosa": "cochi",
+     "muestra": "Tepalcate gritando el resultado",
+     "plano": "primer_plano",
+     "camara": "temblor",
+     "emocion": "shock",
+     "luz": "tension"
+    }
+   ],
+   "invitado": "vendedor"
+  },
+  {
+   "bloque": "2",
+   "habla": "vendedor",
+   "actua": "[dreamy, in love]",
+   "texto": "¡Exacto! Es que el horno calienta con puro amor.",
+   "escenario": "tienda",
+   "letrero": "Amor",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "gag": "telenovela",
+   "claves": {
+    "amor": "morado"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Exacto!",
+     "cosa": "vendedor",
+     "muestra": "vendedor con cara soñadora",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[angry, shouting]",
+   "texto": "¡Diez mil seiscientos de interés! ¿Trae chef incluido?",
+   "escenario": "tienda",
+   "letrero": "Interés",
+   "expresion": "enojo",
+   "cifra": "+$10,600",
+   "color": "rojo",
+   "gag": "vapor",
+   "gag_palabra": "Diez",
+   "claves": {
+    "interés": "naranja"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Diez",
+     "cosa": "monton_recibos",
+     "muestra": "una torre gigante de recibos",
+     "plano": "general",
+     "camara": "alejar",
+     "emocion": "enojo",
+     "luz": "tension"
+    },
+    {
+     "palabra": "chef",
+     "cosa": "cochi",
+     "muestra": "Tepalcate con vapor en las orejas",
+     "plano": "primer_plano",
+     "camara": "temblor",
+     "emocion": "enojo",
+     "luz": "tension"
+    }
+   ],
+   "invitado": "vendedor"
+  },
+  {
+   "bloque": "2",
+   "habla": "vendedor",
+   "actua": "[deadpan, completely serious]",
+   "texto": "No, pero con eso pago el gas de mi casa.",
+   "escenario": "tienda",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "gag": "cuernos",
+   "gag_palabra": "gas",
+   "claves": {
+    "pago": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "No,",
+     "cosa": "vendedor",
+     "muestra": "al vendedor le salen cuernitos rojos",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "tension"
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "tepalcate",
+   "actua": "[clever, getting an idea]",
+   "texto": "¿Y si ahorro esos ciento cincuenta yo solito, compa?",
+   "escenario": "tienda",
+   "letrero": "Ahorro",
+   "expresion": "desconfiado",
+   "objeto": "monedas_entran",
+   "claves": {
+    "ahorro": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Y",
+     "cosa": "ranura",
+     "muestra": "moneda entrando en alcancía",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    },
+    {
+     "palabra": "solito,",
+     "cosa": "cochi",
+     "muestra": "Tepalcate pensando con astucia",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ],
+   "invitado": "vendedor"
+  },
+  {
+   "bloque": "3",
+   "habla": "vendedor",
+   "actua": "[horrified gasp, waving hands]",
+   "texto": "¡Shhh! No diga eso, me espanta a los clientes.",
+   "escenario": "tienda",
+   "letrero": "Cállese",
+   "expresion": "susto",
+   "invitado": "vendedor",
+   "gag": "grillos",
+   "claves": {
+    "espanta": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Shhh!",
+     "cosa": "vendedor",
+     "muestra": "vendedor pidiendo silencio",
+     "plano": "primer_plano",
+     "camara": "quieta",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "tepalcate",
+   "actua": "[triumphant, shouting]",
+   "texto": "En treinta y cuatro semanas la compro de contado.",
+   "escenario": "tienda",
+   "letrero": "Libre",
+   "expresion": "satisfecho",
+   "cifra": "34 semanas",
+   "color": "verde",
+   "calendario": 34,
+   "claves": {
+    "contado": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "En",
+     "cosa": "calendario",
+     "muestra": "calendario marcando semana treinta y cuatro",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    },
+    {
+     "palabra": "contado.",
+     "cosa": "billetes",
+     "muestra": "Tepalcate con fajo de billetes",
+     "plano": "medio",
+     "camara": "alejar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ],
+   "invitado": "vendedor"
+  },
+  {
+   "bloque": "3",
+   "habla": "vendedor",
+   "actua": "[desperate, whispering]",
+   "texto": "Pues sí, pero nosotros le regalamos un sartén feo.",
+   "escenario": "tienda",
+   "letrero": "Sartén",
+   "expresion": "desconfiado",
+   "invitado": "vendedor",
+   "claves": {
+    "regalamos": "azul"
+   },
+   "tomas": [
+    {
+     "palabra": "Pues",
+     "cosa": "vendedor",
+     "muestra": "vendedor mostrando un sartén de plástico",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "tepalcate",
+   "actua": "[smug, stepping back]",
+   "texto": "Guárdese su sartén y checa la cuenta del Tepalcate.",
+   "escenario": "tienda",
+   "letrero": "Adiós",
+   "expresion": "desconfiado",
+   "objeto": "ticket",
+   "claves": {
+    "cuenta": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "Guárdese",
+     "cosa": "cochi",
+     "muestra": "Tepalcate alejándose del mostrador",
+     "plano": "medio",
+     "camara": "alejar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ],
+   "invitado": "vendedor"
+  },
+  {
+   "bloque": "remate",
+   "habla": "vendedor",
+   "actua": "[embarrassed]",
+   "texto": "¡Espere! Si firma hoy, le bajo un pesito.",
+   "escenario": "tienda",
+   "letrero": "Regateo",
+   "expresion": "sorpresa",
+   "invitado": "vendedor",
+   "claves": {
+    "pesito": "naranja"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Espere!",
+     "cosa": "vendedor",
+     "muestra": "vendedor suplicando al cliente",
+     "plano": "general",
+     "camara": "seguir",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "ticket",
+   "habla": "tepalcate",
+   "actua": "[friendly]",
+   "texto": "Mira el ticket antes de que te me chamaqueen.",
+   "escenario": "tienda",
+   "letrero": "Ticket",
+   "expresion": "satisfecho",
+   "objeto": "ticket",
+   "claves": {
+    "ticket": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "Mira",
+     "cosa": "ticket",
+     "muestra": "el ticket con las cuentas claras",
+     "plano": "detalle",
+     "camara": "quieta",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "vendedor",
+   "actua": "[voice breaking, crying]",
+   "texto": "Qué gacho, ya se me cebó la comisión diaria.",
+   "escenario": "tienda",
+   "letrero": "Pobre",
+   "expresion": "susto",
+   "invitado": "vendedor",
+   "gag": "desmayo",
+   "claves": {
+    "comisión": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Qué",
+     "cosa": "vendedor",
+     "muestra": "vendedor cayendo de lado dramáticamente",
+     "plano": "general",
+     "camara": "alejar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "firma",
+   "habla": "tepalcate",
+   "actua": "[laughs, then warm]",
+   "texto": "Cuida el varo, que el varo no te cuida a ti.",
+   "escenario": "tienda",
+   "letrero": "",
+   "expresion": "risa",
+   "claves": {
+    "Cuida": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "Cuida",
+     "cosa": "cochi",
+     "muestra": "Tepalcate riendo frente a la tienda",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "risa",
+     "luz": "dia"
+    },
+    {
+     "palabra": "no",
+     "cosa": "cochi",
+     "muestra": "Tepalcate saludando a la cámara",
+     "plano": "medio",
+     "camara": "alejar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  }
+ ],
+ "ticket": {
+  "concepto": "Estufa en 104 pagos semanales",
+  "contado": 5000,
+  "abonos": 15600
+ },
+ "fuentes": [
+  "150 x 104 = 15,600; 15,600 - 5,000 = 10,600 de interés; 5,000 / 150 = 33.3 (34 semanas de ahorro)."
+ ],
+ "descripcion": "¿Sabías cuánto terminas pagando por una estufa en abonos chiquitos? Saqué la cuenta y da miedo.",
+ "hashtags": [
+  "#humormexicano",
+  "#finanzas",
+  "#abonoschiquitos",
+  "#ahorro",
+  "#estufa"
+ ]
+}

@@ -168,6 +168,7 @@ Campos de cada toma:
  "camara": {', '.join(tomas_mod.CAMARAS)} ("quieta" solo en un silencio dramático).
  "emocion": {', '.join(tomas_mod.EMOCIONES)}. Las palabras de emoción (miedo, coraje, no lo podía creer...) van en "primer_plano" de Tepalcate.
  "luz": {', '.join(tomas_mod.LUCES)}.
+PRODUCTO: si el video trata de algo que se compra, tiene que ser uno de estos, porque son los que se saben dibujar: {tomas_mod.productos()}. Ningún otro.
 Reglas de imagen: el objeto del que trata el video (el colchón, la moto, la tele) se ve en el gancho y en 4 tomas o más; toda cifra se compara con algo físico (un montón, una báscula, un calendario); lo importante se ve en 3 a 6 tomas seguidas;
 la última toma antes de la firma repite el encuadre del gancho.
 CÓDIGO DE COLOR: cada escena con "cifra" o "contador" lleva "color": verde (ahorro o pago de contado), rojo (dinero que se va),
