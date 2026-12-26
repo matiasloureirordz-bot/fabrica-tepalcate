@@ -274,6 +274,8 @@ def planear(guion, linea, ajustes):
             e["t_cuenta"] = (0.2, min(seg, max(0.6, dur - 1.3)))
             if e.get("gag") and e.get("gag_palabra"):      # el resultado sale cuando lo grita, no antes
                 e["t_cuenta"] = (0.2, max(0.6, min(e["t_gag"], dur - 1.25)))
+            elif e.get("cifra_palabra"):
+                e["t_cuenta"] = (0.2, max(0.6, min(comedia.al_decir(e, e["cifra_palabra"], seg), dur - 1.25)))
             a, b = e["t_cuenta"]
             n = len(e["cuenta"])
             sfx += [(t0 + a + k * (b - a) / n, "tic", 0.4) for k in range(n)]
@@ -286,8 +288,9 @@ def planear(guion, linea, ajustes):
             sfx.append((t0 + b, "ding", 0.55))
             e["golpes"].append(b)
         elif e.get("cifra"):
-            sfx.append((t0 + 0.3, "pop", 0.8))
-            e["golpes"].append(0.34)
+            e["t_cartel"] = comedia.al_decir(e, e.get("cifra_palabra", ""), 0.3)      # la cifra sale cuando se dice, para no contar el chiste antes
+            sfx.append((t0 + e["t_cartel"], "pop", 0.8))
+            e["golpes"].append(e["t_cartel"] + 0.04)
         ob = e["objeto"]
         if ob == "pantalla":
             sfx.append((t0 + 0.42, "golpe", 0.45))
@@ -306,6 +309,8 @@ def planear(guion, linea, ajustes):
         prev = tomas[j - 1] if j else None
         t["nivel"] = (prev["nivel"] + 1) if (prev and prev["cosa"] == t["cosa"] and t["cosa"].startswith("monton")) else 1
         t["invitado_sigue"] = bool(prev and prev["cosa"] == t["cosa"])
+        if t.get("cae"):
+            sfx.append((t["ini"] + 0.27, "golpe", 1.3))
         son = tomas_mod.BIBLIOTECA.get(t["cosa"], ("", "", ""))[2]
         if son and t["plano"] in ("detalle", "medio", "al_ras", "desde_arriba") and not t.get("partida"):
             sfx.append((t["ini"] + 0.05, son, 0.55))
@@ -333,16 +338,17 @@ def _fondo(tipo, letrero):
 
 
 @functools.lru_cache(maxsize=40)
-def _cochi(expr, tam, boca, parp, mirada, lentes):
-    return dibujo.cochi(expr, tam, boca, parp, mirada, lentes)
+def _cochi(expr, tam, boca, parp, mirada, lentes, quien="tepalcate"):
+    return dibujo.cochi(expr, tam, boca, parp, mirada, lentes, quien)
 
 
 @functools.lru_cache(maxsize=48)
-def _brazos(tam, manos, codos):
+def _brazos(tam, manos, codos, quien="tepalcate"):
     """Capa con los dos brazos. Se dibuja al doble y se reduce para que el trazo salga suave."""
     S = 2
     k = tam / 900 * S
     lado = int(1160 * k)
+    barro, _, sombra = dibujo.FAMILIA[quien]
     im = Image.new("RGBA", (lado, lado), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     for n, (hombro, mano) in enumerate((((150, 615), manos[0]), ((750, 615), manos[1]))):
@@ -350,14 +356,14 @@ def _brazos(tam, manos, codos):
         mx, my = (hombro[0] + mano[0]) / 2, (hombro[1] + mano[1]) / 2
         codo = (mx + sg * (150 if codos else 26), my + (40 if codos else 34))
         pts = [((x + 130) * k, (y + 130) * k) for x, y in (hombro, codo, mano)]
-        for ancho, color in ((50, dibujo.TINTA), (30, dibujo.BARRO)):
+        for ancho, color in ((50, dibujo.TINTA), (30, barro)):
             w = int(ancho * k)
             d.line(pts, fill=color, width=w, joint="curve")
             for x, y in pts[:2]:
                 d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=color)
             r = (40 if ancho == 50 else 30) * k
             x, y = pts[2]
-            d.ellipse([x - r, y - r, x + r, y + r], fill=color if ancho == 50 else dibujo.BARRO_SOMBRA)
+            d.ellipse([x - r, y - r, x + r, y + r], fill=color if ancho == 50 else sombra)
     return im.resize((lado // S, lado // S), Image.LANCZOS)
 
 
@@ -513,7 +519,7 @@ def _ambiente(im, d, e, t, caja, limpio):
 def _estado_cochi(e, tl):
     """Dónde está Tepalcate en este instante: centro x, pies y, tamaño y altura del salto."""
     cx, pies, tam = e["pos"]
-    aire = 34 * math.sin(math.pi * tl / 0.26) if tl < 0.26 else 0.0      # brinquito en su lugar al empezar la frase
+    aire = 34 * math.sin(math.pi * tl / 0.26) if tl < 0.26 and not e.get("oye") else 0.0      # brinquito en su lugar al empezar la frase
     x_extra = 0.0
     if tl > 0.45:
         expr, u = e["expresion"], tl - 0.45
@@ -534,13 +540,17 @@ def _estado_cochi(e, tl):
 
 def _dibujar_cochi(im, e, tl, t):
     cx, pies, T, aire = _estado_cochi(e, tl)
-    hablando = any(a <= t < b for a, b in e["palabras"])
+    quien = e.get("quien") or "tepalcate"
+    hablando = e.get("habla") in (None, quien) and any(a <= t < b for a, b in e["palabras"])
+    gag, gt = e.get("gag"), tl - e["t_gag"] if e.get("gag") else -1.0
+    if gt < 0 or (gag in ("ojos_saltones", "vapor") and e.get("habla") not in (None, quien)):
+        gag = None
     boca = (int(t * 11) % 2 == 0) if hablando else None
     parp = e["expresion"] != "risa" and (t % 2.9) < 0.12
     lentes = 0
     if e["expresion"] in ("susto", "sorpresa"):
         lentes = 9 * min(2, int(tl / 0.18))
-    sp = _cochi(e["expresion"], T, boca, parp, e["mira"], lentes)
+    sp = _cochi(e["expresion"], T, boca, parp, e["mira"], lentes, quien)
     x0, y0 = cx - T / 2, pies - aire - 0.933 * T
     # sombra en el piso (se achica cuando salta)
     so = _sombra(int(T * 0.74 / 2) * 2)
@@ -574,7 +584,11 @@ def _dibujar_cochi(im, e, tl, t):
         va = 12 * math.sin(tl * 7)
         q = _giro("moneda", 250, 0) if e["paga"] == "moneda" else _giro("billete", int(200 * T / 640), 10)
         _pegar(im, q, hx + (24 + va) * (-1 if e["espejo"] else 1), hy - q.height * 0.34)
-    capa = _brazos(T, manos, codos)
+    if gag == "ojos_saltones":
+        _ojos_saltones(im, x0, y0, k, gt)
+    elif gag == "vapor":
+        _vapor(im, x0, y0, k, gt)
+    capa = _brazos(T, manos, codos, quien)
     im.paste(capa, (int(x0 - 130 * k), int(y0 - 130 * k)), capa)
     if br == "calculadora":
         q = _a_la_medida("calculadora", e["en_calculadora"], "", int(200 * T / 640), int(290 * T / 640))
@@ -588,6 +602,225 @@ def _dibujar_cochi(im, e, tl, t):
             d.polygon(gota, fill=(120, 195, 250))
             d.line(gota + gota[:2], fill=dibujo.TINTA, width=max(2, int(7 * k)), joint="curve")
     return dict(cx=cx, x0=x0, y0=y0, k=k, ranura=(x0 + 450 * k, y0 + 302 * k))
+
+
+# ------------------------------------------------------------------ gags y elenco
+def _ojos_saltones(im, x0, y0, k, gt):
+    """Los ojos se le salen de los lentes, tiemblan y regresan."""
+    s = rebote(gt / 0.28) * (1 - suave((gt - 1.5) / 0.35))
+    if s <= 0.02:
+        return
+    d = ImageDraw.Draw(im)
+    for sg, ex in ((-1, 330), (1, 570)):
+        cx, cy = x0 + (ex + sg * 34 * s) * k + 4 * math.sin(gt * 63), y0 + (465 - 26 * s) * k + 4 * math.cos(gt * 71)
+        r = (70 + 62 * s) * k
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=dibujo.BLANCO, outline=dibujo.TINTA, width=max(3, int(9 * k)))
+        for j in range(4):                              # venitas
+            a = (j * 1.57 + 0.5)
+            d.line([cx + r * 0.94 * math.cos(a), cy + r * 0.94 * math.sin(a), cx + r * 0.55 * math.cos(a + 0.2), cy + r * 0.55 * math.sin(a + 0.2)], fill=(220, 60, 60), width=max(2, int(6 * k)))
+        q = r * 0.2
+        d.ellipse([cx - q, cy - q, cx + q, cy + q], fill=dibujo.TINTA)
+
+
+def _vapor(im, x0, y0, k, gt):
+    for j in range(16):
+        u = (gt * 1.5 - j * 0.085) % 0.7 / 0.7
+        if gt * 1.5 > j * 0.085:
+            sg = -1 if j % 2 else 1
+            r = (18 + 58 * u) * k
+            x, y = x0 + (450 + sg * (275 + 190 * u)) * k, y0 + (235 - 250 * u + 16 * math.sin(j * 5)) * k
+            capa = Image.new("RGBA", (int(2 * r) + 2,) * 2, (0, 0, 0, 0))
+            ImageDraw.Draw(capa).ellipse([0, 0, 2 * r, 2 * r], fill=(255, 255, 255, int(235 * (1 - u))))
+            im.paste(capa, (int(x - r), int(y - r)), capa)
+
+
+def _polilla(im, c, gt):
+    """Sale de la ranura, revolotea y se va. Es lo único que había adentro."""
+    if gt < 0.3:
+        return
+    u = gt - 0.3
+    sx, sy = c["ranura"]
+    x, y = sx + 150 * math.sin(u * 2.3) + 24 * math.sin(u * 9), sy - 24 - 175 * u + 18 * math.cos(u * 11)
+    S = 3
+    capa = Image.new("RGBA", (190 * S, 150 * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(capa)
+    ala = 0.35 + 0.65 * abs(math.sin(u * 26))
+    for sg in (-1, 1):
+        for w, h, dy, col in ((78, 70, 22, (196, 176, 150)), (54, 48, 72, (170, 148, 122))):
+            xs = sorted((95, 95 + sg * w * ala))
+            d.ellipse([xs[0] * S, dy * S, xs[1] * S, (dy + h) * S], fill=col, outline=dibujo.TINTA, width=5 * S)
+        d.line([95 * S, 34 * S, (95 + sg * 18) * S, 10 * S], fill=dibujo.TINTA, width=4 * S)
+    d.ellipse([84 * S, 30 * S, 106 * S, 118 * S], fill=(120, 98, 78), outline=dibujo.TINTA, width=5 * S)
+    capa = capa.resize((190, 150), Image.LANCZOS)
+    im.paste(capa, (int(x - 95), int(y - 75)), capa)
+    for j in range(7):                                  # polvito
+        r, v = 5 + 4 * _azar(j, 3), min(1.0, u * 1.4)
+        px, py = sx + (_azar(j, 1) - 0.5) * 230 * v, sy - 90 * v * _azar(j, 2) + 60 * v * v
+        if v < 1:
+            ImageDraw.Draw(im).ellipse([px - r, py - r, px + r, py + r], fill=(214, 200, 176))
+
+
+def _paja(im, gt):
+    """La bola de paja del silencio incómodo."""
+    u = gt / 1.5
+    if not 0 <= u <= 1:
+        return
+    S, L = 2, 190
+    capa = Image.new("RGBA", (L * S, L * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(capa)
+    for j in range(16):
+        a, b = 46 + 44 * _azar(j, 1), 46 + 44 * _azar(j, 2)
+        cx, cy = 95 + 8 * math.sin(j * 3), 95 + 8 * math.cos(j * 5)
+        d.ellipse([(cx - a) * S, (cy - b) * S, (cx + a) * S, (cy + b) * S], outline=((150, 108, 52), (196, 152, 84), (120, 84, 40))[j % 3], width=5 * S)
+    capa = capa.resize((L, L), Image.LANCZOS).rotate(-u * 720, resample=Image.BICUBIC)
+    salto = 80 * abs(math.sin(u * math.pi * 3))
+    _pegar(im, _sombra(150), lerp(-120, AN + 120, u), PIES + 92)
+    im.paste(capa, (int(lerp(-120, AN + 120, u) - L / 2), int(PIES + 88 - L - salto)), capa)
+
+
+def _toc_toc(im, gt):
+    for j, (x, y) in enumerate(((600, 300), (800, 400), (650, 500))):
+        u = gt - 0.2 * j
+        if u >= 0:
+            q = _cartel("¡TOC!", 92 + 14 * j, 400, "amarillo", 9 - 9 * j)
+            _pegar(im, q, x + 5 * math.sin(gt * 40) * (u < 0.3), y, rebote(u / 0.16))
+
+
+@functools.lru_cache(maxsize=2)
+def _escritorio(ancho):
+    S, alto = 2, 190
+    im = Image.new("RGBA", (ancho * S, (alto + 70) * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for x in (26, ancho - 66):
+        d.rectangle([x * S, 90 * S, (x + 40) * S, (alto + 66) * S], fill=(98, 62, 40), outline=dibujo.TINTA, width=6 * S)
+    d.rectangle([40 * S, 96 * S, (ancho - 40) * S, (alto + 30) * S], fill=(150, 98, 60), outline=dibujo.TINTA, width=6 * S)
+    d.rounded_rectangle([3, 70 * S, ancho * S - 3, 108 * S], radius=9 * S, fill=(182, 122, 76), outline=dibujo.TINTA, width=7 * S)
+    m = ancho / 2
+    d.rounded_rectangle([(m - 116) * S, 126 * S, (m + 116) * S, 196 * S], radius=9 * S, fill=(196, 30, 70), outline=dibujo.TINTA, width=5 * S)
+    d.text((m * S, 161 * S), "LIC. MAMÁ", font=dibujo.fuente(42 * S), fill=(255, 255, 255), anchor="mm")
+    x = ancho - 128                                     # calculadora y sello
+    d.rounded_rectangle([x * S, 30 * S, (x + 84) * S, 72 * S], radius=8 * S, fill=(60, 66, 84), outline=dibujo.TINTA, width=5 * S)
+    d.rectangle([(x + 12) * S, 40 * S, (x + 72) * S, 56 * S], fill=(170, 230, 170))
+    d.rectangle([44 * S, 52 * S, 104 * S, 72 * S], fill=(200, 40, 40), outline=dibujo.TINTA, width=5 * S)
+    d.ellipse([60 * S, 18 * S, 88 * S, 52 * S], fill=(120, 78, 50), outline=dibujo.TINTA, width=5 * S)
+    return im.resize((ancho, alto + 70), Image.LANCZOS)
+
+
+def _persona(e, tk, quien, cx, tam):
+    """La escena vista desde un personaje del elenco: su cara, su pose y hacia dónde voltea."""
+    habla = e.get("habla") == quien
+    cara = (tk.get("caras") or {}).get(quien) or (tk.get("emocion") if habla or quien == "tepalcate" else "satisfecho")
+    pose = (tk.get("poses") or {}).get(quien) or ("mostrar" if habla else "abajo")
+    der = cx > 545
+    return dict(e, quien=quien, pos=(cx, PIES, tam), expresion=cara, brazos=pose, brazos_prev=pose, espejo=der, oye=not habla,
+                mira=(-18, 2) if der else (18, 2) if cx < 535 else (0, 0), objeto=None, lagrima=False, paga="billete", en_calculadora="")
+
+
+def _dibujar_elenco(im, e, tk, pu, tl, tlt, t):
+    out = {}
+    for quien, cx, tam in pu["elenco"]:
+        entra = (1 - suave(tlt / 0.45)) * 620 if tk.get("entra") == quien else 0
+        jefa = quien == "mama" and e["escenario"] == "cobranza"
+        yo = _persona(e, tk, quien, cx + int(entra), tam)
+        if jefa:
+            yo["pos"] = (yo["pos"][0], PIES - int(0.2 * tam), tam)      # atrás del escritorio se le ve toda la cara
+        out[quien] = _dibujar_cochi(im, yo, tl, t)
+        if jefa:
+            m = _escritorio(int(tam * 0.94 / 2) * 2)
+            y = PIES + 62 - m.height
+            if tk.get("cae") == "escritorio":            # cae del cielo y rebota
+                y -= 1100 * (1 - (tlt / 0.3) ** 2) if tlt < 0.3 else 46 * abs(math.sin((tlt - 0.3) * 13)) * max(0.0, 1 - (tlt - 0.3) / 0.45)
+            im.paste(m, (int(cx - m.width / 2), int(y)), m)
+    return out
+
+
+CUENTAS = {      # lo que dice cada cuenta larguísima: (letrero, renglones)
+    "mama": ("COBRANZA MAMÁ", (("Panza (9 meses)", "$27,000"), ("Chanclazos (1,000)", "$10,000"), ("Desvelos", "ver anexo"), ("Contestar feo", "ver anexo 2"),
+                               ("Respirar en la casa", "cortesía"), ("SUBTOTAL", "$37,000"), ("Domingos sin venir", "$333,000"), ("TOTAL", "$370,000"))),
+    "abuela": ("COBRANZA ABUELA", (("Lo mismo que él", "$370,000"), ("Atraso", "30 años"), ("Canas", "todas"), ("Novios que corrí", "de nada"), ("TOTAL", "ni vendiéndote"))),
+}
+
+
+@functools.lru_cache(maxsize=24)
+def _papel_largo(de, ver, marca):
+    S, w, h = 2, 800, 1500
+    im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle([4, 4, w * S - 5, h * S], fill=(255, 253, 245), outline=dibujo.TINTA, width=8 * S)
+    titulo, filas = CUENTAS[de]
+    d.text((w / 2 * S, 62 * S), titulo, font=dibujo.fuente(66 * S), fill=(196, 30, 70), anchor="mm")
+    d.line([40 * S, 112 * S, (w - 40) * S, 112 * S], fill=dibujo.TINTA, width=6 * S)
+    for k, (a, b) in enumerate(filas[:ver]):
+        y, fuerte = 164 + 82 * k, a.isupper()
+        c = (200, 40, 40) if a == "TOTAL" else dibujo.TINTA
+        f = dibujo.fuente((58 if fuerte else 46) * S)
+        if k == marca:
+            d.rectangle([20 * S, (y - 38) * S, (w - 20) * S, (y + 38) * S], fill=(255, 232, 120))
+        d.text((42 * S, y * S), a, font=f, fill=c, anchor="lm")
+        d.text(((w - 42) * S, y * S), b, font=f, fill=c, anchor="rm")
+    return im.resize((w, h), Image.LANCZOS)
+
+
+@functools.lru_cache(maxsize=2)
+def _cuarto(_=0):
+    """El cuarto en renta: la panza de la mamá por dentro, redonda y sin ventana."""
+    S, L = 2, 720
+    im = Image.new("RGBA", (L * S, L * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse([8 * S, 8 * S, (L - 8) * S, (L - 8) * S], fill=(196, 74, 92), outline=dibujo.TINTA, width=12 * S)
+    d.ellipse([52 * S, 52 * S, (L - 52) * S, (L - 52) * S], fill=(238, 130, 140))
+    d.ellipse([96 * S, 96 * S, (L - 96) * S, (L - 96) * S], fill=(250, 164, 164))
+    d.line([360 * S, 60 * S, 360 * S, 150 * S], fill=dibujo.TINTA, width=6 * S)       # un foco pelón
+    d.ellipse([336 * S, 146 * S, 384 * S, 200 * S], fill=(255, 236, 130), outline=dibujo.TINTA, width=6 * S)
+    return im.resize((L, L), Image.LANCZOS)
+
+
+ESPECIALES = ("cuentota", "panza", "chancla")
+
+
+def _dibujar_especial(im, tk, tl, tlt):
+    cosa = tk["cosa"]
+    if cosa == "cuentota":
+        p = _papel_largo(tk.get("de") or "mama", int(tk.get("ver") or 8), int(tk.get("marca", int(tk.get("ver") or 8) - 1)))
+        baja = int(p.height * (0.3 + 0.7 * suave(tlt / 0.55)))
+        p = p.crop((0, 0, p.width, baja))
+        im.paste(p, (int(140 + 4 * math.sin(tlt * 3)), 440), p)
+        ImageDraw.Draw(im).rounded_rectangle([112, 412, 968, 456], radius=20, fill=(196, 30, 70), outline=dibujo.TINTA, width=7)
+    elif cosa == "panza":
+        patea = tk.get("patea")
+        g = 14 * abs(math.sin(tlt * 11)) if patea else 5 * math.sin(tlt * 3)
+        c = _cuarto()
+        _pegar(im, c, 540, 800, 1 + g / 500)
+        yo = _cochi("enojo" if patea else tk.get("emocion") or "susto", 530, None, False, (0, 0), 0)
+        _pegar(im, yo.rotate(9 * math.sin(tlt * 11) if patea else 4 * math.sin(tlt * 2.4), resample=Image.BICUBIC), 540 + (g * 1.5 if patea else 0), 845)
+        if patea:
+            for j in range(3):
+                u = (tlt * 1.75 - j * 0.33) % 1
+                a = -0.6 + j * 1.0
+                x, y = 540 + 395 * math.cos(a), 800 + 395 * math.sin(a)
+                ImageDraw.Draw(im).arc([x - 60 * u - 20, y - 60 * u - 20, x + 60 * u + 20, y + 60 * u + 20], math.degrees(a) - 60, math.degrees(a) + 60, fill=(255, 226, 90), width=12)
+        else:
+            _pegar(im, _cartel("SE RENTA CUARTO", 76, 700, "amarillo", 4), 540, 505, rebote(tlt / 0.25))
+    elif tk.get("gastada"):                              # la chancla que ya dio todo, con su aureola
+        y = 780 + 16 * math.sin(tlt * 3)
+        d = ImageDraw.Draw(im)
+        d.ellipse([410, y - 372, 670, y - 304], outline=dibujo.TINTA, width=30)
+        d.ellipse([417, y - 365, 663, y - 311], outline=(255, 214, 40), width=16)
+        _pegar(im, _a_la_medida("chancla", "x", "", 420, 560).rotate(4 * math.sin(tlt * 2), resample=Image.BICUBIC, expand=True), 540, y)
+        _pegar(im, _cartel("Q.E.P.D.", 80, 500, "azul", -4), 540, 1085, rebote(tlt / 0.25))
+    else:                                                # chanclazo: va y pega, una y otra vez
+        u = (tlt * 2.1) % 1
+        pega = u > 0.55
+        ch = _a_la_medida("chancla", "", "", 420, 560).rotate(-62 + 80 * suave(u / 0.55) if not pega else 18 - 80 * suave((u - 0.55) / 0.45), resample=Image.BICUBIC, expand=True)
+        if 0.45 < u < 0.85:                              # estrella del golpe
+            d, cx, cy = ImageDraw.Draw(im), 560, 830
+            for r, col in ((385, dibujo.TINTA), (360, (255, 214, 40)), (240, (255, 250, 235))):
+                d.polygon([(cx + (r if j % 2 else r * 0.62) * math.cos(j * math.pi / 11), cy + (r if j % 2 else r * 0.62) * math.sin(j * math.pi / 11)) for j in range(22)], fill=col)
+        aplasta = 1 - 0.2 * clamp(1 - abs(u - 0.62) / 0.12)
+        yo = _cochi("susto" if pega else "sorpresa", 560, None, False, (0, 0), 0)
+        yo = yo.resize((int(560 / aplasta), int(560 * aplasta)), Image.BILINEAR)
+        im.paste(yo, (int(540 - yo.width / 2), int(1180 - yo.height * 0.93)), yo)
+        _pegar(im, ch, 560, 690 if pega else 640)
 
 
 def _invitado(im, tipo, x, alto, arriba, t):
@@ -610,6 +843,7 @@ CERCA = {"primer_plano": 1.5, "detalle": 1.72, "ojos": 2.05}
 EN_PARED = ("calendario", "reloj")
 EN_PISO = tuple(c for c in tomas_mod.GRANDES if c != "television")
 OJOS = 385 / 900                # altura de los ojos sobre los pies, en tamaños de Tepalcate
+OJOS_BOCA, BOCA = 455 / 900, 780 / 900      # ojos y orilla de abajo de la boca, medidos desde arriba del dibujo
 MARGEN = 45                     # lo importante queda por lo menos a esta distancia de la orilla
 
 
@@ -622,6 +856,15 @@ def _puesta(e, tk):
     if cosa == "cochi" and e["objeto"] == "pantalla" and e.get("tema") and plano not in ("primer_plano", "detalle"):
         cosa = e["tema"]
     es_inv = cosa in dibujo.INVITADOS
+    if cosa in ESPECIALES and plano != "primer_plano":
+        return dict(modo="inserto", cochi=None, cosa=cosa, derecha=False)
+    if cosa in comedia.FAMILIA and plano in ("primer_plano", "detalle"):      # de cerca actúa igual que Tepalcate
+        return dict(modo="cara", cochi=(540, 840), quien=cosa, cosa=None, derecha=False, zoom=CERCA[plano])
+    gente = tk.get("reparto") or (["tepalcate", cosa] if cosa in comedia.FAMILIA else None)
+    if gente and plano not in ("primer_plano", "detalle"):
+        k = {"general": 0.92, "desde_arriba": 0.95}.get(plano, 1.0)
+        sitios = {1: [(540, 700)], 2: [(282, 500), (798, 500)], 3: [(204, 400), (548, 440), (872, 404)]}[len(gente)]
+        return dict(modo="elenco", cochi=None, cosa=None, derecha=False, elenco=[(q, x, int(T * k / 2) * 2) for q, (x, T) in zip(gente, sitios)])
     derecha = e["pos"][0] > 540 or (e["pos"][0] == 540 and tk["escena"] % 2 == 1)      # de qué lado se para él
     lado = lambda x: AN - x if derecha else x
     if e["bloque"] == "ticket":
@@ -701,6 +944,8 @@ def _lugar_cosa(e, tk, pu, tl):
 def _dibujar_cosa(im, e, tk, pu, tl, tlt, t):
     """Pone la cosa o el invitado. Aparece con un rebote chico: nunca hay un cuadro sin ella."""
     cosa = pu["cosa"]
+    if cosa in ESPECIALES:
+        return _dibujar_especial(im, tk, tl, tlt)
     if cosa in dibujo.INVITADOS:
         if pu["modo"] == "inserto":
             _invitado(im, cosa, 540, 1650, 330, t)
@@ -812,8 +1057,8 @@ def _rotulos(im, d, e, tl, plan, grande=False):
         n = int(len(txt) * clamp((tl - a) / (b - a)))
         s = rebote(tl / 0.22) * (1 + 0.12 * clamp(1 - (tl - b) / 0.22) * (tl >= b))
         _pegar(im, _cuenta(txt, n), zx, zy, s)
-    elif cifra_2d(e) and tl >= 0.3:
-        _pegar(im, _cartel(cifra_2d(e), 150, 800, tomas_mod.color_cifra(e), 0), zx, zy + 5 * math.sin(tl * 4), rebote((tl - 0.3) / 0.24))
+    elif cifra_2d(e) and tl >= e.get("t_cartel", 0.3):
+        _pegar(im, _cartel(cifra_2d(e), 150, 800, tomas_mod.color_cifra(e), 0), zx, zy + 5 * math.sin(tl * 4), rebote((tl - e.get("t_cartel", 0.3)) / 0.24))
 
 
 # ------------------------------------------------------------------ cámara y cuadro
@@ -832,6 +1077,9 @@ def _con_toma(e, tk, tl=0.0):
     e["expresion"] = tk.get("emocion") or e["expresion"]
     pu = _puesta(e, tk)
     cosa = tk["cosa"]
+    e["quien"] = pu.get("quien")
+    if pu.get("quien"):
+        e["expresion"] = (tk.get("caras") or {}).get(cosa) or e["expresion"]
     if cosa != "cochi" or pu["modo"] in ("cara", "juntos"):
         e["objeto"] = "monedas_entran" if cosa == "ranura" else None
     br = tomas_mod.brazos_en_toma(tk, e["brazos"])
@@ -890,8 +1138,13 @@ def _encuadre_2d(tk, tlt, pu):
         return 1.0, 0.0, 0.0, 0
     cerca = 0.09 if pu["modo"] == "cara" else 0.05
     z = base * (1 + cerca * (k if mov == "acercar" else 1 - k if mov == "alejar" else 0.5))
+    if mov == "telenovela":                       # tan, tan, TAAAN
+        tlt -= tk.get("gag_desde", 0.0)
+        z = max(1.0, base * (0.7 if tlt < 0.38 else 0.95 if tlt < 0.76 else 1.25 + 0.06 * clamp((tlt - 0.76) / 0.5)))
     if mov in ("paneo_izq", "paneo_der"):
         cx += (1 if mov == "paneo_der" else -1) * lerp(-12, 12, k)
+    if pu["modo"] == "cara":                     # la boca siempre arriba del subtítulo
+        py = min(py, 0.612 * AL - z * (BOCA - OJOS_BOCA) * 840)
     ox, oy = cx - px / z, cy - py / z
     if mov == "temblor":
         ox += 7 * math.sin(tlt * 61)
@@ -967,12 +1220,20 @@ def _medir_cajas(plan):
                 cx, pies, tam, aire = _estado_cochi(e, tl)
                 x0, y0, k = cx - tam / 2, pies - aire - 0.933 * tam, tam / 900
                 pon("ojos", (x0 + 232 * k, y0 + 345 * k, x0 + 668 * k, y0 + 565 * k))
-                if pu["modo"] != "cara":
+                if pu["modo"] == "cara":
+                    pon("boca", (x0 + 368 * k, y0 + 690 * k, x0 + 532 * k, y0 + 780 * k))
+                else:
                     lejos = 0.62 if e["brazos"] in ("pagar", "calculadora") else 0.0      # lo que sale por el lado de la mano
                     izq, der = (max(0.5, lejos), 0.5) if e["espejo"] else (0.5, max(0.5, lejos))
                     pon("personaje", (cx - izq * tam, y0 + 190 * k, cx + der * tam, pies))
                 enfrente.append((cx - 0.42 * tam, y0 + 190 * k, cx + 0.42 * tam, pies))
-            if pu["cosa"] in dibujo.INVITADOS:
+            for _, x, T in pu.get("elenco") or ():
+                b = (x - 0.44 * T, PIES - 0.74 * T, x + 0.44 * T, PIES)
+                pon("personaje", b)
+                enfrente.append((b[0], PIES - 0.6 * T, b[2], b[3]))
+            if pu["cosa"] in ESPECIALES:
+                pon("texto" if pu["cosa"] == "cuentota" else "cosa", (140, 440, 940, 440 + 124 + 82 * int(tk.get("ver") or 8)) if pu["cosa"] == "cuentota" else (180, 450, 900, 1160))
+            elif pu["cosa"] in dibujo.INVITADOS:
                 if pu["modo"] == "juntos":
                     a = int(pu["ancho"] * 1.5)
                     pon("personaje", (pu["x"] - 0.31 * a, PIES - a, pu["x"] + 0.31 * a, PIES))
@@ -994,7 +1255,7 @@ def _medir_cajas(plan):
             x, y, w, h = _caja_ticket(pu["grande"])
             cajas.append({"clase": "texto", "caja": norma((x - 24, y - 30, x + w + 24, y + h))})
         elif carteles[i]:
-            cajas.append({"clase": "texto", "caja": norma(carteles[i])})
+            cajas.append({"clase": "texto", "caja": norma(carteles[i]), "desde": plan["escenas"][i].get("t_cartel", 0.0) + plan["escenas"][i]["ini"] - tk["ini"]})
         out.append({"n": tk["n"], "ini": tk["ini"], "fin": tk["fin"], "cajas": cajas, "cara": pu["modo"] == "cara", "manos_en_ojos": False})
     return out
 
@@ -1045,7 +1306,15 @@ def _cuadro(n):
             _monedas_entran(im, e, tlt if tk["cosa"] == "ranura" else tl)
         c = _dibujar_cochi(im, e, tl, t)
         _dinero_vuela(im, e, tl, c)
+        if tk.get("gag") == "polilla":
+            _polilla(im, c, tl - e["t_gag"])
+    elif pu["modo"] == "elenco":
+        _dibujar_elenco(im, e, tk, pu, tl, tlt, t)
+    if tk.get("gag") == "grillos":
+        _paja(im, tl - e["t_gag"])
     im = _luz_2d(_camara_toma_2d(im, _encuadre_2d(tk, tlt, pu)), tk, 0.4)
+    if tk.get("gag") == "toquido":
+        _toc_toc(im, tl - e["t_gag"])
     _rotulos(im, ImageDraw.Draw(im), e, tl, p, pu.get("grande", False))
     return im.tobytes()
 
@@ -1300,7 +1569,7 @@ def filmar(plan, voz, ass, ajustes, destino, carpeta, cuadros=None, graficos=Non
         entradas += ["-i", str(graficos)]
         filtro[0] = f"[0:v][{n}:v]overlay=eof_action=pass:format=auto[g];[g]ass={ass}:fontsdir={RAIZ / 'fuentes'}[v]"
         n += 1
-    filtro.append(f"{''.join(pistas)}amix=inputs={len(pistas)}:duration=first:normalize=0,alimiter=limit=0.95[a]")
+    filtro.append(f"{''.join(pistas)}amix=inputs={len(pistas)}:duration=first:normalize=0,volume=3dB,alimiter=limit=0.84:level=false[a]")
     cmd = ["ffmpeg", "-y", "-v", "error", *entradas, "-filter_complex", ";".join(filtro), "-map", "[v]", "-map", "[a]",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k",
            "-t", f"{plan['total']:.3f}", "-movflags", "+faststart", str(destino)]

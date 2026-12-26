@@ -15,6 +15,13 @@ BARRO_SOMBRA = (176, 88, 28)
 TINTA = (60, 28, 10)
 BLANCO = (255, 250, 240)
 
+# Familia de barro: mismo molde que Tepalcate, con su propio color (barro, luz, sombra) y sus cosas
+FAMILIA = {
+    "tepalcate": (BARRO, BARRO_LUZ, BARRO_SOMBRA),
+    "mama":      ((222, 122, 112), (244, 164, 150), (170, 78, 74)),
+    "abuela":    ((188, 160, 138), (214, 190, 168), (138, 112, 94)),
+}
+
 EXPRESIONES = ["desconfiado", "sorpresa", "enojo", "risa", "satisfecho", "susto"]
 
 
@@ -39,14 +46,15 @@ def _hoja(d, x, y, largo, ang, color=(46, 125, 70)):
 
 
 @functools.lru_cache(maxsize=400)
-def cochi(expresion="desconfiado", tam=900, boca=None, parpadeo=False, mirada=(0, 0), lentes=0):
-    """Devuelve a Tepalcate como imagen con fondo transparente.
+def cochi(expresion="desconfiado", tam=900, boca=None, parpadeo=False, mirada=(0, 0), lentes=0, quien="tepalcate"):
+    """Devuelve a Tepalcate (o a alguien de su FAMILIA) como imagen con fondo transparente.
     boca: None = boca de la expresión, True/False = abierta/cerrada al hablar.
     parpadeo: ojos cerrados. mirada: hacia dónde ve. lentes: cuánto se le resbalan."""
     if expresion == "shock":
         expresion = "susto"
     if expresion not in EXPRESIONES:
         expresion = "desconfiado"
+    BARRO, BARRO_LUZ, BARRO_SOMBRA = FAMILIA[quien]
     S = 2
     L = 900 * S
     im = Image.new("RGBA", (L, L), (0, 0, 0, 0))
@@ -58,6 +66,8 @@ def cochi(expresion="desconfiado", tam=900, boca=None, parpadeo=False, mirada=(0
     def ln(pts, color=TINTA, w=10):
         d.line([v * S for v in pts], fill=color, width=w * S, joint="curve")
 
+    if quien != "tepalcate":
+        _pelo(e, d, S, quien)
     # patas
     for x in (215, 345, 495, 625):
         d.rounded_rectangle([x * S, 730 * S, (x + 70) * S, 840 * S], radius=26 * S, fill=BARRO_SOMBRA, outline=TINTA, width=9 * S)
@@ -71,17 +81,20 @@ def cochi(expresion="desconfiado", tam=900, boca=None, parpadeo=False, mirada=(0
     e([85, 270, 815, 810], fill=BARRO, outline=TINTA, width=11)
     e([150, 310, 560, 560], fill=BARRO_LUZ)
     e([170, 345, 640, 700], fill=BARRO)
-    # flores pintadas a mano
-    _flor(d, 185 * S, 610 * S, 30 * S, (255, 255, 255))
-    _flor(d, 250 * S, 695 * S, 22 * S, (240, 90, 120))
-    _flor(d, 715 * S, 615 * S, 30 * S, (70, 150, 230))
-    _flor(d, 655 * S, 700 * S, 22 * S, (255, 255, 255))
-    _hoja(d, 215 * S, 650 * S, 38 * S, 60)
-    _hoja(d, 690 * S, 655 * S, 38 * S, 120)
-    # ranura y grieta
-    d.rounded_rectangle([385 * S, 292 * S, 515 * S, 312 * S], radius=9 * S, fill=TINTA)
-    ln([515, 302, 548, 322, 536, 350, 572, 372, 560, 398], w=6)
-    ln([548, 322, 580, 318], w=5)
+    if quien == "tepalcate":
+        # flores pintadas a mano
+        _flor(d, 185 * S, 610 * S, 30 * S, (255, 255, 255))
+        _flor(d, 250 * S, 695 * S, 22 * S, (240, 90, 120))
+        _flor(d, 715 * S, 615 * S, 30 * S, (70, 150, 230))
+        _flor(d, 655 * S, 700 * S, 22 * S, (255, 255, 255))
+        _hoja(d, 215 * S, 650 * S, 38 * S, 60)
+        _hoja(d, 690 * S, 655 * S, 38 * S, 120)
+        # ranura y grieta
+        d.rounded_rectangle([385 * S, 292 * S, 515 * S, 312 * S], radius=9 * S, fill=TINTA)
+        ln([515, 302, 548, 322, 536, 350, 572, 372, 560, 398], w=6)
+        ln([548, 322, 580, 318], w=5)
+    else:
+        _ropa(im, d, e, ln, S, quien)
 
     # ojos
     ojos = {"desconfiado": (0.52, 0), "sorpresa": (0.0, 0), "enojo": (0.36, 0),
@@ -113,9 +126,23 @@ def cochi(expresion="desconfiado", tam=900, boca=None, parpadeo=False, mirada=(0
             medio = math.sqrt(max(0, 1 - ((alto - 65) / 65) ** 2)) * 72
             ln([cx - medio, 400 + alto, cx + medio, 400 + alto], w=8)
     # lentes de lectura
+    aro = {"mama": (196, 30, 70), "abuela": (206, 160, 50)}.get(quien, (30, 30, 40))
     for cx in (330, 570):
-        d.ellipse([(cx - 92) * S, (385 + lentes) * S, (cx + 92) * S, (548 + lentes) * S], outline=(30, 30, 40), width=9 * S)
-    ln([422, 455 + lentes, 478, 455 + lentes], color=(30, 30, 40), w=9)
+        d.ellipse([(cx - 92) * S, (385 + lentes) * S, (cx + 92) * S, (548 + lentes) * S], outline=aro, width=(13 if quien == "mama" else 9) * S)
+        if quien == "mama":                           # lentes de gato y pestañas
+            sg = -1 if cx < 450 else 1
+            d.polygon([v * S for v in (cx + sg * 58, 392 + lentes, cx + sg * 136, 366 + lentes, cx + sg * 90, 440 + lentes)], fill=aro)
+            if not parpadeo:
+                for dx in (34, 52, 66):
+                    ln([cx + sg * dx, 412 + (dx - 34) * 0.7, cx + sg * (dx + 14), 390 + (dx - 34) * 0.7], w=6)
+    ln([422, 455 + lentes, 478, 455 + lentes], color=aro, w=9)
+    if quien == "abuela":                             # cadenita de los lentes y arrugas
+        for sg in (-1, 1):
+            for k in range(7):
+                x, y = 450 + sg * (212 + 9 * k), 470 + lentes + 26 * k
+                e([x - 7, y - 7, x + 7, y + 7], fill=aro)
+            ln([450 + sg * 118, 562, 450 + sg * 152, 590], color=BARRO_SOMBRA, w=6)
+            ln([450 + sg * 124, 590, 450 + sg * 150, 612], color=BARRO_SOMBRA, w=6)
     # cejas
     cejas = {"desconfiado": ([248, 372, 400, 384], [500, 362, 652, 350]),
              "sorpresa": ([252, 345, 400, 330], [500, 330, 648, 345]),
@@ -156,6 +183,61 @@ def cochi(expresion="desconfiado", tam=900, boca=None, parpadeo=False, mirada=(0
     return im
 
 
+def _pelo(e, d, S, quien):
+    """Lo que va detrás de las orejas."""
+    if quien == "abuela":                             # chongo blanco con su pasador
+        e([350, 118, 550, 300], fill=(236, 236, 240), outline=TINTA, width=9)
+        d.arc([385 * S, 150 * S, 515 * S, 270 * S], 200, 420, fill=(190, 190, 200), width=7 * S)
+        d.line([330 * S, 176 * S, 572 * S, 232 * S], fill=TINTA, width=15 * S)
+        d.line([330 * S, 176 * S, 572 * S, 232 * S], fill=(200, 60, 120), width=8 * S)
+        e([558, 216, 592, 250], fill=(200, 60, 120), outline=TINTA, width=5)
+        e([215, 262, 685, 470], fill=(236, 236, 240), outline=TINTA, width=9)
+    else:                                             # pelo con tubos
+        e([225, 200, 675, 470], fill=(74, 42, 34), outline=TINTA, width=9)
+
+
+def _ropa(im, d, e, ln, S, quien):
+    BARRO, LUZ, SOMBRA = FAMILIA[quien]
+    if quien == "mama":
+        d.chord([250 * S, 225 * S, 650 * S, 420 * S], 180, 360, fill=(74, 42, 34), outline=TINTA, width=8 * S)
+        for x, y in ((262, 262), (392, 214), (522, 262)):                      # tubos
+            d.rounded_rectangle([x * S, y * S, (x + 116) * S, (y + 58) * S], radius=26 * S, fill=(255, 150, 200), outline=TINTA, width=7 * S)
+            for k in range(3):
+                d.line([(x + 30 + 27 * k) * S, (y + 10) * S, (x + 30 + 27 * k) * S, (y + 48) * S], fill=(214, 80, 150), width=6 * S)
+        # mandil: se recorta con la forma del cuerpo
+        capa, molde = Image.new("RGBA", im.size, (0, 0, 0, 0)), Image.new("L", im.size, 0)
+        ImageDraw.Draw(molde).ellipse([v * S for v in (92, 277, 808, 803)], fill=255)
+        c = ImageDraw.Draw(capa)
+        for sg in (-1, 1):                                                     # abierto en medio: la boca queda libre
+            X = lambda x: (450 + sg * x) * S
+            c.polygon([X(400), 610 * S, X(290), 628 * S, X(74), 784 * S, X(0), 790 * S, X(0), 900 * S, X(400), 900 * S], fill=(255, 226, 120))
+            for x, y, col in ((318, 662, (240, 90, 120)), (250, 716, (70, 150, 230)), (172, 756, (240, 90, 120))):
+                _flor(c, X(x), y * S, 15 * S, col)
+            c.line([X(400), 610 * S, X(290), 628 * S, X(74), 784 * S, X(0), 790 * S], fill=TINTA, width=8 * S)
+        vacia = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        im.alpha_composite(Image.composite(capa, vacia, molde))
+        for sg in (-1, 1):                                                     # chapitas y aretes
+            e([450 + sg * 232 - 42, 560, 450 + sg * 232 + 42, 616], fill=(250, 120, 120))
+            e([450 + sg * 318 - 20, 392, 450 + sg * 318 + 20, 432], fill=(250, 205, 60), outline=TINTA, width=6)
+    else:
+        d.chord([262 * S, 262 * S, 638 * S, 420 * S], 180, 360, fill=(236, 236, 240), outline=TINTA, width=8 * S)
+        # rebozo sobre los hombros, recortado con la forma del cuerpo
+        capa, molde = Image.new("RGBA", im.size, (0, 0, 0, 0)), Image.new("L", im.size, 0)
+        ImageDraw.Draw(molde).ellipse([v * S for v in (92, 277, 808, 803)], fill=255)
+        c = ImageDraw.Draw(capa)
+        for sg in (-1, 1):
+            X = lambda x: (450 + sg * x) * S
+            c.polygon([X(400), 560 * S, X(300), 590 * S, X(40), 780 * S, X(20), 900 * S, X(400), 900 * S], fill=(116, 60, 150))
+            for k in range(4):
+                c.line([X(400), (612 + 52 * k) * S, X(60), (800 + 52 * k) * S], fill=(226, 180, 70) if k % 2 else (230, 110, 160), width=10 * S)
+            c.line([X(400), 560 * S, X(300), 590 * S, X(40), 780 * S], fill=TINTA, width=8 * S)
+        im.alpha_composite(Image.composite(capa, Image.new("RGBA", im.size, (0, 0, 0, 0)), molde))
+        for p in ([140, 470, 178, 500, 166, 536, 204, 560], [742, 420, 716, 462, 744, 500, 722, 540], [178, 500, 214, 494]):
+            ln(p, w=6)                                                         # más grietas que todos
+        for x, y in ((128, 498), (706, 470)):                                  # pegada con cinta
+            d.rounded_rectangle([x * S, y * S, (x + 74) * S, (y + 30) * S], radius=5 * S, fill=(250, 236, 190), outline=(200, 180, 130), width=4 * S)
+
+
 # ---------------------------------------------------------------- escenarios
 W, H = 1296, 2304   # 20% más grande que el video para poder mover la cámara
 HORIZONTE = int(H * 0.50)
@@ -165,6 +247,7 @@ PALETAS = {
     "tienda":  dict(pared=(244, 226, 190), piso=(196, 150, 104), letrero=(200, 40, 40)),
     "banco":   dict(pared=(214, 224, 236), piso=(150, 160, 176), letrero=(24, 60, 120)),
     "casa":    dict(pared=(250, 214, 190), piso=(170, 110, 72),  letrero=(120, 70, 30)),
+    "cobranza": dict(pared=(250, 214, 190), piso=(170, 110, 72), letrero=(196, 30, 70)),
     "calle":   dict(pared=(150, 205, 240), piso=(120, 122, 130), letrero=(30, 110, 70)),
     "oficina": dict(pared=(60, 66, 92),    piso=(108, 80, 60),   letrero=(240, 190, 40)),
     "mercado": dict(pared=(255, 222, 140), piso=(180, 140, 110), letrero=(220, 60, 120)),
@@ -242,6 +325,18 @@ def escenario(tipo="tienda", letrero=""):
         _ventana(d, 150, 820, 380, 380)
         d.rounded_rectangle([690, 1120, 1210, HZ + 30], radius=50, fill=(90, 130, 170), outline=TINTA, width=8)
         d.rounded_rectangle([660, 1010, 1240, 1190], radius=60, fill=(110, 150, 190), outline=TINTA, width=8)
+    elif tipo == "cobranza":                          # la sala de la casa, convertida en oficina
+        d.rounded_rectangle([60, 1130, 520, HZ + 30], radius=50, fill=(90, 130, 170), outline=TINTA, width=8)
+        d.rounded_rectangle([36, 1020, 548, 1190], radius=60, fill=(110, 150, 190), outline=TINTA, width=8)
+        d.rectangle([800, 852, 1128, 1022], fill=(206, 160, 50), outline=TINTA, width=8)      # empleada del mes
+        d.rectangle([814, 866, 960, 1008], fill=(190, 226, 240), outline=TINTA, width=5)
+        yo = cochi("satisfecho", 140, quien="mama")
+        capa.paste(yo, (817, 860), yo)
+        for k, x in enumerate(("EMPLEADA", "DEL MES")):
+            d.text((1042, 918 + 38 * k), x, font=fuente(26), fill=TINTA, anchor="mm")
+        d.rectangle([160, 856, 500, 1004], fill=(255, 226, 90), outline=TINTA, width=7)
+        for k, (x, c) in enumerate((("HOY NO SE FÍA", (200, 40, 40)), ("MAÑANA TAMPOCO", TINTA))):
+            d.text((330, 902 + 56 * k), x, font=fuente(35), fill=c, anchor="mm")
     elif tipo in ("calle", "noche"):
         if tipo == "noche":
             d.ellipse([930, 430, 1110, 610], fill=(250, 240, 200))
@@ -335,6 +430,7 @@ INVITADOS = {
     "cobrador": dict(piel=(220, 180, 140), ropa=(90, 96, 110), pelo=(30, 30, 40)),
     "tia":      dict(piel=(235, 190, 150), ropa=(150, 70, 170), pelo=(90, 60, 40)),
     "mama":     dict(piel=(238, 196, 160), ropa=(60, 150, 130), pelo=(50, 30, 25)),
+    "abuela":   dict(piel=(225, 190, 165), ropa=(116, 60, 150), pelo=(225, 225, 230)),
     "vecino":   dict(piel=(200, 150, 110), ropa=(230, 150, 40), pelo=(70, 70, 70)),
 }
 

@@ -27,7 +27,7 @@ def guion(g, ajustes, estandares):
         out.append(_res(r["gancho_palabras_max"], esc[0]["bloque"] == "gancho" and k <= r["gancho_palabras_max"]["valor"], f"{k} palabras"))
     if "guion_palabras" in r:
         a, b = r["guion_palabras"]["valor"]
-        a, b = (150, b) if comedia.es(g) else (a, b)         # los silencios cómicos también ocupan tiempo
+        a, b = (130 if comedia.seco(g) else 150, b) if comedia.es(g) else (a, b)         # los silencios cómicos también ocupan tiempo
         out.append(_res(r["guion_palabras"], a <= n <= b, f"{n} palabras"))
     bloques = [e["bloque"] for e in esc]
     if "guion_bloques" in r:
@@ -51,7 +51,7 @@ def guion(g, ajustes, estandares):
     if "cifra_igual_a_voz" in r:
         mal = numeros.fallas(g)
         out.append(_res(r["cifra_igual_a_voz"], not mal, "todas coinciden" if not mal else "; ".join(mal)))
-    if "firma_final" in r:
+    if "firma_final" in r and not comedia.seco(g):
         ok = _norm(esc[-1]["texto"]) == _norm(ajustes["personaje"]["firma"])
         out.append(_res(r["firma_final"], ok, esc[-1]["texto"]))
     if "producto_con_dibujo" in r:
@@ -64,8 +64,8 @@ def guion(g, ajustes, estandares):
         mal = []
         if not v["frases_invitado"] <= otras <= len(esc) - v["frases_invitado"]:
             mal.append(f"el invitado habla en {otras} de {len(esc)} escenas")
-        if len({comedia.quien(e) for e in esc}) != 2:
-            mal.append("tienen que hablar dos: Tepalcate y un invitado")
+        if not 2 <= len({comedia.quien(e) for e in esc}) <= 3:
+            mal.append("tienen que hablar dos o tres: Tepalcate y sus invitados")
         if len(set(gags)) < v["gags"] or len(gags) > v["gags_max"]:
             mal.append(f"{len(gags)} gags, {len(set(gags))} distintos")
         if any(a.get("gag") and b.get("gag") for a, b in zip(esc, esc[1:]) if comedia.silencio(a) and comedia.silencio(b)):
@@ -73,7 +73,7 @@ def guion(g, ajustes, estandares):
         if not (g.get("cartel") or {}).get("grande"):
             mal.append("falta el cartel con la premisa")
         out.append(_res(r["sketch"], not mal, f"{otras} frases del invitado; gags: {', '.join(gags)}" if not mal else "; ".join(mal)))
-    if "ticket" in r and g.get("formato") != "curiosidad":       # las curiosidades no llevan ticket
+    if "ticket" in r and g.get("formato") != "curiosidad" and not comedia.seco(g):       # las curiosidades no llevan ticket
         t = g.get("ticket") or {}
         ok = "ticket" in bloques and t.get("abonos", 0) > t.get("contado", 0) > 0
         out.append(_res(r["ticket"], ok, f"contado {t.get('contado')} / abonos {t.get('abonos')}"))

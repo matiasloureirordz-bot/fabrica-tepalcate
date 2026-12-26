@@ -116,7 +116,7 @@ jobs:
     needs: fabricar
     if: needs.fabricar.outputs.listo == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     strategy:
       fail-fast: false                   # si una máquina falla, "montar" dibuja lo que le faltó
       matrix:

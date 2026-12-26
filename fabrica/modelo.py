@@ -150,7 +150,7 @@ CÓMO SE ESCRIBE:
 - "actua" en cada escena: cómo se dice, en inglés y entre corchetes, por ejemplo [whispers, conspiratorial], [shouting with joy, like a game show host], [deadpan], [voice breaking]. Cambia mucho de una frase a otra.
 - "gag": de 5 a 7 escenas, por lo menos 4 distintos, nunca en dos escenas seguidas. Los que existen:
 {comedia.lista_para_guionista()}
-  "grillos", "telenovela" y "desmayo" ocurren en silencio DESPUÉS de la frase: ponlos tras el chiste más fuerte. En los otros, "gag_palabra" es la palabra donde empiezan. "cuernos" solo cuando habla el invitado; "ojos_saltones" y "vapor" solo cuando habla Tepalcate.
+  "grillos", "telenovela" y "desmayo" ocurren en silencio DESPUÉS de la frase: ponlos tras el chiste más fuerte. En los otros, "gag_palabra" es la palabra donde empiezan. "cuernos" solo cuando habla el invitado, y nunca con la mamá ni la abuela; "ojos_saltones" y "vapor" solo cuando habla Tepalcate.
 - "premisa": la idea en una frase. "cartel": {{"grande": "2 a 4 palabras", "chico": "2 a 4 palabras"}}, el letrero del primer segundo.
 - Las cuentas son un ejemplo: anota "aviso". Mismos precios en todo el sketch, operación exacta (abono por semanas = total) y el "ticket" con esos números.
 - De 36 a 48 tomas (1 o 2 por escena). Quien habla se ve; la reacción del otro también es chiste: enséñala. Usa "medio" y "general" para verlos juntos y "primer_plano" para la cara.
