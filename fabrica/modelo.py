@@ -66,7 +66,8 @@ def _pedir(prompt, ajustes, que="guion"):
 
 def escribir_guion(tema, ajustes, raiz, correcciones=None, anterior=None, formato="abonos", notas_jefe=None):
     p, t, g = ajustes["personaje"], ajustes["tono"], ajustes["guion"]
-    ejemplo = open(raiz / "guiones" / {"historia": "ejemplo-historia.json", "comedia": "ejemplo-comedia.json"}.get(formato, "ejemplo.json"), encoding="utf-8").read()
+    corta = formato == "comedia" and bool(g.get("corta"))
+    ejemplo = open(raiz / "guiones" / {"historia": "ejemplo-historia.json", "comedia": "tres-teles.json" if corta else "ejemplo-comedia.json"}.get(formato, "ejemplo.json"), encoding="utf-8").read()
     usados = sorted(f.stem for f in (raiz / "historial").glob("*.json"))[-30:]
     prompt = f"""Eres el guionista de una fábrica de videos verticales para TikTok en México.
 Personaje narrador: {p['nombre']}. Personalidad: {p['personalidad']}.
@@ -156,9 +157,25 @@ CÓMO SE ESCRIBE:
 - De 36 a 48 tomas (1 o 2 por escena). Quien habla se ve; la reacción del otro también es chiste: enséñala. Usa "medio" y "general" para verlos juntos y "primer_plano" para la cara.
 - Agrega al JSON "formato": "comedia".
 """
+    if corta:
+        prompt += f"""
+VERSIÓN CORTA (manda sobre TODO lo anterior donde choque). El video dura unos 30 segundos: quien se aburre 2 segundos ya se fue.
+- Entre {g['palabras_min']} y {g['palabras_max']} palabras en total, en {g['escenas_min']} a {g['escenas_max']} escenas. Réplicas de 2 a 9 palabras. Si una frase se puede quitar y el chiste se entiende igual, quítala.
+- Empieza a media pelea: la primera frase ya trae el problema. Nada de saludar, presentar la premisa ni explicarla.
+- UNA sola situación reconocible y UNA sola idea de dinero, dicha como chiste. Ejemplo: "pagaste tres teles, ¿dónde están las otras dos?" enseña lo que cuestan los abonos sin dar clase. Encuentra una igual de clara y distinta.
+- Cada réplica empeora el problema. La penúltima parece el final; la última lo voltea contra quien iba ganando, en 7 palabras o menos, y ahí SE CORTA.
+- Sin "ticket", sin firma, sin moraleja y sin despedida. Los "bloque" son "gancho", "1", "2", "3" y "remate"; no pongas la clave "ticket" ni una escena "ticket" o "firma".
+- Máximo dos cifras en todo el video, con operación exacta. Una escena lleva "cuenta" ("100 x 120 = 12,000") y la voz dice el resultado.
+- El invitado principal de preferencia es "mama" (dulce y cruel con el dinero) o "abuela" (seca); en el remate puede entrar un tercero de la familia. "vendedor" y "cobrador" solo si la situación lo pide. Con la familia, "escenario" es "casa" en todas las escenas.
+- De 2 a 4 gags distintos, y como máximo 2 de los que pasan en silencio.
+- De {ajustes['corta']['tomas'][0] + 2} a 24 tomas. En las tomas donde se ven varios de la familia agrega "reparto": ["tepalcate", "mama"] y, si ayuda, "caras": {{"mama": "satisfecho"}} y "poses": {{"mama": "cadera", "tepalcate": "arriba"}} (poses: abajo, arriba, cadera, mostrar, pensar). "entra": "abuela" la hace llegar caminando.
+  "cosa": "chancla" es el chanclazo de la mamá a Tepalcate. Con "television": "teles": 1 es la tele nueva y "teles": 3 una torre de tres.
+- Agrega al JSON "corta": true y "final": "seco".
+El ejemplo de abajo YA SE USÓ: copia su ritmo y su forma, nunca su situación, su comparación ni su remate.
+"""
     prompt += f"""
 TOMAS (obligatorio en todos los formatos): cada escena lleva "tomas", una lista de {"1 o 2" if formato == "comedia" else "2 a 4"} tomas que ENSEÑAN LITERAL lo que se dice.
-Entre todas, de {"36 a 48" if formato == "comedia" else "45 a 70"} tomas. Cada toma dura de 1.2 a 2.2 s (unas 3 a 6 palabras de voz).
+Entre todas, de {f"{ajustes['corta']['tomas'][0] + 2} a 24" if corta else "36 a 48" if formato == "comedia" else "45 a 70"} tomas. Cada toma dura de 1.2 a 2.2 s (unas 3 a 6 palabras de voz).
 Campos de cada toma:
  "palabra": la palabra de la frase donde empieza la toma (escrita igual que en "texto"; la primera toma empieza en la primera palabra).
  "cosa": una de esta biblioteca (si no existe, usa la más parecida):
@@ -202,7 +219,7 @@ _HUMOR = """- ¿Da risa de verdad? Cuenta los chistes que harían reír en voz a
 - ¿Cada vuelta es peor que la anterior y el remate regresa algo sembrado al principio?
 - ¿Suena a dos personas platicando en México y no a un comercial ni a una clase?
 - ¿Los gags caen en el chiste correcto y la reacción del otro se ve?
-- ¿Sale la cuenta completa, correcta y clara, sin sermón? (marca cualquier cifra dudosa)
+- ¿Se entiende cuánto cuesta de verdad, con números correctos y sin sermón? (marca cualquier cifra dudosa)
 - ¿Se ríe de los abonos y de sus trampas, nunca de quien no tiene dinero?"""
 
 

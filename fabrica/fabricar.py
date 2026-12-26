@@ -52,7 +52,7 @@ def calificar(g, ajustes):
         return None
 
 
-def guion_con_jefe(tema, formato, ajustes, estandares, etapa, resultados, bitacora):
+def guion_con_jefe(tema, formato, ajustes, estandares, etapa, resultados, bitacora, corta=False):
     """Escribe el guion y lo regresa al guionista hasta que cumpla las reglas y el jefe quede conforme (o se acaben las vueltas).
     Se queda con la versión mejor calificada de las que cumplen todas las reglas."""
     con = ajustes.get("control", {})
@@ -66,6 +66,8 @@ def guion_con_jefe(tema, formato, ajustes, estandares, etapa, resultados, bitaco
             g = modelo.escribir_guion(tema, ajustes, RAIZ, formato=formato, **pedido)
             if formato in ("curiosidad", "historia", "comedia"):
                 g["formato"] = formato
+            if corta:
+                g.update(corta=True, final="seco")
             notas = preparar(g)
             res = supervisores.guion(g, ajustes, estandares)
         except Exception as ex:                    # sin una versión buena no hay video; con una, seguimos con esa
@@ -146,12 +148,15 @@ def main():
     else:
         print("Sin llave de modelo: uso el guion de ejemplo.")
         g, origen = json.load(open(RAIZ / "guiones" / "ejemplo.json", encoding="utf-8")), "ejemplo"
+    corta = comedia.corta(g) if g else a.formato == "comedia" and bool(ajustes["guion"].get("corta"))
+    if corta:
+        comedia.reglas_cortas(ajustes, estandares)
     if previo:                                     # ya lo revisaron el supervisor y el jefe
         origen, jefe, vueltas_jefe, notas_numeros, aprobado = (previo[k] for k in ("origen", "jefe", "vueltas_jefe", "notas_numeros", "aprobado"))
         resultados += previo["resultados"]
         bitacora += previo["bitacora"]
     elif origen == "modelo":
-        g, jefe, vueltas_jefe, notas_numeros, aprobado = guion_con_jefe(a.tema, a.formato, ajustes, estandares, etapa, resultados, bitacora)
+        g, jefe, vueltas_jefe, notas_numeros, aprobado = guion_con_jefe(a.tema, a.formato, ajustes, estandares, etapa, resultados, bitacora, corta)
     else:
         notas_numeros = preparar(g, textos=not a.voz)
         aprobado = etapa("Guion", "Supervisor de guion", supervisores.guion(g, ajustes, estandares))

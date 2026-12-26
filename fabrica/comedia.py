@@ -69,6 +69,30 @@ def seco(guion):
     return es(guion) and guion.get("final") == "seco"
 
 
+def corta(guion):
+    """¿Es de los cortos? Unos 30 segundos, un solo chiste que crece y se corta en el remate."""
+    return es(guion) and bool(guion.get("corta"))
+
+
+def reglas_cortas(ajustes, estandares):
+    """Los videos cortos tienen otras medidas (ajustes.yaml, "corta"): cambia aquí mismo los ajustes y las reglas de esta corrida."""
+    c = ajustes.get("corta") or {}
+    ajustes["voz"]["duracion_minima"] = 0
+    ajustes["tomas"].update(minimas_comedia=int(c.get("tomas", [14, 40])[0]), duracion_min=1.0)
+    ajustes["guion"].update(zip(("palabras_min", "palabras_max"), c.get("palabras", [55, 95])))
+    ajustes["guion"].update(zip(("escenas_min", "escenas_max"), c.get("escenas", [10, 15])))
+    valor = {"guion_palabras": c.get("palabras", [55, 95]), "duracion": c.get("segundos", [18, 38]), "tomas_cantidad": c.get("tomas", [14, 40]),
+             "planos_variados": 5, "poses_distintas": 3, "objeto_del_tema": 3, "sketch": {"frases_invitado": 4, "gags": 2, "gags_max": 5}}
+    texto = {"guion_palabras": "{0} a {1} palabras", "duracion": "{0} a {1} segundos", "tomas_cantidad": "Entre {0} y {1} tomas por video",
+             "planos_variados": "{0} planos distintos o más, nunca dos iguales seguidos", "poses_distintas": "Tepalcate usa al menos {0} poses de brazos",
+             "objeto_del_tema": "El objeto del tema sale en el gancho y en {0} tomas o más", "sketch": "Sketch de dos voces con 2 gags distintos o más"}
+    estandares[:] = [e for e in estandares if e["clave"] not in ("guion_bloques", "dato_por_bloque")]
+    for e in estandares:
+        if e["clave"] in valor:
+            v = valor[e["clave"]]
+            e.update(valor=v, regla=texto[e["clave"]].format(*(v if isinstance(v, list) else [v])))
+
+
 def silencio(e):
     return GAGS[e["gag"]][2] if e.get("gag") in GAGS else 0.0
 

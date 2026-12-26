@@ -1,0 +1,473 @@
+{
+ "titulo": "Compré una tele y mi mamá hizo la cuenta",
+ "formato": "comedia",
+ "corta": true,
+ "final": "seco",
+ "tresd": {
+  "fps": 30,
+  "muestras": 8
+ },
+ "premisa": "Tepalcate presume una tele en abonos y su mamá descubre que pagó tres; la abuela remata a la mamá.",
+ "tema": "Una tele en abonos",
+ "aviso": "Los precios son un ejemplo.",
+ "cartel": {
+  "grande": "MI MAMÁ",
+  "chico": "CUANDO COMPRO EN ABONOS"
+ },
+ "fuentes": [
+  "100 x 120 = 12,000; 12,000 / 4,000 = 3 teles (precios de ejemplo)"
+ ],
+ "descripcion": "¿Qué sigues pagando que ya ni existe? 😂 Los precios son un ejemplo.",
+ "hashtags": [
+  "#humormexicano",
+  "#mamamexicana",
+  "#comedia",
+  "#abonos",
+  "#finanzaspersonales"
+ ],
+ "escenas": [
+  {
+   "bloque": "gancho",
+   "habla": "tepalcate",
+   "actua": "[bragging, thrilled]",
+   "texto": "¡Jefa, compré una tele! Casi regalada.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "satisfecho",
+   "invitado": "mama",
+   "brazos": "senalar_arriba",
+   "claves": {
+    "regalada": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Jefa,",
+     "cosa": "television",
+     "muestra": "Tepalcate presume su tele nueva",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia",
+     "teles": 1
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "mama",
+   "actua": "[sweet, then suddenly dry]",
+   "texto": "Ay, qué bonita, mi amor. ¿Cuánto?",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "satisfecho",
+   "invitado": "mama",
+   "brazos": "abajo",
+   "claves": {
+    "cuánto": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "Ay,",
+     "cosa": "mama",
+     "muestra": "mamá encantada",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama"
+     ],
+     "poses": {
+      "mama": "arriba",
+      "tepalcate": "cadera"
+     }
+    },
+    {
+     "palabra": "¿Cuánto?",
+     "cosa": "mama",
+     "muestra": "mamá sospecha",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "tepalcate",
+   "actua": "[proud, casual]",
+   "texto": "Cien pesitos por semana.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "satisfecho",
+   "invitado": "mama",
+   "brazos": "cadera",
+   "claves": {
+    "pesitos": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "Cien",
+     "cosa": "cochi",
+     "muestra": "Tepalcate muy confiado",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "mama",
+   "actua": "[sweet but menacing, slow]",
+   "texto": "¿Cuántas semanas, mi cielo?",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "mama",
+   "brazos": "abajo",
+   "claves": {
+    "semanas": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Cuántas",
+     "cosa": "mama",
+     "muestra": "mamá se acerca",
+     "plano": "al_ras",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama"
+     ],
+     "poses": {
+      "mama": "cadera",
+      "tepalcate": "abajo"
+     },
+     "caras": {
+      "tepalcate": "susto"
+     }
+    }
+   ],
+   "gag": "grillos",
+   "gag_toma": {
+    "cosa": "mama",
+    "reparto": [
+     "tepalcate",
+     "mama"
+    ],
+    "poses": {
+     "mama": "cadera",
+     "tepalcate": "abajo"
+    },
+    "caras": {
+     "mama": "desconfiado",
+     "tepalcate": "susto"
+    }
+   }
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[tiny guilty voice]",
+   "texto": "Este... ciento veinte.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "susto",
+   "invitado": "mama",
+   "brazos": "abajo",
+   "claves": {
+    "veinte": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Este...",
+     "cosa": "cochi",
+     "muestra": "Tepalcate confiesa",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "mama",
+   "actua": "[cold, fast, like an accountant]",
+   "texto": "Son doce mil. ¿Y de contado?",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "mama",
+   "brazos": "abajo",
+   "claves": {
+    "doce": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Son",
+     "cosa": "mama",
+     "muestra": "mamá saca la cuenta de cabeza",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama"
+     ],
+     "poses": {
+      "mama": "mostrar",
+      "tepalcate": "arriba"
+     },
+     "caras": {
+      "tepalcate": "susto"
+     }
+    }
+   ],
+   "cuenta": "100 x 120 = 12,000",
+   "color": "rojo",
+   "gag": "ojos_saltones",
+   "gag_palabra": "doce"
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[mumbling, then a yelp of pain]",
+   "texto": "Cuatro mil. ¡Ay!",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "susto",
+   "invitado": "mama",
+   "brazos": "arriba",
+   "claves": {
+    "cuatro": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "Cuatro",
+     "cosa": "chancla",
+     "muestra": "chanclazo de la mamá",
+     "plano": "detalle",
+     "camara": "temblor",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ],
+   "cifra": "$4,000",
+   "color": "azul"
+  },
+  {
+   "bloque": "3",
+   "habla": "mama",
+   "actua": "[calm, deadly, sweet]",
+   "texto": "Entonces pagaste tres teles. ¿Dónde están las otras dos?",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "sorpresa",
+   "invitado": "mama",
+   "brazos": "arriba",
+   "claves": {
+    "tres": "rojo",
+    "dos?": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "Entonces",
+     "cosa": "television",
+     "muestra": "caen tres teles, una sobre otra",
+     "plano": "general",
+     "camara": "quieta",
+     "emocion": "sorpresa",
+     "luz": "dia",
+     "teles": 3
+    },
+    {
+     "palabra": "¿Dónde",
+     "cosa": "television",
+     "muestra": "dos teles se esfuman",
+     "plano": "medio",
+     "camara": "quieta",
+     "emocion": "shock",
+     "luz": "dia",
+     "teles": 3,
+     "faltan": true
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "tepalcate",
+   "actua": "[small, hopeful]",
+   "texto": "¿En casa del dueño?",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "susto",
+   "invitado": "mama",
+   "brazos": "abajo",
+   "claves": {
+    "dueño": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿En",
+     "cosa": "cochi",
+     "muestra": "Tepalcate apenas lo entiende",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "mama",
+   "actua": "[sweetest voice, cruel]",
+   "texto": "Pues que él te dé de cenar.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "satisfecho",
+   "invitado": "mama",
+   "brazos": "cadera",
+   "claves": {
+    "cenar": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Pues",
+     "cosa": "mama",
+     "muestra": "mamá sonríe",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "abuela",
+   "actua": "[dry, unimpressed, slow]",
+   "texto": "¿Y tú, mija? Sigues pagando tu boda.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "abuela",
+   "brazos": "abajo",
+   "claves": {
+    "boda": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Y",
+     "cosa": "abuela",
+     "muestra": "entra la abuela",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama",
+      "abuela"
+     ],
+     "entra": "abuela",
+     "caras": {
+      "mama": "susto",
+      "tepalcate": "sorpresa"
+     },
+     "poses": {
+      "mama": "abajo",
+      "abuela": "mostrar"
+     }
+    },
+    {
+     "palabra": "Sigues",
+     "cosa": "abuela",
+     "muestra": "la abuela la exhibe",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "mama",
+   "actua": "[panicked whisper]",
+   "texto": "¡Mamá, cállate!",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "susto",
+   "invitado": "mama",
+   "brazos": "arriba",
+   "claves": {
+    "cállate": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Mamá,",
+     "cosa": "mama",
+     "muestra": "la mamá se espanta",
+     "plano": "desde_arriba",
+     "camara": "temblor",
+     "emocion": "susto",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "mama",
+      "abuela"
+     ],
+     "caras": {
+      "abuela": "satisfecho",
+      "tepalcate": "risa"
+     },
+     "poses": {
+      "mama": "arriba",
+      "abuela": "mostrar"
+     }
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "abuela",
+   "actua": "[deadpan, savoring it]",
+   "texto": "Y ya hasta te divorciaste.",
+   "escenario": "casa",
+   "letrero": "Mi casa",
+   "expresion": "desconfiado",
+   "invitado": "abuela",
+   "brazos": "abajo",
+   "claves": {
+    "divorciaste": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Y",
+     "cosa": "abuela",
+     "muestra": "la abuela remata",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ],
+   "gag": "telenovela",
+   "gag_toma": {
+    "cosa": "mama",
+    "caras": {
+     "mama": "shock"
+    }
+   }
+  }
+ ]
+}

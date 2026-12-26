@@ -27,7 +27,7 @@ def guion(g, ajustes, estandares):
         out.append(_res(r["gancho_palabras_max"], esc[0]["bloque"] == "gancho" and k <= r["gancho_palabras_max"]["valor"], f"{k} palabras"))
     if "guion_palabras" in r:
         a, b = r["guion_palabras"]["valor"]
-        a, b = (130 if comedia.seco(g) else 150, b) if comedia.es(g) else (a, b)         # los silencios cómicos también ocupan tiempo
+        a, b = (130 if comedia.seco(g) else 150, b) if comedia.es(g) and not comedia.corta(g) else (a, b)         # los silencios cómicos también ocupan tiempo
         out.append(_res(r["guion_palabras"], a <= n <= b, f"{n} palabras"))
     bloques = [e["bloque"] for e in esc]
     if "guion_bloques" in r:
@@ -169,7 +169,7 @@ def tomas(plan, g, linea, cards, estandares):
     dur = [t["fin"] - t["ini"] for t in tk]
     if "tomas_cantidad" in r:
         a, b = r["tomas_cantidad"]["valor"]
-        a = 36 if plan.get("formato") == "comedia" else a
+        a = 36 if plan.get("formato") == "comedia" and not comedia.corta(g) else a
         out.append(_res(r["tomas_cantidad"], a <= len(tk) <= b, f"{len(tk)} tomas"))
     if "toma_segundos" in r:
         a, b = r["toma_segundos"]["valor"]

@@ -693,16 +693,54 @@ def _toques():
     return out
 
 
+ALTO_BANCO = 1.0
+
+
+def _banco():
+    """El banquito de la cocina: quien va atrás se sube para que se le vea la cara completa."""
+    def hacer():
+        rojo, metal = T.mat((214, 52, 66), "liso", 0.3), T.mat((196, 200, 208), "metal")
+        T.cubo((0, 0, ALTO_BANCO - 0.07), (0.86, 0.6, 0.07), rojo, 0.06)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                T.tubo(T.cilindro((0, 0, 0), 0.045, 1, metal, redondo=0, lados=12), (sx * 0.72, sy * 0.46, ALTO_BANCO - 0.1), (sx * 0.86, sy * 0.58, 0.02))
+        T.cubo((0, -0.52, 0.42), (0.8, 0.03, 0.03), metal, 0.01)
+    return T._grupo("banco", hacer)["raiz"]
+
+
+def _teles():
+    """La tele nueva, y la torre de las tres que en realidad se pagaron."""
+    out = []
+    for k in range(4):                                                         # la 0 es la nueva; 1 a 3, la torre
+        im, d, f = T._lienzo(1200, 700, ((40, 160, 90), (40, 120, 220), (230, 60, 90), (250, 170, 30))[k])
+        for j in range(24):                                                    # rayos de anuncio
+            a = j * math.pi / 12
+            d.polygon([(600, 350), (600 + 900 * math.cos(a), 350 + 900 * math.sin(a)), (600 + 900 * math.cos(a + 0.13), 350 + 900 * math.sin(a + 0.13))],
+                      fill=((80, 195, 125), (70, 150, 240), (245, 95, 120), (255, 195, 70))[k])
+        d.text((600, 215), f"TELE {k}" if k else "50 PULGADAS", font=f(150), fill=(255, 255, 255), stroke_width=12, stroke_fill=T.TINTA, anchor="mm")
+        precio = "PAGADA" if k else "¡NUEVA!"
+        d.text((600, 450), precio, font=T._cabe(d, f, precio, 270, 1080), fill=(255, 236, 90), stroke_width=16, stroke_fill=T.TINTA, anchor="mm")
+
+        def hacer(im=im, k=k):
+            negro = T.mat((28, 30, 40), "liso", 0.25)
+            T.cubo((0, 0, 0.86), (1.2, 0.09, 0.72), negro, 0.05)
+            T.plano((0, -0.1, 0.87), (2.26, 1.3), _imagen(f"tele{k}", im, brillo=0.75, rough=0.25), (math.pi / 2, 0, 0))
+            T.cubo((0, 0, 0.09), (0.14, 0.06, 0.1), negro, 0.02)
+            T.cubo((0, 0, 0.03), (0.62, 0.24, 0.03), negro, 0.02)
+        out.append(T._grupo(f"tele{k}", hacer)["raiz"])
+    return out
+
+
 # ------------------------------------------------------------------ armar y guardar
 def toca(plan):
     """¿Este guion lleva a la familia de barro?"""
     return any(e.get("invitado") in BARROS or e["escenario"] == "cobranza" for e in plan["escenas"]) or any(
-        t["cosa"] in BARROS or t["cosa"] in COSAS for t in plan.get("tomas") or [])
+        t["cosa"] in BARROS or t["cosa"] in COSAS or t.get("teles") for t in plan.get("tomas") or [])
 
 
 def es_suya(tk, e):
     """Las tomas de una cosa de la biblioteca (un recibo, un celular) siguen siendo del motor de siempre."""
-    return tk["cosa"] in BARROS or tk["cosa"] in COSAS or bool(tk.get("reparto")) or tk["cosa"] in ("cochi", "ojos")
+    return tk["cosa"] in BARROS or tk["cosa"] in COSAS or bool(tk.get("teles")) or bool(tk.get("reparto")) or tk["cosa"] in ("cochi", "ojos")
 
 
 def construir(plan, carpeta, M):
@@ -717,6 +755,10 @@ def construir(plan, carpeta, M):
             K["gente"][q] = T.hacer_cochi(q)
     if any(e["escenario"] == "cobranza" for e in plan["escenas"]):
         K["escritorio"] = _escritorio()
+    if any(e["escenario"] != "cobranza" for e in plan["escenas"]):
+        K["banco"] = _banco()
+    if any(t.get("teles") for t in plan.get("tomas") or []):
+        K["teles"] = _teles()
     if "abuela" in K["gente"]:
         K["baston"] = _baston()
     if "cuentota" in pedidas:
@@ -734,8 +776,8 @@ def construir(plan, carpeta, M):
     K["cara"] = _punto_de_luz(T.LEJOS, 0, (1.0, 0.94, 0.86), 0.9)
     T._COL[0] = None
     K["raices"] = [C["raiz"] for q, C in K["gente"].items() if q != "tepalcate"] + [
-        K[k] for k in ("escritorio", "baston", "chancla", "gastada", "mano", "estrella") if k in K] + [
-        K[k]["raiz"] for k in ("cuarto", "altar", "polilla") if k in K] + K.get("toques", []) + K["polvo"]
+        K[k] for k in ("escritorio", "banco", "baston", "chancla", "gastada", "mano", "estrella") if k in K] + [
+        K[k]["raiz"] for k in ("cuarto", "altar", "polilla") if k in K] + K.get("toques", []) + K["polvo"] + K.get("teles", [])
     if "cuenta" in K:
         K["raices"] += [K["cuenta"]["papel"], K["cuenta"]["varilla"]]
     if "cuarto" in K:
@@ -799,8 +841,9 @@ def _actuar(M, e, tk, quien, t, tl, sitio, **k):
 def _lugares(gente, escritorio):
     """La puesta aprovecha que la pantalla es alta: la mamá atrás y arriba, en su escritorio, y los demás enfrente."""
     if not escritorio:
-        x = {1: (0,), 2: (-1.08, 1.08), 3: (-1.9, 0, 1.9)}[len(gente)]
-        return {q: (x[k], 0.25 * (k % 2), -0.3 * (1 if x[k] > 0 else -1 if x[k] < 0 else 0)) for k, q in enumerate(gente)}
+        # la pantalla es angosta: uno adelante y otro atrás se ven más grandes que uno junto al otro
+        sitios = {1: ((0, 0, 0),), 2: ((-0.78, -1.15, 0.34), (0.8, 0.85, -0.2)), 3: ((-1.05, -1.35, 0.32), (0.0, 1.35, 0.0), (1.05, -1.35, -0.32))}[len(gente)]
+        return dict(zip(gente, sitios))
     if len(gente) == 3:
         return {"tepalcate": (-1.2, -1.35, 0.3), "mama": (0.0, 1.35, 0.0), "abuela": (1.2, -1.35, -0.3)}
     if "tepalcate" in gente:
@@ -825,6 +868,7 @@ def _elenco(M, e, tk, tl, tlt, t):
     mesa = e["escenario"] == "cobranza" and "mama" in gente
     sitios = _lugares(gente, mesa) if not solo else {"tepalcate": (0, -0.4, 0)}
     foco = e.get("habla") if e.get("habla") in gente else gente[0]
+    arriba = max(gente, key=lambda q: sitios[q][1]) if not mesa and len(gente) > 1 else None      # quien va atrás, subido en el banquito
     golpe, n = 0.0, len(gente)
     for q in gente:
         x, y, giro = sitios[q]
@@ -835,8 +879,11 @@ def _elenco(M, e, tk, tl, tlt, t):
             sube = 0.12 * abs(math.sin(k * math.pi * 3)) * (1 - k)
         if q != foco and len(gente) > 1:               # los demás voltean con quien habla
             dx = sitios[foco][0] - x
-            mira = (26 * (1 if dx > 0 else -1), -14 if foco == "mama" and mesa else 0)
+            mira = (26 * (1 if dx > 0 else -1), -14 if foco == "mama" and mesa or foco == arriba else 14 if q == arriba else 0)
         c = dict(talla=1.0)
+        if q == arriba:
+            sube += ALTO_BANCO
+            K["banco"].location, K["banco"].rotation_euler = (x, y, 0), (0, 0, giro)
         if mesa and q == "mama":
             sube += 0.62 if n < 3 else 0.8
             if tk.get("cae"):                          # se sube a su lugar de un brinco cuando el escritorio ya cayó
@@ -856,7 +903,7 @@ def _elenco(M, e, tk, tl, tlt, t):
         K["escritorio"].location = (x, y - 1.05, z)
         K["escritorio"].rotation_euler = (0, 0, giro * 0.5)
         K["escritorio"].scale = (0.92,) * 3
-    puntos = [Vector((sitios[q][0], sitios[q][1], 0.85 + (0.62 if mesa and q == "mama" else 0))) for q in gente]
+    puntos = [Vector((sitios[q][0], sitios[q][1], 0.85 + (0.62 if mesa and q == "mama" else ALTO_BANCO * 0.8 if q == arriba else 0))) for q in gente]
     centro = sum(puntos, Vector()) / len(puntos)
     llegando = tk.get("entra") if tlt < 0.8 else None    # quien va entrando todavía no cuenta para el encuadre
     K["vista"] = {"modo": "elenco", "cuerpos": [K["gente"][q]["raiz"] for q in gente if q != llegando], "textos": [], "tocs": []}
@@ -865,13 +912,13 @@ def _elenco(M, e, tk, tl, tlt, t):
     # cámara
     lado = 1 if tk["n"] % 2 else -1
     if plano == "general":
-        pos, lens, fst = centro + Vector((lado * 1.3, -9.5, 2.3)), 34, 8
+        pos, lens, fst = centro + Vector((lado * 1.3, -9.5, 2.3 if mesa else 3.0)), 34, 8
     elif plano == "al_ras":
-        pos, lens, fst = Vector((centro.x - 0.7, centro.y - 6.6, 0.32)), 28, 5.6
+        pos, lens, fst = Vector((centro.x - 0.7, centro.y - 6.6, 1.0 if arriba else 0.32)), 28, 5.6
     elif plano == "desde_arriba":
         pos, lens, fst = centro + Vector((lado * 0.6, -5.6, 5.2)), 34, 8
     else:
-        pos, lens, fst = centro + Vector((lado * 0.55, -8.2, 1.25)), 36, 4.0
+        pos, lens, fst = centro + Vector((lado * 0.55, -8.2, 1.25 if mesa else 2.1)), 36, 4.0
     d = K["gente"][foco]["raiz"].location
     _camara(M, tk, tlt, tl, centro, pos, lens, fst, Vector((d.x, d.y - 0.8, d.z + 0.9)), golpe)
     _luz(K, "contra", (centro.x + lado * 2.4, 3.4, 4.2), 210)
@@ -1034,6 +1081,51 @@ def _cosa(M, e, tk, tl, tlt, t):
     _luz(K, "contra", (-2.0, 2.4, 3.6), 200)
 
 
+def _torre(M, e, tk, tl, tlt, t):
+    """Tepalcate con su tele nueva (1), o la torre de las que pagó (3). Con "faltan" se esfuman las que nunca le dieron."""
+    K, n, faltan = M["K"], int(tk["teles"]), bool(tk.get("faltan"))
+    lado = 1 if tk["n"] % 2 else -1
+    tx, ty, golpe = 0.55, 0.35, 0.0
+    for k, o in enumerate(K["teles"][1:n + 1] if n > 1 else K["teles"][:1]):
+        z = 1.62 * k + (ALTO_BANCO if n == 1 else 0)            # la nueva se luce arriba del banquito
+        if n == 3 and not faltan:
+            u = tlt - 0.3 * k
+            z += 6 * (1 - T.clamp(u / 0.24) ** 2) + (0.16 * abs(math.sin((u - 0.24) * 14)) * max(0.0, 1 - (u - 0.24) / 0.3) if u > 0.24 else 0)
+            golpe = max(golpe, 1 - (u - 0.24) / 0.25 if u >= 0.24 else 0.0)
+        s = 1.0
+        if faltan and k:                               # ¡puf!: primero la de arriba
+            u = (tlt - 0.24 - 0.3 * (2 - k)) / 0.2
+            s = 1 - T.suave(u)
+            if s <= 0.02:
+                o.location = T.LEJOS
+                continue
+        vaiven = 0.02 * k * math.sin(tlt * 5) if n == 3 else 0.0
+        o.location = (tx + vaiven, ty, z)
+        o.rotation_euler = (0, vaiven, -0.12)
+        o.scale = (s,) * 3
+    if faltan:                                         # el polvito de la que se acaba de ir
+        k = 2 if tlt < 0.54 else 1
+        u = (tlt - 0.24 - 0.3 * (2 - k)) / 0.45
+        for j, o in enumerate(K["polvo"]):
+            if 0 < u < 1:
+                a = 2 * math.pi * T.azar(j, 1)
+                r = 0.5 + 0.9 * u * T.azar(j, 4)
+                o.location = (tx + 1.3 * r * math.cos(a), ty - 0.3, 1.62 * k + 0.85 + 0.8 * r * math.sin(a))
+                o.scale = (0.24 * (1 - u) * (0.5 + T.azar(j, 5)),) * 3
+    solo = n == 1
+    if solo and "banco" in K:
+        K["banco"].location, K["banco"].rotation_euler = (tx, ty, 0), (0, 0, -0.12)
+    yo = dict(tk, poses=tk.get("poses") or {"tepalcate": "mostrar" if solo else "arriba"})
+    _actuar(M, e, yo, "tepalcate", t, tl, (-1.15, -1.0, 0.25), mira=(0, 0) if solo else (22, -26), talla=0.95 if solo else 0.86)
+    r = K["gente"]["tepalcate"]["raiz"]
+    K["vista"] = {"modo": "elenco" if solo else "cosa", "cuerpos": [r], "textos": [], "tocs": [], "caras": []}
+    tgt = Vector((-0.2, -0.3, 1.25)) if solo else Vector((0.05, -0.2, 1.75))
+    pos = tgt + Vector((lado * 0.4, -7.2 if solo else -9.6, 0.5 if solo else 0.1))
+    _camara(M, tk, tlt, tl, tgt, pos, 36, 5.6, Vector((tx, ty, 1)), max(0.0, golpe) * 0.7, suave_=0.6)
+    _luz(K, "contra", (-2.2, 2.6, 4.0), 200)
+    _luz(K, "cara", (-1.8, -4.4, 2.6), 55)
+
+
 def _camara(M, tk, tlt, tl, tgt, pos, lens, fst, foco, golpe, suave_=1.0):
     """Coloca la cámara, con el movimiento que pide la toma y el encuadre que eligió el ensayo."""
     cam, aj, mov = M["cam"], M["aj"].get(tk["n"], {}), tk["camara"]
@@ -1078,7 +1170,9 @@ def poner(M, e, tk, tl, tlt, t):
         cae = max(0.0, 1 - tlt / 0.36) ** 0.8 if tk.get("cae") else 0.0
         sala["cobranza"].location = (0, 0, 8 * cae) if cobra else T.LEJOS
         sala["hogar"].location = T.LEJOS if cobra else (0, 0, 0)
-    if tk["cosa"] in COSAS and plano != "primer_plano":
+    if tk.get("teles"):
+        _torre(M, e, tk, tl, tlt, t)
+    elif tk["cosa"] in COSAS and plano != "primer_plano":
         _cosa(M, e, tk, tl, tlt, t)
         if tk["cosa"] == "panza" or tk.get("gastada"):
             for s in M["S"].values():

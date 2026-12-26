@@ -2223,7 +2223,7 @@ def construir(plan, carpeta):
     conf = plan.get("tresd", {})
     M = {"plan": plan, "aj": {}}               # aj: ajustes de encuadre de cada toma (los decide ensayar)
     M["S"] = hacer_escenarios()
-    if any(e["escenario"] == "cobranza" for e in plan["escenas"]):
+    if any(e["escenario"] == "cobranza" for e in plan["escenas"]) or sketch3d.toca(plan) and any(e["escenario"] == "casa" for e in plan["escenas"]):
         sketch3d.oficina(M["S"], carpeta)
     _COL[0] = coleccion("personajes")
     M["C"] = hacer_cochi()

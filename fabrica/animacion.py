@@ -309,6 +309,8 @@ def planear(guion, linea, ajustes):
         prev = tomas[j - 1] if j else None
         t["nivel"] = (prev["nivel"] + 1) if (prev and prev["cosa"] == t["cosa"] and t["cosa"].startswith("monton")) else 1
         t["invitado_sigue"] = bool(prev and prev["cosa"] == t["cosa"])
+        if t.get("teles") == 3:                   # la torre de teles: cae una tras otra, o se esfuman las que sobran
+            sfx += [(t["ini"] + 0.24 + 0.3 * k, "pop" if t.get("faltan") else "golpe", 1.0) for k in range(2 if t.get("faltan") else 3)]
         if t.get("cae"):
             sfx.append((t["ini"] + 0.27, "golpe", 1.3))
         son = tomas_mod.BIBLIOTECA.get(t["cosa"], ("", "", ""))[2]

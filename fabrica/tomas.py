@@ -171,7 +171,7 @@ def _ensenar_tema(guion, tema):
     for e in esc[1:]:
         if _nombra(e["texto"], tema) and not any(t["cosa"] == tema for t in e["tomas"]) and libre(e):
             poner(e, libre(e))
-    while veces() < TEMA_MINIMO:              # lo más lejos posible de donde ya salió
+    while veces() < (3 if guion.get("corta") else TEMA_MINIMO):              # lo más lejos posible de donde ya salió
         con = [i for i, e in enumerate(esc) if any(t["cosa"] == tema for t in e["tomas"])]
         ops = [i for i, e in enumerate(esc) if i not in con and libre(e)]
         if not ops:
@@ -305,6 +305,9 @@ def dirigir_tomas(guion):
         e["tomas"] = nuevas
     if tema:
         notas += _ensenar_tema(guion, tema)
+    if tema == "television" and any(e.get("invitado") in ("mama", "abuela") for e in guion["escenas"]):      # en la sala de la familia, la tele es la suya
+        for t in (t for e in guion["escenas"] for t in e["tomas"] if t["cosa"] == "television"):
+            t.setdefault("teles", 1)
     # regreso: la historia vuelve a la imagen del gancho, con el mismo encuadre
     esc = guion["escenas"]
     reg = next((e for e in esc if e.get("parte") == "regreso"), None)

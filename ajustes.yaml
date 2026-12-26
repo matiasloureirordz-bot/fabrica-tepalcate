@@ -16,10 +16,17 @@ tono:
 
 guion:
   formato: comedia             # comedia (sketch con dos voces y gags) | abonos (Tepalcate explica solo) | historia | curiosidad
+  corta: true                 # true = videos de unos 30 segundos que terminan en el remate (medidas en "corta", abajo) | false = de 55 a 75 segundos
   palabras_min: 170
   palabras_max: 200
   escenas_min: 18
   escenas_max: 24
+
+corta:                         # medidas de los videos cortos: [mínimo, máximo]
+  segundos: [18, 38]
+  palabras: [55, 95]
+  escenas: [10, 15]
+  tomas: [14, 40]
 
 voz:
   proveedor: google            # google = voz natural de Google (necesita la llave GEMINI_API_KEY) | edge = voz de Microsoft, sin llave
@@ -51,8 +58,8 @@ imagen:
   zoom: 0.10                   # cuánto se acerca la cámara en cada escena
   estilo: 3d                   # 3d = Blender, con profundidad y texturas (la nube lo reparte entre 20 máquinas) | 2d = dibujo plano (1 minuto)
   tres_d:
-    cuadros_por_segundo: 12    # 12 = estilo plastilina; 15 más fluido pero tarda más
-    calidad: 16                # más alto = más limpio y más lento
+    cuadros_por_segundo: 24    # 24 = movimiento fluido; 12 = estilo plastilina, tarda la mitad
+    calidad: 8                 # 8 y 16 se ven igual y 8 tarda casi la mitad; más alto = más limpio y más lento
     ancho: 1080                # tamaño real del video; en una sola computadora pon 540 y calidad 8 para que no tarde horas
     usar_tarjeta_grafica: true # si la máquina tiene, la usa
 

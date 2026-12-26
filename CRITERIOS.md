@@ -21,7 +21,7 @@ Lo que dice "ajuste" lo puedes cambiar tú sin tocar código (archivo `ajustes.y
 - **Todo lleva textura**: barro pintado en Tepalcate, loseta y madera en pisos, tela en ropa y sillones, yeso en paredes,
   metal en monedas y bóveda, papel en ticket y billetes.
 - Cámara real: se acerca, se aleja o hace paneo en cada escena, con el fondo desenfocado para dar profundidad.
-- Estilo plastilina a 12 cuadros por segundo (ajuste `imagen.tres_d`). Con `imagen.estilo: 2d` sale la versión plana, rápida, para pruebas.
+- Movimiento fluido a 24 cuadros por segundo (ajuste `imagen.tres_d`). Con `imagen.estilo: 2d` sale la versión plana, rápida, para pruebas.
 
 ## 4. Animación: nada estático (reglas 32 a 34)
 - Tepalcate **cambia de lugar en cada escena** y entra de forma distinta: cae, camina, brinca o se asoma.
@@ -93,6 +93,10 @@ Desde el 25 de diciembre el video diario es un **sketch**: Tepalcate platica con
 - **De 4 a 8 gags**: grillos, telenovela, desmayo, ojos saltones, vapor y cuernitos. Los tres primeros pasan en silencio, para que caiga el chiste.
 - **Cumbia y sonidos cómicos** hechos por código. La música se calla en los silencios.
 - La cuenta y el ticket siguen ahí, pero nadie da clase: la lección va dentro del chiste.
+
+**Versión corta (desde el 26 de diciembre, la de todos los días):** unos 30 segundos, de 55 a 95 palabras. Empieza a media pelea, tiene una sola situación
+y una sola idea de dinero dicha como chiste, y se corta en el remate: sin ticket, sin firma y sin moraleja. Las medidas están en `ajustes.yaml`, en `corta`.
+Para volver a los largos: `guion.corta: false`.
 
 Los guiones guardados en `guiones/pendientes/` salen primero, uno por día. Cuando se acaban, la fábrica escribe uno nuevo.
 
