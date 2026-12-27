@@ -30,7 +30,7 @@ on:
         required: false
         default: ""
       clips:
-        description: "Etiqueta de una Entrega para usar los clips de IA que ya se hicieron (con la misma voz y guion)"
+        description: "Etiqueta de una Entrega (o ruta de un zip del repositorio) con clips de IA ya hechos con la misma voz y guion"
         required: false
         default: ""
 
@@ -154,7 +154,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CLIPS: ${{ inputs.clips }}
         run: |
-          gh release download "$CLIPS" -p clips-ia.zip && unzip -q clips-ia.zip -d ia
+          if [ -f "$CLIPS" ]; then cp "$CLIPS" clips-ia.zip; else gh release download "$CLIPS" -p clips-ia.zip; fi
+          unzip -q clips-ia.zip -d ia
           python -m fabrica.motor_ia usar trabajo ia
       - name: Escoger las tomas y dibujar sus fotos
         if: inputs.clips == ''
