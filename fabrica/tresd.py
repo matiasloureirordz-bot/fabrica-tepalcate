@@ -2437,6 +2437,7 @@ def fotografiar(M, t, fps, destino):
 
 def _poner(M, t):
     plan = M["plan"]
+    M["C"] = M.setdefault("principal", M["C"])
     esc = plan["escenas"]
     i = next((k for k, e in enumerate(esc) if t < e["fin"] - 1e-6), len(esc) - 1)
     e = esc[i]
@@ -2484,6 +2485,9 @@ def _poner(M, t):
     if tk and M["K"] and sketch3d.es_suya(tk, e):      # sketch de familia: otra puesta en escena, otra cámara
         return sketch3d.poner(M, e, tk, tl, tlt, t)
     prev = esc[i - 1]["posicion"] if (i > 0 and not e["corte"]) else None
+    if tk and M["K"] and "cabeza" in M["C"] and tk["cosa"] not in tomas_mod.PARTES_COCHI and e.get("habla") in M["K"]["gente"]:
+        M["C"]["raiz"].location = LEJOS                # junto a la cosa se ve a quien está hablando de ella
+        M["C"] = M["K"]["gente"][e["habla"]]
     c = mover_cochi(M["C"], e, tl, t, prev)
     if tk and tk["plano"] in ("hombro", "desde_atras") and tk["cosa"] not in ("cochi", "ojos") + PEGADAS_AL_PISO:      # Tepalcate voltea hacia lo que está viendo
         M["C"]["raiz"].rotation_euler.z += math.pi - (0.5 * lugar_de_cosa(tk, c, e)[1] if tk["cosa"] in CHICAS else 0)

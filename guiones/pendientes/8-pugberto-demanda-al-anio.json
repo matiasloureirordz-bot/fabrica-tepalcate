@@ -75,7 +75,7 @@
    "letrero": "Lic. Pugberto",
    "expresion": "desconfiado",
    "invitado": "terco",
-   "brazos": "abajo",
+   "brazos": "pensar",
    "claves": {
     "cuál?": "amarillo"
    },
@@ -134,7 +134,7 @@
    "letrero": "Lic. Pugberto",
    "expresion": "satisfecho",
    "invitado": "terco",
-   "brazos": "abajo",
+   "brazos": "mostrar",
    "claves": {
     "malo?": "amarillo"
    },
@@ -207,7 +207,7 @@
    "letrero": "Lic. Pugberto",
    "expresion": "sorpresa",
    "invitado": "terco",
-   "brazos": "abajo",
+   "brazos": "arriba",
    "claves": {
     "veinte": "rojo"
    },
@@ -411,7 +411,7 @@
    "letrero": "Lic. Pugberto",
    "expresion": "enojo",
    "invitado": "terco",
-   "brazos": "abajo",
+   "brazos": "cadera",
    "claves": {
     "gato.": "rojo"
    },

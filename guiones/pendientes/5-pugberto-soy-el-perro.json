@@ -70,7 +70,7 @@
    "letrero": "Lic. Pugberto",
    "expresion": "satisfecho",
    "invitado": "terco",
-   "brazos": "abajo",
+   "brazos": "mostrar",
    "claves": {
     "debe": "amarillo"
    },
@@ -112,12 +112,14 @@
    "tomas": [
     {
      "palabra": "Tres",
-     "cosa": "terco",
-     "muestra": "don Terco habla",
-     "plano": "detalle",
+     "cosa": "television",
+     "muestra": "la tele que debe",
+     "plano": "general",
      "camara": "acercar",
      "emocion": "susto",
-     "luz": "dia"
+     "luz": "dia",
+     "teles": 1,
+     "de": "terco"
     }
    ]
   },
@@ -130,7 +132,7 @@
    "letrero": "Lic. Pugberto",
    "expresion": "satisfecho",
    "invitado": "terco",
-   "brazos": "abajo",
+   "brazos": "mostrar",
    "claves": {
     "nueve": "rojo"
    },
@@ -195,7 +197,7 @@
    "letrero": "Lic. Pugberto",
    "expresion": "satisfecho",
    "invitado": "terco",
-   "brazos": "abajo",
+   "brazos": "mostrar",
    "claves": {
     "abonos": "amarillo"
    },
@@ -257,7 +259,7 @@
    "letrero": "Lic. Pugberto",
    "expresion": "desconfiado",
    "invitado": "terco",
-   "brazos": "abajo",
+   "brazos": "pensar",
    "claves": {
     "quito": "rojo"
    },
@@ -270,6 +272,16 @@
      "camara": "acercar",
      "emocion": "desconfiado",
      "luz": "dia"
+    },
+    {
+     "palabra": "le",
+     "cosa": "television",
+     "muestra": "Pugberto se queda la tele",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia",
+     "teles": 1
     }
    ],
    "gag": "toquido",
@@ -396,7 +408,7 @@
    "bloque": "remate",
    "habla": "tepalcate",
    "actua": "[utterly humiliated, barely a voice]",
-   "texto": "…Guau.",
+   "texto": "Guau… guau.",
    "escenario": "casa",
    "letrero": "Lic. Pugberto",
    "expresion": "susto",
@@ -407,7 +419,7 @@
    },
    "tomas": [
     {
-     "palabra": "…Guau.",
+     "palabra": "Guau…",
      "cosa": "cochi",
      "muestra": "Pugberto habla",
      "plano": "detalle",
