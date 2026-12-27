@@ -115,10 +115,16 @@ Para volver al estilo anterior, en `ajustes.yaml` cambia `formato: comedia` por 
 - En un guion, `"motor": "3d"` en una toma la deja en Blender, y `"motor": "ia"` le da prioridad.
 - Al publicar hay que marcar el video como hecho con IA (también lo pide la licencia de LTX).
 
-## 10. Ojos y oídos (reglas 66 a 75): revisan el video ya terminado
-- **Los oídos** escuchan el video completo: que cada frase se entienda con la música encima, que la voz vaya 6 dB o más arriba de lo demás, que todas las frases suenen parejas, que nada truene y que el volumen final sea el de TikTok.
-- **Los ojos** lo ven cuadro por cuadro: sin destellos, sin cuadros repetidos, sin congelarse y sin brincos que no sean cortes.
-- **Se corrige solo:** si algo tapa una voz o una frase sale más bajita, la fábrica vuelve a mezclar el sonido y se queda con la mejor versión. La imagen no se toca.
+## 10. Ojos y oídos (reglas 66 a 93): revisan el video ya terminado
+- **Los oídos** escuchan el video completo: que cada frase se entienda con la música encima, que nada tape la voz, que todas las frases suenen parejas, que ningún personaje suene plano, que nada truene y que el volumen final sea el de TikTok.
+- **Los ojos** lo ven cuadro por cuadro y toma por toma:
+  - **Fallas:** destellos, cuadros repetidos, imagen congelada o brincos que no son cortes.
+  - **Luz y color:** ninguna toma oscura, quemada, deslavada ni apagada; que la luz no parpadee y que el tono no cambie dentro de un mismo lugar.
+  - **Definición:** que ninguna toma se vea borrosa, con ruido o con cuadritos.
+  - **Cámara:** que se mueva pareja, que en todas las tomas pase algo y que ningún corte frene el movimiento o parezca un error.
+  - **Ritmo:** movimiento desde el primer segundo y medio, algo nuevo cada 5.5 segundos o menos y encuadres variados.
+  - **Subtítulos:** que dé tiempo de leerlos, que resalten del fondo y que no los tapen los botones de TikTok.
+- **Se corrige solo:** aclara las tomas oscuras, define las borrosas, aparta la música y los efectos hasta que la voz quede unos 14 dB arriba y empareja las frases. Vuelve a medir y se queda con la versión nueva solo si salió mejor.
 - Las notas (0 a 10) salen en el informe y la fábrica las guarda para aprender. Si un revisor se descompone, el video sale igual y el informe lo dice.
 - **Los efectos** son grabaciones reales y gratis, en `sonidos/`. Para cambiar uno, pon otro archivo con el mismo nombre.
 

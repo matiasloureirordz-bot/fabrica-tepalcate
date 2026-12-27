@@ -14,31 +14,19 @@ from pathlib import Path
 
 import numpy as np
 
-from . import animacion, comedia, voz as voz_mod
+from . import animacion, comedia, encuadre, mirada, numeros, voz as voz_mod
+from .notas import nota
 
 OIDO = 16000
 ANCHO = 216             # tamaño en que se mira: basta para ver brincos, y así es rápido
 BRINCO = 26             # cambio promedio (de 0 a 255) de un cuadro a otro que ya es otra imagen
-VUELTAS = 2             # cuántas veces se corrige solo el sonido
+VUELTAS = 3             # cuántas veces se corrige solo el sonido
+ARRIBA = 14.5           # decibeles que la voz debe ir arriba de la música y los efectos (en radio y tele se usan de 12 a 20)
 PACIENCIA = 600         # segundos que se espera al oído automático
 
 
 def _corre(*orden):
     return subprocess.run([str(x) for x in orden], capture_output=True, check=True).stdout
-
-
-def nota(revisor, clave, valor, detalle="", mal=0.0, bien=10.0, limite=None, crudo=None, unidad=None, escena=None, segundo=None, pasa=None):
-    """De una medida saca una nota de 0 a 10: `mal` vale 0 y `bien` vale 10 (pueden ir al revés: menos es mejor).
-    `limite` es lo peor que se acepta. Con valor None el revisor no pudo opinar: sin nota y sin castigo."""
-    q = {"revisor": revisor, "clave": clave, "nota": None, "pasa": None, "valor": None, "unidad": unidad,
-         "escena": escena["nombre"] if isinstance(escena, dict) else escena, "segundo": None if segundo is None else round(float(segundo), 2), "detalle": " ".join(str(detalle).split())}
-    if valor is None:
-        return q
-    valor = float(valor)
-    q["nota"] = round(10 * min(1.0, max(0.0, (valor - mal) / (bien - mal))), 1)
-    q["valor"] = round(float(valor if crudo is None else crudo), 3)
-    q["pasa"] = bool(pasa) if pasa is not None else True if limite is None else bool(valor >= limite - 1e-9 if bien > mal else valor <= limite + 1e-9)
-    return q
 
 
 # ------------------------------------------------------------------ oídos
@@ -85,9 +73,9 @@ def tono(x, sr=OIDO):
     return np.array(out)
 
 
-def vida(x):
-    """Cuánto sube y baja la voz, en semitonos. Una voz plana se queda en 2 o 3."""
-    f = tono(x)
+def vida(x, melodia=False):
+    """Cuánto sube y baja la voz, en semitonos. Una voz plana se queda en 2 o 3. `x` puede ser el audio o su melodía ya medida."""
+    f = x if melodia else tono(x)
     if len(f) < 12:
         return None
     st = 12 * np.log2(f / np.median(f))
@@ -106,7 +94,9 @@ def tronidos(x, sr=48000):
         pico, comun = v.max(axis=1), np.median(v, axis=1)
         vecinos = np.maximum(np.roll(pico, 1), np.roll(pico, -1))
         solo = (v > pico[:, None] * 0.3).sum(axis=1) <= 6
-        out += [float((corre + i * k) / sr) for i in np.flatnonzero((pico > 0.4) & (pico > 40 * comun) & (pico > 3 * vecinos) & solo)]
+        sigue = np.array([np.median(comun[i + 1:i + 5]) if i + 1 < n else 0.0 for i in range(n)])      # un platillo sigue sonando agudo después del golpe; un clic no
+        antes = np.array([np.median(comun[max(0, i - 4):i]) if i else 0.0 for i in range(n)])
+        out += [float((corre + i * k) / sr) for i in np.flatnonzero((pico > 0.4) & (pico > 40 * comun) & (pico > 3 * vecinos) & solo & ~((sigue > 3 * antes) & (sigue > 0.002)))]
     out.sort()
     return [round(t, 2) for i, t in enumerate(out) if i == 0 or t - out[i - 1] > 0.02]
 
@@ -148,7 +138,7 @@ def _una_vez(escucha):
 
 def parecido(guion, oido):
     """0 a 1. Compara letra por letra, sin acentos ni signos ni espacios: 'arre meda' cuenta como 'arremeda'."""
-    a, b = ("".join(voz_mod._normal(w) for w in t.split()) for t in (guion, oido))
+    a, b = ("".join(voz_mod._normal(w) for w in numeros.con_letra(t).split()) for t in (guion, oido))
     return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio() if a and b else 0.0
 
 
@@ -213,12 +203,19 @@ def _oidos(video, fr, audio, carpeta, escucha=escuchar):
     peor = max(fuerte, key=lambda k: abs(fuerte[k] - medio))
     r.append(nota("oidos", "volumen_parejo", abs(fuerte[peor] - medio), f"la más distinta es la {peor} ({fuerte[peor] - medio:+.1f} dB)", mal=9, bien=1, limite=5, unidad="dB"))
     # 4. ¿la voz sube y baja, o suena plana?
-    vidas = {f["nombre"]: vida(pedazo(v, f)) for f in fr}
+    canta = {f["nombre"]: tono(pedazo(v, f, 0.02, 0.05)) for f in fr}
+    vidas = {k: vida(m, True) for k, m in canta.items()}
     vidas = {k: s for k, s in vidas.items() if s is not None}
     if vidas:
         r += [nota("oidos", "frase_viva", vidas[f["nombre"]], "cuánto sube y baja el tono", mal=1, bien=9, limite=2.5, unidad="semitonos", escena=f["nombre"], segundo=f["a"]) for f in fr if f["nombre"] in vidas]
-        planas = [k for k, s in vidas.items() if s < 2.5]
-        r.append(nota("oidos", "voz_viva", float(np.median(list(vidas.values()))), "ninguna suena plana" if not planas else "suenan planas: " + ", ".join(planas), mal=1, bien=9, unidad="semitonos", pasa=len(planas) * 3 <= len(vidas)))
+    # una frase de tres palabras no alcanza para juzgar: la nota sale de todo lo que dice cada personaje
+    dichas = [f["quien"] for f in fr]
+    hablan = [q for q in dict.fromkeys(dichas) if dichas.count(q) > 1] or list(dict.fromkeys(dichas))
+    quienes = {q: vida(np.concatenate([canta[f["nombre"]] for f in fr if f["quien"] == q]), True) for q in hablan}
+    quienes = {q: s for q, s in quienes.items() if s is not None}
+    if quienes:
+        peor = min(quienes, key=quienes.get)
+        r.append(nota("oidos", "voz_viva", quienes[peor], f"la que menos cambia de tono es la de {peor} ({quienes[peor]:.0f} semitonos)", mal=2, bien=9, limite=3.5, unidad="semitonos"))
     return r
 
 
@@ -230,19 +227,21 @@ def recetar(plan, notas, fr):
     bajadas = set()
     for q in notas:
         f = por.get(q["escena"])
-        if f is None or q["pasa"] is not False:
+        if f is None or q["nota"] is None:
             continue
         a, b = round(f["a"] - 0.05, 3), round(f["b"] + 0.05, 3)
-        if (q["clave"] == "frase_sobre_fondo" or q["clave"] == "frase_entendible" and tapada.get(f["nombre"], 99) < 14) and f["nombre"] not in bajadas:
+        no_se_entiende = q["clave"] == "frase_entendible" and q["pasa"] is False and tapada.get(f["nombre"], 99) < 20
+        if (q["clave"] == "frase_sobre_fondo" and q["valor"] < ARRIBA - 0.4 or no_se_entiende) and f["nombre"] not in bajadas:
             antes = next((k for i, j, k in c["baja"] if (i, j) == (a, b)), 1)
-            if antes > 0.15:
-                c["baja"] = [t for t in c["baja"] if (t[0], t[1]) != (a, b)] + [(a, b, round(antes * 0.45, 3))]
+            falta = 6 if no_se_entiende else ARRIBA - q["valor"]
+            if antes > 0.1:
+                c["baja"] = [t for t in c["baja"] if (t[0], t[1]) != (a, b)] + [(a, b, round(max(0.1, antes * 10 ** (-falta / 20)), 3))]
                 bajadas.add(f["nombre"])
-                hizo.append(f"bajó la música y los efectos en la {f['nombre']}, donde tapaban la voz")
-        elif q["clave"] == "frase_volumen":
+                hizo.append(("baja", f["nombre"]))
+        elif q["clave"] == "frase_volumen" and abs(q["valor"]) > 0.9:
             antes = next((k for i, j, k in c["voz"] if (i, j) == (a, b)), 1)
             c["voz"] = [t for t in c["voz"] if (t[0], t[1]) != (a, b)] + [(a, b, round(float(np.clip(antes * 10 ** (-q["valor"] / 20), 0.4, 2.5)), 3))]
-            hizo.append(f"emparejó el volumen de la voz en la {f['nombre']}")
+            hizo.append(("voz", f["nombre"]))
     return hizo
 
 # ------------------------------------------------------------------ ojos
@@ -301,7 +300,7 @@ class Vista:
         return len(malos) / max(1, len(self.v)), malos
 
 
-def _ojos(video, plan=None):
+def _ojos(video, plan=None, letras=()):
     """Lo que se ve. Con el plan se sabe qué cambios de imagen son cortes a propósito."""
     v = Vista(video)
     tomas = (plan or {}).get("tomas") or []
@@ -317,7 +316,19 @@ def _ojos(video, plan=None):
     if tomas:
         extra = [i for i in v.brincos() if not planeado(i)]
         r.append(nota("ojos", "sin_brincos", len(extra), "ninguno" if not extra else f"en el segundo {seg(extra)}", mal=3, bien=0, limite=0, unidad="brincos"))
-    return r
+    return r + mirada.mirar(video, _tomas(plan) if tomas else None, letras)
+
+
+def _tomas(plan):
+    """Las tomas como las pide la mirada. Donde la cámara tiembla o brinca a propósito no se le exige ir suave."""
+    es = plan["escenas"]
+    return [{"nombre": f"toma {k + 1}", "ini": t["ini"], "fin": t["fin"], "agitada": t.get("camara") in ("temblor", "telenovela"),
+             "lugar": es[t.get("escena", 0)].get("escenario") if t.get("cosa", "cochi") == "cochi" else None} for k, t in enumerate(plan["tomas"])]
+
+
+def letras_de(cards, ajustes):
+    """Los subtítulos con su lugar en la pantalla."""
+    return [{"texto": c["texto"], "ini": c["inicio"], "fin": c["fin"], "caja": encuadre.caja_sub(c["texto"], c.get("altura", float(ajustes["subtitulos"]["altura"])), ajustes)} for c in cards]
 
 
 def _total(notas):
@@ -326,17 +337,37 @@ def _total(notas):
     return (-sum(q["pasa"] is False for q in v), sum(q["nota"] for q in v) / max(1, len(v)))
 
 
-def todo(video, g, linea, plan, audio, ajustes, carpeta, escucha=None):
-    """Mide el video, corrige el sonido y vuelve a medir. Se queda con la mejor versión.
+def todo(video, g, linea, plan, audio, ajustes, carpeta, escucha=None, letras=(), filmar=None):
+    """Mide el video, corrige la luz y el sonido, y vuelve a medir. Se queda con la mejor versión.
+    `filmar(destino)` vuelve a armar el video desde sus cuadros con plan["grado"]; sin eso la imagen solo se califica.
     Regresa {"notas", "corregido", "avisos"}. Si un revisor se descompone, el video sale igual y queda el aviso."""
     video, carpeta, fr, sale = Path(video), Path(carpeta), frases(g, linea), {"notas": [], "corregido": [], "avisos": []}
     try:
-        sale["notas"] += _ojos(video, plan)
+        notas = _ojos(video, plan, letras)
+        pide = {str(int(k.split()[1]) - 1): v for k, v in mirada.receta(notas).items()}
+        if pide and filmar:
+            plan["grado"] = pide
+            try:
+                nuevo = Path(filmar(carpeta / "otra-luz.mp4"))
+                otras = _ojos(nuevo, plan, letras)
+                if _total(otras) > _total(notas):
+                    nuevo.replace(video)
+                    notas = otras
+                    for clave, dice in (("gama", "aclaró las tomas oscuras"), ("filo", "le dio definición a las tomas borrosas")):
+                        cuales = [str(int(k) + 1) for k, v in pide.items() if clave in v]
+                        sale["corregido"] += [f"{dice} (tomas {', '.join(cuales)})"] if cuales else []
+                else:
+                    plan.pop("grado")
+            except Exception as ex:                          # lo que ya servía no se pierde por querer mejorarlo
+                plan.pop("grado", None)
+                sale["avisos"].append(f"No se pudo corregir la luz ({type(ex).__name__}); quedó como estaba.")
+            (carpeta / "otra-luz.mp4").unlink(missing_ok=True)
+        sale["notas"] += notas
     except Exception as ex:
         sale["avisos"].append(f"Los ojos no pudieron revisar ({type(ex).__name__}: {str(ex)[:100]}).")
     otro, escucha = carpeta / "otro-sonido.mp4", _una_vez(escucha or escuchar)
     try:
-        notas = _oidos(video, fr, audio, carpeta, escucha)
+        notas, arreglos = _oidos(video, fr, audio, carpeta, escucha), []
         for _ in range(VUELTAS):
             antes = {k: list(v) for k, v in (plan.get("correccion") or {}).items()}
             hizo = recetar(plan, notas, fr)
@@ -353,12 +384,20 @@ def todo(video, g, linea, plan, audio, ajustes, carpeta, escucha=None):
                 break
             otro.replace(video)
             notas = otras
-            sale["corregido"] += [x for x in hizo if x not in sale["corregido"]]
+            arreglos += [x for x in hizo if x not in arreglos]
         sale["notas"] += notas
+        sale["corregido"] += _contar(arreglos)
     except Exception as ex:
         sale["avisos"].append(f"Los oídos no pudieron revisar ({type(ex).__name__}: {str(ex)[:100]}).")
     otro.unlink(missing_ok=True)
     return sale
+
+
+def _contar(hizo):
+    """Lo que corrigió, dicho en pocas líneas."""
+    dice = {"baja": "apartó la música y los efectos para que la voz se oiga clara", "voz": "emparejó el volumen de la voz"}
+    cuales = lambda k: ", ".join(n for q, n in hizo if q == k)
+    return [f"{t} ({'en todo el video' if cuales(k).count('frase') > 8 else cuales(k)})" for k, t in dice.items() if any(q == k for q, _ in hizo)]
 
 
 def _voz_corregida(plan, voz, carpeta):

@@ -60,15 +60,15 @@ class Pruebas(unittest.TestCase):
         t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup)
         self.t = Path(t.name)
 
-    def corre(self, p, x=None, v=None, ruido=0.0, escucha=oye_bien):
+    def corre(self, p, x=None, v=None, ruido=0.0, escucha=oye_bien, mira=lambda *a: [], **k):
         """Mezcla como la fábrica, con un ruido de fondo del tamaño que se pida, y llama a los revisores."""
         guarda(self.t / "voz.wav", voz() if x is None else x)
         video(self.t / "mudo.mp4", cuadros() if v is None else v, self.t / "voz.wav")
         fondo = np.random.default_rng(2).standard_normal(int(9 * SR)) * ruido
-        with mock.patch.object(animacion.comedia, "musica", lambda total, silencios: fondo[: int(total * SR)]):
+        with mock.patch.object(animacion.comedia, "musica", lambda total, silencios: fondo[: int(total * SR)]), mock.patch.object(revisores.mirada, "mirar", mira):      # la mirada tiene sus propias pruebas
             animacion.remezclar(p, self.t / "voz.wav", AJUSTES, self.t / "mudo.mp4", self.t / "video.mp4", self.t)
             self.antes = (self.t / "video.mp4").read_bytes()
-            r = revisores.todo(self.t / "video.mp4", G, LINEA, p, self.t / "voz.wav", AJUSTES, self.t, escucha)
+            r = revisores.todo(self.t / "video.mp4", G, LINEA, p, self.t / "voz.wav", AJUSTES, self.t, escucha, **k)
         r["por"] = {q["clave"]: q for q in r["notas"] if q["escena"] is None}
         return r
 
@@ -82,7 +82,7 @@ class Pruebas(unittest.TestCase):
         p = plan()
         r = self.corre(p, ruido=0.5)
         self.assertTrue(p["correccion"]["baja"])
-        self.assertTrue(any("bajó la música" in x for x in r["corregido"]))
+        self.assertTrue(any("apartó la música" in x for x in r["corregido"]))
         self.assertTrue(r["por"]["voz_sobre_fondo"]["pasa"], r["por"]["voz_sobre_fondo"])
         self.assertNotEqual(self.antes, (self.t / "video.mp4").read_bytes())
         self.assertFalse((self.t / "otro-sonido.mp4").exists())
@@ -95,6 +95,41 @@ class Pruebas(unittest.TestCase):
         self.assertEqual(len(p["correccion"]["voz"]), 1)
         self.assertGreater(p["correccion"]["voz"][0][2], 2)
         self.assertTrue(r["por"]["volumen_parejo"]["pasa"], r["por"]["volumen_parejo"])
+
+    def test_aclara_la_toma_oscura_y_solo_si_mejora(self):
+        mal = lambda v: [revisores.nota("ojos", "toma_exposicion", v, "", mal=10, bien=60, limite=40, escena="toma 1"), revisores.nota("ojos", "exposicion", v, "", mal=10, bien=60, limite=40)]
+        for despues, mejora in ((58, True), (20, False)):
+            visto, p = [], plan()
+
+            def filmar(sale):
+                self.assertGreater(p["grado"]["0"]["gama"], 1)
+                video(sale, cuadros() // 2 + 60, self.t / "voz.wav")
+                return sale
+            r = self.corre(p, mira=lambda *a: visto.append(1) or mal(30 if len(visto) == 1 else despues), filmar=filmar)
+            self.assertEqual("grado" in p, mejora)
+            self.assertEqual(any("aclaró" in x for x in r["corregido"]), mejora)
+            self.assertEqual(self.antes != (self.t / "video.mp4").read_bytes(), mejora)
+            self.assertFalse((self.t / "otra-luz.mp4").exists())
+
+    def test_si_no_se_puede_aclarar_el_video_queda_igual(self):
+        def filmar(sale):
+            raise OSError("sin espacio")
+        p = plan()
+        r = self.corre(p, mira=lambda *a: [revisores.nota("ojos", "toma_exposicion", 30, "", mal=10, bien=60, limite=40, escena="toma 1")], filmar=filmar)
+        self.assertNotIn("grado", p)
+        self.assertEqual(len(r["avisos"]), 1)
+        self.assertEqual(self.antes, (self.t / "video.mp4").read_bytes())
+        self.assertTrue(any(q["clave"] == "toma_exposicion" for q in r["notas"]))
+
+    def test_la_luz_cambia_poco_a_poco_entre_tomas(self):
+        p = plan(tomas=[{"ini": 0.0, "fin": 3.0}, {"ini": 3.0, "fin": 5.6}], grado={"1": {"gama": 1.4, "filo": 0.4}})
+        g = [animacion._grado(p, t)[0] for t in np.arange(0, 5.6, 1 / 30)]
+        self.assertEqual((g[0], g[-1]), (1.0, 1.4))
+        self.assertLess(max(np.abs(np.diff(g))), 0.05)
+        self.assertEqual(animacion._grado(plan(), 1.0), (1.0, 0.0))
+        im = Image.effect_noise((64, 64), 40).convert("RGB").point(lambda v: v // 3)
+        self.assertIs(animacion._gradua(im, 1.0, 0.0), im)
+        self.assertGreater(np.asarray(animacion._gradua(im, 1.4, 0.0)).mean(), np.asarray(im).mean() + 5)
 
     def test_no_culpa_a_la_musica_de_una_frase_mal_dicha(self):
         r = self.corre(plan(), ruido=0.01, escucha=lambda p: ["hola mamá", "xx zz", "me prestas"] * (len(p) // 3))

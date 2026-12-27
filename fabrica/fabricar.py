@@ -283,7 +283,8 @@ def main():
             aprobado &= etapa("Encuadre", "Supervisor de encuadre", supervisores.encuadres(encuadre.medir(cards, cajas, ajustes), estandares))
             video = animacion.filmar(plan, audio, ass, ajustes, carpeta / "video.mp4", tmp, cuadros, encima, fps)
             if modo_voz != "simulada":                      # los ojos y los oídos miden el video terminado y corrigen solos el sonido
-                revision = revisores.todo(video, g, linea, plan, audio, ajustes, tmp)
+                revision = revisores.todo(video, g, linea, plan, audio, ajustes, tmp, letras=revisores.letras_de(cards, ajustes),
+                                          filmar=en3d and (lambda a: animacion.filmar(plan, audio, ass, ajustes, a, tmp, animacion.cuadros_3d(plan, dir3, plan["tresd"]["fps"]), encima, fps)))
             minutos_render = (datetime.datetime.now() - t_render).total_seconds() / 60
             res, duracion = supervisores.montaje(video, ajustes, estandares, conteo3d)
             res += supervisores.sin_silencio(video, estandares)
