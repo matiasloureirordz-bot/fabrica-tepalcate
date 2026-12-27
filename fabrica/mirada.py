@@ -7,7 +7,7 @@ No usa modelos ni internet: mide los cuadros. Lo que ve:
   color       color_vivo, color_parejo
   definición  nitidez, grano, sin_cuadritos
   cámara      camara_suave, tomas_con_vida, cortes_con_impulso, cortes_sin_salto
-  ritmo       gancho_visual, siempre_algo_nuevo, planos_variados
+  ritmo       arranque_movido, siempre_algo_nuevo, encuadres_variados
   letras      letras_con_tiempo, letras_en_zona, letras_se_leen
 
 Los límites salen de medir videos virales, videos propios buenos y videos echados a perder a propósito (pruebas/probar_mirada.py)."""
@@ -301,12 +301,12 @@ def mirar(video, tomas=None, letras=(), cinta=None):
         r.append(_nota("cortes_sin_salto", len(salta) / n, "ningún corte parece error" if not salta else "parecen un salto: " + _lista(salta), mal=0.3, bien=0, limite=0.08, unidad="parte de los cortes"))
     # ritmo
     mueve, cambia, _ = m["gancho"]
-    r.append(_nota("gancho_visual", (min(1, mueve / 2.5) + min(1, cambia / 11)) / 2, "el primer segundo y medio ya tiene movimiento" if mueve >= 1.2 and cambia >= 5 else "empieza casi quieto", mal=0, bien=1, limite=0.45, unidad="de 1"))
+    r.append(_nota("arranque_movido", (min(1, mueve / 2.5) + min(1, cambia / 11)) / 2, "el primer segundo y medio ya tiene movimiento" if mueve >= 1.2 and cambia >= 5 else "empieza casi quieto", mal=0, bien=1, limite=0.45, unidad="de 1"))
     lapso, i = m["sin_novedad"]
     r.append(_nota("siempre_algo_nuevo", lapso, f"lo más que la imagen pasa sin cambiar son {lapso:.1f} s (desde el segundo {c.seg(i):.0f})", mal=7, bien=2, limite=5.5, unidad="segundos"))
     if len(m["tomas"]) > 3:
         rep = m["repetidas"]
-        r.append(_nota("planos_variados", m["planos"] / len(m["tomas"]), f"{m['planos']} encuadres distintos en {len(m['tomas'])} tomas" + (f"; casi iguales: {_lista(rep)}" if rep else ""), mal=0.2, bien=0.95, limite=0.35, unidad="parte de las tomas"))
+        r.append(_nota("encuadres_variados", m["planos"] / len(m["tomas"]), f"{m['planos']} encuadres distintos en {len(m['tomas'])} tomas" + (f"; casi iguales: {_lista(rep)}" if rep else ""), mal=0.2, bien=0.95, limite=0.35, unidad="parte de las tomas"))
     # letras
     l = m["letras"]
     if l:

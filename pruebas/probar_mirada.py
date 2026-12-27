@@ -2,6 +2,7 @@
 import io, subprocess, sys, tempfile, unittest
 from pathlib import Path
 import numpy as np
+import yaml
 from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from fabrica import mirada  # noqa: E402
@@ -76,6 +77,12 @@ class Pruebas(unittest.TestCase):
                 q = self.notas(pelicula(self.t / f"{clave}.mp4", **como))[clave, None]
                 self.assertLess(q["nota"], self.bien[clave, None]["nota"] - 1.5, (q, self.bien[clave, None]))
                 self.assertFalse(q["pasa"], q)
+
+    def test_cada_criterio_tiene_su_regla_y_no_pisa_otra(self):
+        reglas = yaml.safe_load((Path(__file__).resolve().parent.parent / "estandares.yaml").read_text(encoding="utf-8"))
+        claves = [e["clave"] for e in reglas]
+        self.assertEqual(sorted({c for c in claves if claves.count(c) > 1}), [])
+        self.assertEqual([c for c, escena in self.bien if escena is None and c not in claves], [])
 
     def test_las_letras(self):
         l = lambda **k: [{"texto": "hola mamá", "ini": 0.2, "fin": 1.0, "caja": (0.2, 0.7, 0.8, 0.76), **k}]

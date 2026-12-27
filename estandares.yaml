@@ -79,9 +79,9 @@
 - {id: 85, area: Cámara,    regla: "En todas las tomas se mueve algo",                       clave: tomas_con_vida, valor: true, activo: true}
 - {id: 86, area: Cámara,    regla: "El movimiento sigue de una toma a otra",                 clave: cortes_con_impulso, valor: true, activo: true}
 - {id: 87, area: Cámara,    regla: "Ningún corte parece un error",                           clave: cortes_sin_salto, valor: true, activo: true}
-- {id: 88, area: Ritmo,     regla: "El primer segundo y medio ya tiene movimiento",          clave: gancho_visual, valor: true, activo: true}
+- {id: 88, area: Ritmo,     regla: "El primer segundo y medio ya tiene movimiento",          clave: arranque_movido, valor: true, activo: true}
 - {id: 89, area: Ritmo,     regla: "La imagen cambia de verdad cada 5.5 segundos o menos",   clave: siempre_algo_nuevo, valor: true, activo: true}
-- {id: 90, area: Ritmo,     regla: "Los encuadres no se repiten",                            clave: planos_variados, valor: true, activo: true}
+- {id: 90, area: Ritmo,     regla: "Los encuadres no se repiten",                            clave: encuadres_variados, valor: true, activo: true}
 - {id: 91, area: Letras,    regla: "Da tiempo de leer los subtítulos",                       clave: letras_con_tiempo, valor: true, activo: true}
 - {id: 92, area: Letras,    regla: "Los botones de TikTok no tapan los subtítulos",          clave: letras_en_zona, valor: true, activo: true}
 - {id: 93, area: Letras,    regla: "Los subtítulos resaltan del fondo",                      clave: letras_se_leen, valor: true, activo: true}
