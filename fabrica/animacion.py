@@ -7,7 +7,7 @@ animados, los invitados, la vida de los escenarios, las transiciones y los
 efectos de sonido."""
 import functools
 import math, multiprocessing, subprocess, wave
-from . import comedia, encuadre
+from . import comedia, encuadre, sonidos
 from . import tomas as tomas_mod
 from pathlib import Path
 import numpy as np
@@ -1332,8 +1332,11 @@ def cuadro_suelto(plan, n):
 SR = 44100
 
 
-def _sonido(nombre):
-    comico = comedia.sonido(nombre)
+def _sonido(nombre, vez=0):
+    real = sonidos.efecto(nombre, vez)
+    if real is not None:
+        return real
+    comico = comedia.sonido(nombre)                          # sin la grabación, se hace por código
     if comico is not None:
         return comico
     def env(n, caida):
@@ -1493,13 +1496,15 @@ def escribir_cama(plan, destino, ajustes):
 
 def escribir_sfx(plan, destino, volumen=0.6):
     pista = np.zeros(int(SR * (plan["total"] + 1.5)))
-    banco = {}
-    for t, nombre, vol in plan["sfx"]:
-        s = banco.setdefault(nombre, _sonido(nombre))
+    veces = {}
+    for t, nombre, vol in sorted(plan["sfx"], key=lambda s: s[0]):
+        s = _sonido(nombre, veces.get(nombre, 0))
+        veces[nombre] = veces.get(nombre, 0) + 1
         a = int(t * SR)
         b = min(len(pista), a + len(s))
         if b > a >= 0:
             pista[a:b] += s[:b - a] * vol
+    pista = sonidos.ceder(pista, [(p[0], p[1]) for e in plan["escenas"] for p in e.get("palabras", [])])
     pista = np.clip(pista * volumen * 0.5, -1, 1)
     with wave.open(str(destino), "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)

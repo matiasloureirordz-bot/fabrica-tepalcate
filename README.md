@@ -44,7 +44,7 @@ Fuente: Fredoka (licencia OFL, en `fuentes/`).
 (nunca repite lugar), cómo entra, qué hace con los brazos y cómo se mueve la cámara. Campos opcionales por escena en el guion:
 `posicion`, `entrada`, `brazos`, `invitado` (vendedor, cobrador, tia), `objeto` (pantalla, billetes_salen, monedas_entran,
 monedas_caen), `contador`, `cuenta`, `calendario`, `camara`. En `ajustes.yaml` se regula la cámara, las transiciones,
-la vida de los escenarios y el volumen de los efectos de sonido (hechos por código, sin archivos de terceros).
+la vida de los escenarios y el volumen de los efectos de sonido (grabaciones reales libres de derechos, en `sonidos/`).
 
 ## Motor 3D (Blender)
 
