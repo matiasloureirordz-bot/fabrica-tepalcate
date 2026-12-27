@@ -1,0 +1,34 @@
+{
+ "que_es": "Lo que la fábrica aprendió. Lo escribe el cuaderno de aprendizaje; no lo edites a mano.",
+ "texto": "LO QUE LA FÁBRICA YA APRENDIÓ (respétalo donde no choque con las reglas de arriba):\n- La meta es que la gente se ría, dé like y lo comparta: escribe algo que alguien quiera mandarle a un amigo.\n- Corto y entretenido: empieza a media pelea, una sola situación y se corta en el remate.\n- Habla mexicana de verdad, que salga del personaje. Nada genérico ('güey' en cada frase, sombrero, tequila) ni burlas de acento, color, origen o pobreza.\n- Las groserías, una o dos por video, en el remate o donde truena el coraje.\n- Las voces no deben sonar robóticas: en 'como' o 'actua' describe una emoción que cambia dentro de la frase, y escribe frases como se dicen, con pausas y titubeos.\n- Cada escena termina con un movimiento que la siguiente continúa; que nunca se sienta un brinco.\n- Humor que no ha funcionado, evítalo: necedad (un necio que no entiende razones).\n- No uses estas palabras: puto, maricón, indio, naco, se peinó ese güey.",
+ "humores": {
+  "humillacion": "a alguien muy digno se le cae la dignidad",
+  "carrilla": "se dan carrilla y uno sale herido",
+  "cruel": "con cariño le dicen o le cobran algo cruel",
+  "absurdo": "algo imposible tratado con toda seriedad",
+  "necedad": "un necio que no entiende razones",
+  "enredo": "uno entiende otra cosa o mete la pata al hablar",
+  "callejero": "pleito de banqueta, puro grito",
+  "muy_mexicano": "una costumbre mexicana llevada al extremo",
+  "fisico": "se entiende sin palabras: golpes, caídas, persecución",
+  "ninguno": "no es de risa"
+ },
+ "favoritos": [
+  "cruel",
+  "carrilla",
+  "humillacion"
+ ],
+ "probar": [
+  "carrilla",
+  "humillacion",
+  "cruel",
+  "muy_mexicano"
+ ],
+ "probar_cada": 4,
+ "orden": [
+  "1-tarjeta-otra-mama.json",
+  "3-colchon-no-duermo.json",
+  "2-no-estoy.json",
+  "4-seguro-del-celular.json"
+ ]
+}
