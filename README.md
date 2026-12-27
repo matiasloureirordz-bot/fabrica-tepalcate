@@ -91,3 +91,8 @@ Con `motor_ia.activo: true` y el secreto `MODAL_TOKEN_ID` (y `MODAL_TOKEN_SECRET
 
 Al lanzar a mano: `motor_ia` = `si` o `no` manda sobre los ajustes, y `clips` = etiqueta de una Entrega reutiliza su `clips-ia.zip` sin volver a pagar (con la misma voz y guion).
 Pruebas sin gastar: `python -m unittest pruebas/probar_motor_ia.py`.
+
+## Lo que va aprendiendo
+
+`lecciones.json` guarda lo que la fábrica aprendió: reglas para el guionista, los tipos de humor que más gustan, los que falta probar y en qué orden hacer los guiones de `guiones/pendientes/`.
+Se escribe solo; no hace falta editarlo. Si se borra, la fábrica trabaja como antes.

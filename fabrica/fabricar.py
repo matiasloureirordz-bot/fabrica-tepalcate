@@ -21,7 +21,11 @@ def _tabla(resultados):
 def siguiente_pendiente():
     """El primer guion de guiones/pendientes que todavía no tiene video en el historial."""
     hechos = [f.stem[11:] for f in (RAIZ / "historial").glob("*.json")]
-    for f in sorted((RAIZ / "guiones" / "pendientes").glob("*.json")):
+    try:                                           # el que más conviene según lo aprendido; los que no estén en la lista van después, por nombre
+        orden = {n: i for i, n in enumerate(json.loads((RAIZ / "lecciones.json").read_text(encoding="utf-8"))["orden"])}
+    except (OSError, ValueError, KeyError, TypeError):
+        orden = {}
+    for f in sorted((RAIZ / "guiones" / "pendientes").glob("*.json"), key=lambda f: (orden.get(f.name, len(orden)), f.name)):
         if _slug(json.loads(f.read_text(encoding="utf-8"))["titulo"]) not in hechos:
             return f
     return None
