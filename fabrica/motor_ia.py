@@ -59,10 +59,19 @@ def visibles(tk, e):
     return list(tk.get("reparto") or (["tepalcate"] if yo == "tepalcate" else ["tepalcate", yo]))
 
 
+def quieta(plan, tk):
+    """(desde, hasta) en segundos de la parte que le toca a la IA: sin los viajes de la cámara, que siempre dibuja Blender."""
+    from . import tresd
+    a, b = tresd.cuadros_de(plan, tk)
+    fps = int(plan.get("tresd", {}).get("fps", 12))
+    return a / fps, (b + 1) / fps
+
+
 def por_que_no(plan, tk, cajas, segundos):
     """Razón por la que la toma se queda en Blender, o None si la puede hacer la IA."""
     e = plan["escenas"][tk["escena"]]
-    dur = tk["fin"] - tk["ini"]
+    desde, hasta = quieta(plan, tk)
+    dur = hasta - desde
     if tk.get("motor") == "3d":
         return "el guion la pide en Blender"
     if PERSONAS.get(tk["cosa"], tk["cosa"]) not in QUIEN:
@@ -74,7 +83,7 @@ def por_que_no(plan, tk, cajas, segundos):
     if any(e.get(k) for k in ("cifra", "contador", "cuenta", "calendario", "hormigas")) or any(c["clase"] == "texto" for c in cajas):
         return "lleva cifras o letras"
     if not segundos[0] <= dur <= segundos[1]:
-        return f"dura {dur:.1f} s"
+        return f"le quedan {dur:.1f} s sin los viajes de la cámara" if dur < tk["fin"] - tk["ini"] - 0.1 else f"dura {dur:.1f} s"
     return None
 
 
@@ -94,19 +103,20 @@ def repartir(plan, cajas, ops):
     return sorted(si[:ops["tomas_max"]], key=lambda tk: tk["n"]), {n: r for n, r in razones.items() if r}
 
 
-def _dicho(e, tk):
-    """Las palabras de la frase que suenan durante la toma."""
+def _dicho(plan, tk):
+    """Las palabras de la frase que suenan mientras actúa la IA."""
+    e, (desde, hasta) = plan["escenas"][tk["escena"]], quieta(plan, tk)
     palabras, tiempos = e.get("texto", "").split(), e.get("palabras") or []
     if len(palabras) != len(tiempos):
         return e.get("texto", "")
-    return " ".join(p for p, (a, b) in zip(palabras, tiempos) if tk["ini"] <= (a + b) / 2 < tk["fin"])
+    return " ".join(p for p, (a, b) in zip(palabras, tiempos) if desde <= (a + b) / 2 < hasta)
 
 
 def describir(plan, tk):
     """Lo que se le pide a la IA: quién está, qué hace y qué se oye. En inglés, que es como mejor entiende."""
     e = plan["escenas"][tk["escena"]]
     gente, habla = visibles(tk, e), e.get("habla") or "tepalcate"
-    frase = _dicho(e, tk)
+    frase = _dicho(plan, tk)
     if not frase:                                     # en esta toma ya nadie habla
         habla = None
     otros = [q for q in gente if q != habla]
@@ -154,12 +164,12 @@ def claves(trabajo, sale, ajustes, escoger=None):
         a, b = x["cuadros"]
         e, n = plan["escenas"][tk["escena"]], b - a + 1
         gente = visibles(tk, e)
-        callado = (e.get("habla") or "tepalcate") not in gente or not _dicho(e, tk)      # la voz es de alguien que no sale: a quien se ve se le da silencio
+        callado = (e.get("habla") or "tepalcate") not in gente or not _dicho(plan, tk)      # la voz es de alguien que no sale: a quien se ve se le da silencio
         wav = f"toma-{tk['n']:02d}-voz.wav"
         filtro = "volume=0" if callado else "anull"
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{a / pedido['fps']:.4f}", "-t", f"{n / pedido['fps']:.4f}", "-i", str(voz), "-af", filtro, "-ar", "44100", "-ac", "1", str(sale / wav)], check=True)
         bocas = [c["caja"] for c in por_n[tk["n"]] if c["clase"] == "boca"] if len(gente) == 1 else []
-        pedido["tomas"].append({**x, "voz": wav, "texto": describir(plan, tk), "callado": callado, "boca": _junta(bocas), "gente": gente, "frase": _dicho(e, tk)})
+        pedido["tomas"].append({**x, "voz": wav, "texto": describir(plan, tk), "callado": callado, "boca": _junta(bocas), "gente": gente, "frase": _dicho(plan, tk)})
     pedido["blender"] = {str(n): r for n, r in sorted(razones.items())}
     # hasta que haya clips, todas son de Blender: si Modal no contesta, el informe lo dice
     _guardar(sale / "ia.json", {"huella": pedido["huella"], "tomas": [], "rechazadas": [], "gasto": 0.0, "tope": pedido["tope"], "intentos": 0, "avisos": [],

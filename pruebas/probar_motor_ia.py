@@ -83,6 +83,17 @@ class Pruebas(unittest.TestCase):
         self.plan["tomas"][2]["motor"] = "3d"
         self.assertEqual(motor_ia.repartir(self.plan, cajas, ops)[0], [])
 
+    def test_en_los_cortos_no_cuentan_los_viajes_de_la_camara(self):
+        self.plan["corta"] = True
+        for k, seg in zip(self.plan["tomas"][3:], (4.3, 6.3, 7.5, 9.0)):       # la toma de mamá queda de 1.3 s: quieta, menos de 0.9
+            k["ini"] = seg
+        self.plan["tomas"][2]["fin"] = 4.3
+        si, no = motor_ia.repartir(self.plan, [], motor_ia.opciones({"motor_ia": {"activo": True}}))
+        self.assertEqual([t["n"] for t in si], [1])
+        self.assertIn("sin los viajes", no[2])
+        desde, hasta = motor_ia.quieta(self.plan, si[0])
+        self.assertTrue(1.2 < desde < 1.45 and 2.75 < hasta < 2.95, (desde, hasta))
+
     def test_tope_de_tomas(self):
         si, no = motor_ia.repartir(self.plan, [], motor_ia.opciones({"motor_ia": {"tomas_max": 1}}))
         self.assertEqual(len(si), 1)
