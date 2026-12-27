@@ -1,5 +1,5 @@
 """Obreros que usan modelo (guionista). Solo trabajan si existe la llave GEMINI_API_KEY."""
-import json, os, time, urllib.error, urllib.request
+import datetime, json, os, time, urllib.error, urllib.request
 from . import comedia, tomas as tomas_mod
 
 BASE = "https://generativelanguage.googleapis.com/v1beta"
@@ -71,6 +71,21 @@ def _pedir_partes(partes, ajustes, que, temperatura):
             print(f"  [modelo] pruebo con: {', '.join(candidatos)}")
             time.sleep(20)
     raise RuntimeError("Ningún modelo de Google aceptó escribir el guion (revisa la cuota de la llave)")
+
+
+def lecciones(raiz, dia=None):
+    """Lo que ya aprendió la fábrica (lecciones.json). Si falta o está mal, se escribe como siempre."""
+    try:
+        d = json.loads((raiz / "lecciones.json").read_text(encoding="utf-8"))
+        tipos = "; ".join(f"{k} = {v}" for k, v in d["humores"].items())
+        dia = dia or datetime.date.today().toordinal()
+        vuelta, toca = divmod(dia, d["probar_cada"])          # casi siempre lo que más gusta; uno de cada tantos días, algo de lo que se sabe poco
+        lista = d["probar"] if toca == 0 and d["probar"] else d["favoritos"] or d["probar"]
+        hoy = lista[(vuelta if lista is d["probar"] else dia) % len(lista)] if lista else None
+        pide = f"\n- El humor de hoy: {hoy} ({d['humores'][hoy]}). Es el tipo de humor; la situación la inventas tú." if hoy else ""
+        return f"\n{d['texto']}{pide}\n- Agrega al JSON \"humor\": una lista con 1 o 2 de estos tipos, los que de verdad tiene el guion: {tipos}.\n"
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, ZeroDivisionError):
+        return ""
 
 
 def escribir_guion(tema, ajustes, raiz, correcciones=None, anterior=None, formato="abonos", notas_jefe=None):
@@ -201,6 +216,7 @@ CÓDIGO DE COLOR: cada escena con "cifra" o "contador" lleva "color": verde (aho
 amarillo (la cifra clave de la revelación), azul (precio normal). Cada escena lleva "claves": {{"palabra": "color"}} con 1 palabra de la frase
 para resaltar en los subtítulos (rojo, verde, amarillo, azul, naranja para susto, morado para misterio).
 """
+    prompt += lecciones(raiz)
     if correcciones:
         prompt += f"\nTu versión anterior fue rechazada por el supervisor. Corrige esto: {correcciones}\nVersión anterior: {json.dumps(anterior, ensure_ascii=False)}\n"
     if notas_jefe:
