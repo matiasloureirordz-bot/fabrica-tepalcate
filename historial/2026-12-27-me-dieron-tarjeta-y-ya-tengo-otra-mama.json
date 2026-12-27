@@ -1,0 +1,2568 @@
+{
+ "fecha": "2026-12-27",
+ "titulo": "Me dieron tarjeta y ya tengo otra mamá",
+ "estado": "APROBADO por los supervisores",
+ "duracion": 31.8,
+ "voz": "google",
+ "origen_guion": "archivo",
+ "estandares": [
+  {
+   "id": 4,
+   "area": "Gancho",
+   "regla": "Máximo 10 palabras",
+   "ok": true,
+   "detalle": "6 palabras"
+  },
+  {
+   "id": 7,
+   "area": "Guion",
+   "regla": "55 a 85 palabras",
+   "ok": true,
+   "detalle": "62 palabras"
+  },
+  {
+   "id": 13,
+   "area": "Veracidad",
+   "regla": "Cada cifra tiene fuente",
+   "ok": true,
+   "detalle": "1 fuentes anotadas"
+  },
+  {
+   "id": 20,
+   "area": "Imagen",
+   "regla": "Un letrero por escenario",
+   "ok": true,
+   "detalle": "todas con letrero"
+  },
+  {
+   "id": 39,
+   "area": "Cifras",
+   "regla": "Cifras de máximo 18 letras o números",
+   "ok": true,
+   "detalle": "todas cortas"
+  },
+  {
+   "id": 54,
+   "area": "Cifras",
+   "regla": "La cifra en pantalla es la que dice la voz",
+   "ok": true,
+   "detalle": "todas coinciden"
+  },
+  {
+   "id": 59,
+   "area": "Tomas",
+   "regla": "El producto del video es uno que la fábrica sabe dibujar",
+   "ok": true,
+   "detalle": "sí"
+  },
+  {
+   "id": 58,
+   "area": "Comedia",
+   "regla": "Sketch de dos voces con 2 gags distintos o más",
+   "ok": true,
+   "detalle": "7 frases del invitado; gags: grillos, ojos_saltones, telenovela"
+  },
+  {
+   "id": 15,
+   "area": "Duración",
+   "regla": "18 a 42 segundos",
+   "ok": true,
+   "detalle": "31.8 s"
+  },
+  {
+   "id": 17,
+   "area": "Voz",
+   "regla": "Ningún silencio de más de 0.6 s",
+   "ok": true,
+   "detalle": "silencio más largo: 0.44 s"
+  },
+  {
+   "id": 23,
+   "area": "Subtítulos",
+   "regla": "Subtítulos iguales al guion aprobado",
+   "ok": true,
+   "detalle": "27 tarjetas"
+  },
+  {
+   "id": 25,
+   "area": "Subtítulos",
+   "regla": "Entre 55 y 75% de la altura",
+   "ok": true,
+   "detalle": "altura 0.58"
+  },
+  {
+   "id": 35,
+   "area": "Imagen 3D",
+   "regla": "Video en 3D con texturas (Blender)",
+   "ok": true,
+   "detalle": "estilo 3d"
+  },
+  {
+   "id": 37,
+   "area": "Cifras",
+   "regla": "Cifras flotando cerca de la pantalla",
+   "ok": true,
+   "detalle": "posición: flotando"
+  },
+  {
+   "id": 38,
+   "area": "Cifras",
+   "regla": "El número final se queda quieto 1.2 s o más",
+   "ok": true,
+   "detalle": "mínimo 1.8 s"
+  },
+  {
+   "id": 33,
+   "area": "Animación",
+   "regla": "Al menos 60% de escenas con algo animado",
+   "ok": true,
+   "detalle": "12 de 12 escenas (100%)"
+  },
+  {
+   "id": 34,
+   "area": "Animación",
+   "regla": "Tepalcate usa al menos 3 poses de brazos",
+   "ok": true,
+   "detalle": "4 poses de brazos"
+  },
+  {
+   "id": 40,
+   "area": "Tomas",
+   "regla": "Entre 14 y 40 tomas por video",
+   "ok": true,
+   "detalle": "19 tomas"
+  },
+  {
+   "id": 41,
+   "area": "Tomas",
+   "regla": "Cada toma dura de 1 a 3 segundos",
+   "ok": true,
+   "detalle": "de 1.0 a 2.4 s"
+  },
+  {
+   "id": 57,
+   "area": "Tomas",
+   "regla": "Ninguna toma se pasa a la frase siguiente",
+   "ok": true,
+   "detalle": "cada toma cambia con su frase"
+  },
+  {
+   "id": 42,
+   "area": "Tomas",
+   "regla": "5 planos distintos o más, nunca dos iguales seguidos",
+   "ok": true,
+   "detalle": "6 planos distintos, sin repetir seguidos"
+  },
+  {
+   "id": 55,
+   "area": "Tomas",
+   "regla": "El objeto del tema sale en el gancho y en 3 tomas o más",
+   "ok": true,
+   "detalle": "tarjeta en 4 tomas"
+  },
+  {
+   "id": 43,
+   "area": "Tomas",
+   "regla": "80% o más de tomas enseñan literal lo que se dice",
+   "ok": true,
+   "detalle": "19 de 19 tomas enseñan lo que se dice (100%)"
+  },
+  {
+   "id": 47,
+   "area": "Gancho",
+   "regla": "La primera toma ya enseña algo (gancho visual)",
+   "ok": true,
+   "detalle": "primera toma: primer_plano de cochi"
+  },
+  {
+   "id": 48,
+   "area": "Subtítulos",
+   "regla": "1 a 3 palabras y una palabra de color cada 2 líneas",
+   "ok": true,
+   "detalle": "27 líneas; 0 largas; 0 pares sin palabra clave"
+  },
+  {
+   "id": 50,
+   "area": "Cifras",
+   "regla": "Toda cifra con su color (verde, rojo, amarillo, azul)",
+   "ok": true,
+   "detalle": "sin cifras"
+  },
+  {
+   "id": 51,
+   "area": "Encuadre",
+   "regla": "Los subtítulos no tapan otras letras (máximo 2)",
+   "ok": true,
+   "detalle": "ninguno encima de otras letras"
+  },
+  {
+   "id": 52,
+   "area": "Encuadre",
+   "regla": "Los letreros salen completos o no salen",
+   "ok": true,
+   "detalle": "todos completos"
+  },
+  {
+   "id": 53,
+   "area": "Encuadre",
+   "regla": "Los ojos de Tepalcate siempre se ven en sus acercamientos",
+   "ok": true,
+   "detalle": "siempre a la vista"
+  },
+  {
+   "id": 56,
+   "area": "Encuadre",
+   "regla": "Tepalcate y los invitados salen completos en los planos abiertos",
+   "ok": true,
+   "detalle": "nadie cortado por la orilla"
+  },
+  {
+   "id": 36,
+   "area": "Imagen 3D",
+   "regla": "Todos los cuadros 3D quedaron dibujados",
+   "ok": true,
+   "detalle": "953 de 953 cuadros"
+  },
+  {
+   "id": 29,
+   "area": "Formato",
+   "regla": "1080 x 1920 vertical",
+   "ok": true,
+   "detalle": "1080 x 1920"
+  },
+  {
+   "id": 27,
+   "area": "Audio",
+   "regla": "Música más baja que la voz",
+   "ok": true,
+   "detalle": "volumen 0.12"
+  },
+  {
+   "id": 49,
+   "area": "Audio",
+   "regla": "Nunca silencio total (nada de más de 0.3 s bajo -45 dB)",
+   "ok": true,
+   "detalle": "sin huecos de silencio"
+  },
+  {
+   "id": 73,
+   "area": "Ojos",
+   "regla": "Sin destellos de un cuadro",
+   "ok": true,
+   "detalle": "ninguno"
+  },
+  {
+   "id": 72,
+   "area": "Ojos",
+   "regla": "La imagen corre pareja, sin cuadros repetidos",
+   "ok": true,
+   "detalle": "corre parejo"
+  },
+  {
+   "id": 74,
+   "area": "Ojos",
+   "regla": "Nada se queda congelado más de 1.2 segundos",
+   "ok": true,
+   "detalle": "nunca se congela"
+  },
+  {
+   "id": 75,
+   "area": "Ojos",
+   "regla": "Ningún brinco de imagen que no sea un corte",
+   "ok": true,
+   "detalle": "ninguno"
+  },
+  {
+   "id": 76,
+   "area": "Luz",
+   "regla": "Ninguna toma oscura ni quemada",
+   "ok": true,
+   "detalle": "todas las tomas están bien iluminadas"
+  },
+  {
+   "id": 77,
+   "area": "Luz",
+   "regla": "La imagen tiene fuerza, no se ve deslavada",
+   "ok": true,
+   "detalle": "la imagen tiene fuerza"
+  },
+  {
+   "id": 78,
+   "area": "Luz",
+   "regla": "La luz no parpadea",
+   "ok": true,
+   "detalle": "la luz no parpadea"
+  },
+  {
+   "id": 79,
+   "area": "Color",
+   "regla": "Los colores se ven vivos",
+   "ok": true,
+   "detalle": "los colores se ven vivos"
+  },
+  {
+   "id": 80,
+   "area": "Color",
+   "regla": "El tono de la luz no cambia dentro de un mismo lugar",
+   "ok": true,
+   "detalle": "el tono de la luz no cambia dentro de un mismo lugar"
+  },
+  {
+   "id": 81,
+   "area": "Definición",
+   "regla": "Todas las tomas se ven definidas",
+   "ok": true,
+   "detalle": "todas las tomas se ven definidas"
+  },
+  {
+   "id": 82,
+   "area": "Definición",
+   "regla": "Imagen limpia, sin ruido que hierve",
+   "ok": true,
+   "detalle": "imagen limpia"
+  },
+  {
+   "id": 83,
+   "area": "Definición",
+   "regla": "No se notan cuadritos de compresión",
+   "ok": true,
+   "detalle": "no se nota la compresión"
+  },
+  {
+   "id": 84,
+   "area": "Cámara",
+   "regla": "La cámara se mueve pareja, sin brinquitos",
+   "ok": true,
+   "detalle": "la cámara se mueve pareja"
+  },
+  {
+   "id": 85,
+   "area": "Cámara",
+   "regla": "En todas las tomas se mueve algo",
+   "ok": true,
+   "detalle": "en todas las tomas se mueve algo"
+  },
+  {
+   "id": 86,
+   "area": "Cámara",
+   "regla": "El movimiento sigue de una toma a otra",
+   "ok": true,
+   "detalle": "el movimiento sigue de una toma a otra"
+  },
+  {
+   "id": 87,
+   "area": "Cámara",
+   "regla": "Ningún corte parece un error",
+   "ok": true,
+   "detalle": "ningún corte parece error"
+  },
+  {
+   "id": 88,
+   "area": "Ritmo",
+   "regla": "El primer segundo y medio ya tiene movimiento",
+   "ok": true,
+   "detalle": "el primer segundo y medio ya tiene movimiento"
+  },
+  {
+   "id": 89,
+   "area": "Ritmo",
+   "regla": "La imagen cambia de verdad cada 5.5 segundos o menos",
+   "ok": true,
+   "detalle": "lo más que la imagen pasa sin cambiar son 2.0 s (desde el segundo 24)"
+  },
+  {
+   "id": 90,
+   "area": "Ritmo",
+   "regla": "Los encuadres no se repiten",
+   "ok": true,
+   "detalle": "15 encuadres distintos en 19 tomas"
+  },
+  {
+   "id": 91,
+   "area": "Letras",
+   "regla": "Da tiempo de leer los subtítulos",
+   "ok": true,
+   "detalle": "todas se alcanzan a leer"
+  },
+  {
+   "id": 92,
+   "area": "Letras",
+   "regla": "Los botones de TikTok no tapan los subtítulos",
+   "ok": true,
+   "detalle": "ninguna queda debajo de los botones de TikTok"
+  },
+  {
+   "id": 93,
+   "area": "Letras",
+   "regla": "Los subtítulos resaltan del fondo",
+   "ok": true,
+   "detalle": "todas resaltan del fondo"
+  },
+  {
+   "id": 69,
+   "area": "Oídos",
+   "regla": "El volumen final es el que pide TikTok",
+   "ok": true,
+   "detalle": "-15.8 LUFS; TikTok pide cerca de -16"
+  },
+  {
+   "id": 70,
+   "area": "Oídos",
+   "regla": "El sonido no se rompe por fuerte",
+   "ok": true,
+   "detalle": "el punto más fuerte llega a -1.5 dB"
+  },
+  {
+   "id": 71,
+   "area": "Oídos",
+   "regla": "Sin tronidos en los cortes de sonido",
+   "ok": true,
+   "detalle": "ninguno"
+  },
+  {
+   "id": 66,
+   "area": "Oídos",
+   "regla": "Se entiende cada frase con la música y los efectos encima",
+   "ok": true,
+   "detalle": "todas las frases se entienden con la música encima"
+  },
+  {
+   "id": 67,
+   "area": "Oídos",
+   "regla": "La voz siempre va 6 dB o más arriba de la música y los efectos",
+   "ok": true,
+   "detalle": "la más tapada es la frase 6 (14 dB)"
+  },
+  {
+   "id": 68,
+   "area": "Oídos",
+   "regla": "Todas las frases salen al mismo volumen",
+   "ok": true,
+   "detalle": "la más distinta es la frase 7 (-0.8 dB)"
+  }
+ ],
+ "jefe": {
+  "calificacion": 8.0,
+  "bien": [
+   "El remate de la abuela ('Ojalá ésa sí te eduque') es excelente porque rompe el patrón, le voltea el golpe a la mamá y se siente auténticamente mexicano.",
+   "El chiste de 'Ese banco no te prestó. Te adoptó' es original, visual y detona una escalada absurda muy orgánica.",
+   "Retrata con precisión el dolor del pago mínimo en México (pagar $1,200 para amortizar apenas $100 a capital) sin dar sermón financiero ni ponerse técnico."
+  ],
+  "mejorar": [
+   "Cambiar 'mama: Pagaste mil doscientos para bajar cien.' por 'mama: Regalaste mil cien de puro interés para bajar... ¿cien mugres pesos?' para que termine con más coraje y énfasis en la cifra ridícula.",
+   "Cambiar 'tepalcate: Nada. Pago el mínimo.' por 'tepalcate: ¡Nada, jefa! Para eso inventaron el pago mínimo' para marcar mejor la inocencia del que cree que burló al sistema."
+  ],
+  "cifras_dudosas": []
+ },
+ "vueltas_jefe": [
+  {
+   "calificacion": 8.0,
+   "bien": [
+    "El remate de la abuela ('Ojalá ésa sí te eduque') es excelente porque rompe el patrón, le voltea el golpe a la mamá y se siente auténticamente mexicano.",
+    "El chiste de 'Ese banco no te prestó. Te adoptó' es original, visual y detona una escalada absurda muy orgánica.",
+    "Retrata con precisión el dolor del pago mínimo en México (pagar $1,200 para amortizar apenas $100 a capital) sin dar sermón financiero ni ponerse técnico."
+   ],
+   "mejorar": [
+    "Cambiar 'mama: Pagaste mil doscientos para bajar cien.' por 'mama: Regalaste mil cien de puro interés para bajar... ¿cien mugres pesos?' para que termine con más coraje y énfasis en la cifra ridícula.",
+    "Cambiar 'tepalcate: Nada. Pago el mínimo.' por 'tepalcate: ¡Nada, jefa! Para eso inventaron el pago mínimo' para marcar mejor la inocencia del que cree que burló al sistema."
+   ],
+   "cifras_dudosas": []
+  }
+ ],
+ "notas_numeros": [],
+ "notas_tomas": [],
+ "motor_ia": null,
+ "minutos_render": 3.7,
+ "bitacora": [
+  {
+   "etapa": "Guion",
+   "supervisor": "Supervisor de guion",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Voz",
+   "supervisor": "Supervisor de audio",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Subtítulos",
+   "supervisor": "Supervisor de texto",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Animación",
+   "supervisor": "Supervisor de imagen",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Tomas",
+   "supervisor": "Supervisor de tomas",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Encuadre",
+   "supervisor": "Supervisor de encuadre",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Montaje",
+   "supervisor": "Supervisor de montaje",
+   "aprobado": true,
+   "fallas": []
+  },
+  {
+   "etapa": "Ojos y oídos",
+   "supervisor": "Revisores del video terminado",
+   "aprobado": true,
+   "fallas": []
+  }
+ ],
+ "avisos": [
+  "Los precios son un ejemplo."
+ ],
+ "calificaciones": [
+  {
+   "revisor": "ojos",
+   "clave": "sin_destellos",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.0,
+   "unidad": "destellos",
+   "escena": null,
+   "segundo": null,
+   "detalle": "ninguno"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "sin_tirones",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.0,
+   "unidad": "% de cuadros",
+   "escena": null,
+   "segundo": null,
+   "detalle": "corre parejo"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "sin_congelar",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.0,
+   "unidad": "segundos",
+   "escena": null,
+   "segundo": null,
+   "detalle": "nunca se congela"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "sin_brincos",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.0,
+   "unidad": "brincos",
+   "escena": null,
+   "segundo": null,
+   "detalle": "ninguno"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_exposicion",
+   "nota": 9.4,
+   "pasa": true,
+   "valor": 131.0,
+   "unidad": "brillo, de 255",
+   "escena": "toma 1",
+   "segundo": 0.0,
+   "detalle": "ni oscura ni quemada"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_exposicion",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 115.0,
+   "unidad": "brillo, de 255",
+   "escena": "toma 2",
+   "segundo": 1.74,
+   "detalle": "ni oscura ni quemada"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_exposicion",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 138.0,
+   "unidad": "brillo, de 255",
+   "escena": "toma 3",
+   "segundo": 3.33,
+   "detalle": "ni oscura ni quemada"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_exposicion",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 169.0,
+   "unidad": "brillo, de 255",
+   "escena": "toma 4",
+   "segundo": 4.96,
+   "detalle": "ni oscura ni quemada"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_exposicion",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 155.0,
+   "unidad": "brillo, de 255",
+   "escena": "toma 5",
+   "segundo": 6.27,
+   "detalle": "ni oscura ni quemada"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_exposicion",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 153.0,
+   "unidad": "brillo, de 255",
+   "escena": "toma 6",
+   "segundo": 7.73,
+   "detalle": "ni oscura ni quemada"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_exposicion",
+   "nota": 9.7,
+   "pasa": true,
+   "valor": 143.0,
+   "unidad": "brillo, de 255",
+   "escena": "toma 7",
+   "segundo": 9.0,
+   "detalle": "ni oscura ni quemada"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_exposicion",
+   "nota": 9.3,
+   "pasa": true,
+   "valor": 126.0,
+   "unidad": "brillo, de 255",
+   "escena": "toma 8",
+   "segundo": 10.5,
+   "detalle": "ni oscura ni quemada"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_exposicion",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 129.0,
+   "unidad": "brillo, de 255",
+   "escena": "toma 9",
+   "segundo": 12.0,
+   "detalle": "ni oscura ni quemada"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_exposicion",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 139.0,
+   "unidad": "brillo, de 255",
+   "escena": "toma 10",
+   "segundo": 14.03,
+   "detalle": "ni oscura ni quemada"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_exposicion",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 129.0,
+   "unidad": "brillo, de 255",
+   "escena": "toma 11",
+   "segundo": 16.03,
+   "detalle": "ni oscura ni quemada"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_exposicion",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 123.0,
+   "unidad": "brillo, de 255",
+   "escena": "toma 12",
+   "segundo": 17.47,
+   "detalle": "ni oscura ni quemada"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_exposicion",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 154.0,
+   "unidad": "brillo, de 255",
+   "escena": "toma 13",
+   "segundo": 19.83,
+   "detalle": "ni oscura ni quemada"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_exposicion",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 168.0,
+   "unidad": "brillo, de 255",
+   "escena": "toma 14",
+   "segundo": 20.83,
+   "detalle": "ni oscura ni quemada"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_exposicion",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 146.0,
+   "unidad": "brillo, de 255",
+   "escena": "toma 15",
+   "segundo": 22.57,
+   "detalle": "ni oscura ni quemada"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_exposicion",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 148.0,
+   "unidad": "brillo, de 255",
+   "escena": "toma 16",
+   "segundo": 24.0,
+   "detalle": "ni oscura ni quemada"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_exposicion",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 139.0,
+   "unidad": "brillo, de 255",
+   "escena": "toma 17",
+   "segundo": 26.4,
+   "detalle": "ni oscura ni quemada"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_exposicion",
+   "nota": 9.8,
+   "pasa": true,
+   "valor": 151.0,
+   "unidad": "brillo, de 255",
+   "escena": "toma 18",
+   "segundo": 27.92,
+   "detalle": "ni oscura ni quemada"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_exposicion",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 154.0,
+   "unidad": "brillo, de 255",
+   "escena": "toma 19",
+   "segundo": 29.43,
+   "detalle": "ni oscura ni quemada"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "exposicion",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 9.886,
+   "unidad": "brillo, de 255",
+   "escena": null,
+   "segundo": null,
+   "detalle": "todas las tomas están bien iluminadas"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_contraste",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 211.0,
+   "unidad": "de 255",
+   "escena": "toma 1",
+   "segundo": 0.0,
+   "detalle": "diferencia entre lo claro y lo oscuro"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_contraste",
+   "nota": 8.3,
+   "pasa": true,
+   "valor": 142.0,
+   "unidad": "de 255",
+   "escena": "toma 2",
+   "segundo": 1.74,
+   "detalle": "diferencia entre lo claro y lo oscuro"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_contraste",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 177.0,
+   "unidad": "de 255",
+   "escena": "toma 3",
+   "segundo": 3.33,
+   "detalle": "diferencia entre lo claro y lo oscuro"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_contraste",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 178.0,
+   "unidad": "de 255",
+   "escena": "toma 4",
+   "segundo": 4.96,
+   "detalle": "diferencia entre lo claro y lo oscuro"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_contraste",
+   "nota": 8.1,
+   "pasa": true,
+   "valor": 140.0,
+   "unidad": "de 255",
+   "escena": "toma 5",
+   "segundo": 6.27,
+   "detalle": "diferencia entre lo claro y lo oscuro"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_contraste",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 170.0,
+   "unidad": "de 255",
+   "escena": "toma 6",
+   "segundo": 7.73,
+   "detalle": "diferencia entre lo claro y lo oscuro"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_contraste",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 197.0,
+   "unidad": "de 255",
+   "escena": "toma 7",
+   "segundo": 9.0,
+   "detalle": "diferencia entre lo claro y lo oscuro"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_contraste",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 200.0,
+   "unidad": "de 255",
+   "escena": "toma 8",
+   "segundo": 10.5,
+   "detalle": "diferencia entre lo claro y lo oscuro"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_contraste",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 182.0,
+   "unidad": "de 255",
+   "escena": "toma 9",
+   "segundo": 12.0,
+   "detalle": "diferencia entre lo claro y lo oscuro"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_contraste",
+   "nota": 8.0,
+   "pasa": true,
+   "valor": 138.0,
+   "unidad": "de 255",
+   "escena": "toma 10",
+   "segundo": 14.03,
+   "detalle": "diferencia entre lo claro y lo oscuro"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_contraste",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 179.0,
+   "unidad": "de 255",
+   "escena": "toma 11",
+   "segundo": 16.03,
+   "detalle": "diferencia entre lo claro y lo oscuro"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_contraste",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 193.0,
+   "unidad": "de 255",
+   "escena": "toma 12",
+   "segundo": 17.47,
+   "detalle": "diferencia entre lo claro y lo oscuro"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_contraste",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 165.0,
+   "unidad": "de 255",
+   "escena": "toma 13",
+   "segundo": 19.83,
+   "detalle": "diferencia entre lo claro y lo oscuro"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_contraste",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 174.0,
+   "unidad": "de 255",
+   "escena": "toma 14",
+   "segundo": 20.83,
+   "detalle": "diferencia entre lo claro y lo oscuro"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_contraste",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 198.0,
+   "unidad": "de 255",
+   "escena": "toma 15",
+   "segundo": 22.57,
+   "detalle": "diferencia entre lo claro y lo oscuro"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_contraste",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 169.0,
+   "unidad": "de 255",
+   "escena": "toma 16",
+   "segundo": 24.0,
+   "detalle": "diferencia entre lo claro y lo oscuro"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_contraste",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 177.0,
+   "unidad": "de 255",
+   "escena": "toma 17",
+   "segundo": 26.4,
+   "detalle": "diferencia entre lo claro y lo oscuro"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_contraste",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 189.0,
+   "unidad": "de 255",
+   "escena": "toma 18",
+   "segundo": 27.92,
+   "detalle": "diferencia entre lo claro y lo oscuro"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_contraste",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 184.0,
+   "unidad": "de 255",
+   "escena": "toma 19",
+   "segundo": 29.43,
+   "detalle": "diferencia entre lo claro y lo oscuro"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "contraste",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 177.235,
+   "unidad": "de 255",
+   "escena": null,
+   "segundo": null,
+   "detalle": "la imagen tiene fuerza"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "luz_estable",
+   "nota": 9.5,
+   "pasa": true,
+   "valor": 0.283,
+   "unidad": "de 255",
+   "escena": null,
+   "segundo": null,
+   "detalle": "la luz no parpadea"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_color_vivo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 86.912,
+   "unidad": "viveza",
+   "escena": "toma 1",
+   "segundo": 0.0,
+   "detalle": "qué tan vivo es el color"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_color_vivo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 98.461,
+   "unidad": "viveza",
+   "escena": "toma 2",
+   "segundo": 1.74,
+   "detalle": "qué tan vivo es el color"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_color_vivo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 69.2,
+   "unidad": "viveza",
+   "escena": "toma 3",
+   "segundo": 3.33,
+   "detalle": "qué tan vivo es el color"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_color_vivo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 73.937,
+   "unidad": "viveza",
+   "escena": "toma 4",
+   "segundo": 4.96,
+   "detalle": "qué tan vivo es el color"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_color_vivo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 83.622,
+   "unidad": "viveza",
+   "escena": "toma 5",
+   "segundo": 6.27,
+   "detalle": "qué tan vivo es el color"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_color_vivo",
+   "nota": 8.7,
+   "pasa": true,
+   "valor": 55.24,
+   "unidad": "viveza",
+   "escena": "toma 6",
+   "segundo": 7.73,
+   "detalle": "qué tan vivo es el color"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_color_vivo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 75.445,
+   "unidad": "viveza",
+   "escena": "toma 7",
+   "segundo": 9.0,
+   "detalle": "qué tan vivo es el color"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_color_vivo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 78.201,
+   "unidad": "viveza",
+   "escena": "toma 8",
+   "segundo": 10.5,
+   "detalle": "qué tan vivo es el color"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_color_vivo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 69.016,
+   "unidad": "viveza",
+   "escena": "toma 9",
+   "segundo": 12.0,
+   "detalle": "qué tan vivo es el color"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_color_vivo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 80.635,
+   "unidad": "viveza",
+   "escena": "toma 10",
+   "segundo": 14.03,
+   "detalle": "qué tan vivo es el color"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_color_vivo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 69.108,
+   "unidad": "viveza",
+   "escena": "toma 11",
+   "segundo": 16.03,
+   "detalle": "qué tan vivo es el color"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_color_vivo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 78.038,
+   "unidad": "viveza",
+   "escena": "toma 12",
+   "segundo": 17.47,
+   "detalle": "qué tan vivo es el color"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_color_vivo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 86.448,
+   "unidad": "viveza",
+   "escena": "toma 13",
+   "segundo": 19.83,
+   "detalle": "qué tan vivo es el color"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_color_vivo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 74.037,
+   "unidad": "viveza",
+   "escena": "toma 14",
+   "segundo": 20.83,
+   "detalle": "qué tan vivo es el color"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_color_vivo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 73.828,
+   "unidad": "viveza",
+   "escena": "toma 15",
+   "segundo": 22.57,
+   "detalle": "qué tan vivo es el color"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_color_vivo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 78.615,
+   "unidad": "viveza",
+   "escena": "toma 16",
+   "segundo": 24.0,
+   "detalle": "qué tan vivo es el color"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_color_vivo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 65.405,
+   "unidad": "viveza",
+   "escena": "toma 17",
+   "segundo": 26.4,
+   "detalle": "qué tan vivo es el color"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_color_vivo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 66.094,
+   "unidad": "viveza",
+   "escena": "toma 18",
+   "segundo": 27.92,
+   "detalle": "qué tan vivo es el color"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_color_vivo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 81.409,
+   "unidad": "viveza",
+   "escena": "toma 19",
+   "segundo": 29.43,
+   "detalle": "qué tan vivo es el color"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "color_vivo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 76.316,
+   "unidad": "viveza",
+   "escena": null,
+   "segundo": null,
+   "detalle": "los colores se ven vivos"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "color_parejo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.011,
+   "unidad": "cambio de tono",
+   "escena": null,
+   "segundo": null,
+   "detalle": "el tono de la luz no cambia dentro de un mismo lugar"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_nitidez",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.685,
+   "unidad": "definición",
+   "escena": "toma 1",
+   "segundo": 0.0,
+   "detalle": "qué tan definida se ve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_nitidez",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.734,
+   "unidad": "definición",
+   "escena": "toma 2",
+   "segundo": 1.74,
+   "detalle": "qué tan definida se ve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_nitidez",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.718,
+   "unidad": "definición",
+   "escena": "toma 3",
+   "segundo": 3.33,
+   "detalle": "qué tan definida se ve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_nitidez",
+   "nota": 8.6,
+   "pasa": true,
+   "valor": 0.568,
+   "unidad": "definición",
+   "escena": "toma 4",
+   "segundo": 4.96,
+   "detalle": "qué tan definida se ve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_nitidez",
+   "nota": 8.8,
+   "pasa": true,
+   "valor": 0.576,
+   "unidad": "definición",
+   "escena": "toma 5",
+   "segundo": 6.27,
+   "detalle": "qué tan definida se ve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_nitidez",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.671,
+   "unidad": "definición",
+   "escena": "toma 6",
+   "segundo": 7.73,
+   "detalle": "qué tan definida se ve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_nitidez",
+   "nota": 8.9,
+   "pasa": true,
+   "valor": 0.58,
+   "unidad": "definición",
+   "escena": "toma 7",
+   "segundo": 9.0,
+   "detalle": "qué tan definida se ve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_nitidez",
+   "nota": 9.8,
+   "pasa": true,
+   "valor": 0.614,
+   "unidad": "definición",
+   "escena": "toma 8",
+   "segundo": 10.5,
+   "detalle": "qué tan definida se ve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_nitidez",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.711,
+   "unidad": "definición",
+   "escena": "toma 9",
+   "segundo": 12.0,
+   "detalle": "qué tan definida se ve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_nitidez",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.646,
+   "unidad": "definición",
+   "escena": "toma 10",
+   "segundo": 14.03,
+   "detalle": "qué tan definida se ve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_nitidez",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.71,
+   "unidad": "definición",
+   "escena": "toma 11",
+   "segundo": 16.03,
+   "detalle": "qué tan definida se ve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_nitidez",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.653,
+   "unidad": "definición",
+   "escena": "toma 12",
+   "segundo": 17.47,
+   "detalle": "qué tan definida se ve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_nitidez",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.75,
+   "unidad": "definición",
+   "escena": "toma 13",
+   "segundo": 19.83,
+   "detalle": "qué tan definida se ve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_nitidez",
+   "nota": 9.0,
+   "pasa": true,
+   "valor": 0.582,
+   "unidad": "definición",
+   "escena": "toma 14",
+   "segundo": 20.83,
+   "detalle": "qué tan definida se ve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_nitidez",
+   "nota": 8.4,
+   "pasa": true,
+   "valor": 0.561,
+   "unidad": "definición",
+   "escena": "toma 15",
+   "segundo": 22.57,
+   "detalle": "qué tan definida se ve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_nitidez",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.623,
+   "unidad": "definición",
+   "escena": "toma 16",
+   "segundo": 24.0,
+   "detalle": "qué tan definida se ve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_nitidez",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.667,
+   "unidad": "definición",
+   "escena": "toma 17",
+   "segundo": 26.4,
+   "detalle": "qué tan definida se ve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_nitidez",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.66,
+   "unidad": "definición",
+   "escena": "toma 18",
+   "segundo": 27.92,
+   "detalle": "qué tan definida se ve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_nitidez",
+   "nota": 9.2,
+   "pasa": true,
+   "valor": 0.592,
+   "unidad": "definición",
+   "escena": "toma 19",
+   "segundo": 29.43,
+   "detalle": "qué tan definida se ve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "nitidez",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.646,
+   "unidad": "definición",
+   "escena": null,
+   "segundo": null,
+   "detalle": "todas las tomas se ven definidas"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_grano",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.5,
+   "unidad": "de 255",
+   "escena": "toma 1",
+   "segundo": 0.0,
+   "detalle": "ruido que hierve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_grano",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.0,
+   "unidad": "de 255",
+   "escena": "toma 2",
+   "segundo": 1.74,
+   "detalle": "ruido que hierve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_grano",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.5,
+   "unidad": "de 255",
+   "escena": "toma 3",
+   "segundo": 3.33,
+   "detalle": "ruido que hierve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_grano",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.5,
+   "unidad": "de 255",
+   "escena": "toma 4",
+   "segundo": 4.96,
+   "detalle": "ruido que hierve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_grano",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.0,
+   "unidad": "de 255",
+   "escena": "toma 5",
+   "segundo": 6.27,
+   "detalle": "ruido que hierve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_grano",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.5,
+   "unidad": "de 255",
+   "escena": "toma 6",
+   "segundo": 7.73,
+   "detalle": "ruido que hierve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_grano",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.5,
+   "unidad": "de 255",
+   "escena": "toma 7",
+   "segundo": 9.0,
+   "detalle": "ruido que hierve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_grano",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.5,
+   "unidad": "de 255",
+   "escena": "toma 8",
+   "segundo": 10.5,
+   "detalle": "ruido que hierve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_grano",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.5,
+   "unidad": "de 255",
+   "escena": "toma 9",
+   "segundo": 12.0,
+   "detalle": "ruido que hierve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_grano",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.25,
+   "unidad": "de 255",
+   "escena": "toma 10",
+   "segundo": 14.03,
+   "detalle": "ruido que hierve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_grano",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.5,
+   "unidad": "de 255",
+   "escena": "toma 11",
+   "segundo": 16.03,
+   "detalle": "ruido que hierve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_grano",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.5,
+   "unidad": "de 255",
+   "escena": "toma 12",
+   "segundo": 17.47,
+   "detalle": "ruido que hierve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_grano",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.5,
+   "unidad": "de 255",
+   "escena": "toma 13",
+   "segundo": 19.83,
+   "detalle": "ruido que hierve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_grano",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.5,
+   "unidad": "de 255",
+   "escena": "toma 14",
+   "segundo": 20.83,
+   "detalle": "ruido que hierve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_grano",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.5,
+   "unidad": "de 255",
+   "escena": "toma 15",
+   "segundo": 22.57,
+   "detalle": "ruido que hierve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_grano",
+   "nota": 7.8,
+   "pasa": true,
+   "valor": 1.5,
+   "unidad": "de 255",
+   "escena": "toma 16",
+   "segundo": 24.0,
+   "detalle": "ruido que hierve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_grano",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.5,
+   "unidad": "de 255",
+   "escena": "toma 17",
+   "segundo": 26.4,
+   "detalle": "ruido que hierve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_grano",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.5,
+   "unidad": "de 255",
+   "escena": "toma 18",
+   "segundo": 27.92,
+   "detalle": "ruido que hierve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "toma_grano",
+   "nota": 9.4,
+   "pasa": true,
+   "valor": 0.75,
+   "unidad": "de 255",
+   "escena": "toma 19",
+   "segundo": 29.43,
+   "detalle": "ruido que hierve"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "grano",
+   "nota": 9.9,
+   "pasa": true,
+   "valor": 0.53,
+   "unidad": "de 255",
+   "escena": null,
+   "segundo": null,
+   "detalle": "imagen limpia"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "sin_cuadritos",
+   "nota": 9.3,
+   "pasa": true,
+   "valor": 1.127,
+   "unidad": "veces lo normal",
+   "escena": null,
+   "segundo": null,
+   "detalle": "no se nota la compresión"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "camara_suave",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.193,
+   "unidad": "milésimas del ancho",
+   "escena": null,
+   "segundo": null,
+   "detalle": "la cámara se mueve pareja"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "tomas_con_vida",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 1.0,
+   "unidad": "parte del video",
+   "escena": null,
+   "segundo": null,
+   "detalle": "en todas las tomas se mueve algo"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "cortes_con_impulso",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 1.0,
+   "unidad": "parte de los cortes",
+   "escena": null,
+   "segundo": null,
+   "detalle": "el movimiento sigue de una toma a otra"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "cortes_sin_salto",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.0,
+   "unidad": "parte de los cortes",
+   "escena": null,
+   "segundo": null,
+   "detalle": "ningún corte parece error"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "arranque_movido",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 1.0,
+   "unidad": "de 1",
+   "escena": null,
+   "segundo": null,
+   "detalle": "el primer segundo y medio ya tiene movimiento"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "siempre_algo_nuevo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 2.0,
+   "unidad": "segundos",
+   "escena": null,
+   "segundo": null,
+   "detalle": "lo más que la imagen pasa sin cambiar son 2.0 s (desde el segundo 24)"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "encuadres_variados",
+   "nota": 7.9,
+   "pasa": true,
+   "valor": 0.789,
+   "unidad": "parte de las tomas",
+   "escena": null,
+   "segundo": null,
+   "detalle": "15 encuadres distintos en 19 tomas"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "letras_con_tiempo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.0,
+   "unidad": "parte de los letreros",
+   "escena": null,
+   "segundo": null,
+   "detalle": "todas se alcanzan a leer"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "letras_en_zona",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.0,
+   "unidad": "parte de los letreros",
+   "escena": null,
+   "segundo": null,
+   "detalle": "ninguna queda debajo de los botones de TikTok"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "letras_se_leen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.0,
+   "unidad": "parte de los letreros",
+   "escena": null,
+   "segundo": null,
+   "detalle": "todas resaltan del fondo"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "volumen_final",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": -15.8,
+   "unidad": "LUFS",
+   "escena": null,
+   "segundo": null,
+   "detalle": "-15.8 LUFS; TikTok pide cerca de -16"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "sin_distorsion",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": -1.5,
+   "unidad": "dB",
+   "escena": null,
+   "segundo": null,
+   "detalle": "el punto más fuerte llega a -1.5 dB"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "sin_tronidos",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.0,
+   "unidad": "tronidos",
+   "escena": null,
+   "segundo": null,
+   "detalle": "ninguno"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 1.0,
+   "unidad": "parecido con el guion",
+   "escena": "frase 1",
+   "segundo": 0.0,
+   "detalle": "se oye: ¡Jefa! Soy rico. Me dieron tarjeta."
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 1.0,
+   "unidad": "parecido con el guion",
+   "escena": "frase 2",
+   "segundo": 3.33,
+   "detalle": "se oye: ¡Ay, mi rey! ¿Y cuánto debes?"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 1.0,
+   "unidad": "parecido con el guion",
+   "escena": "frase 3",
+   "segundo": 6.29,
+   "detalle": "se oye: Nada, pago el mínimo."
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 9.5,
+   "pasa": true,
+   "valor": 0.914,
+   "unidad": "parecido con el guion",
+   "escena": "frase 4",
+   "segundo": 7.72,
+   "detalle": "se oye: ¿Cuánto llevas pagar?"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 9.8,
+   "pasa": true,
+   "valor": 0.939,
+   "unidad": "parecido con el guion",
+   "escena": "frase 5",
+   "segundo": 8.98,
+   "detalle": "se oye: $200 y debía $10,000"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 1.0,
+   "unidad": "parecido con el guion",
+   "escena": "frase 6",
+   "segundo": 12.06,
+   "detalle": "se oye: y ahora cuánto debes"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 9.5,
+   "pasa": true,
+   "valor": 0.914,
+   "unidad": "parecido con el guion",
+   "escena": "frase 7",
+   "segundo": 14.09,
+   "detalle": "se oye: 9.900"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 9.4,
+   "pasa": true,
+   "valor": 0.909,
+   "unidad": "parecido con el guion",
+   "escena": "frase 8",
+   "segundo": 17.5,
+   "detalle": "se oye: ¿Pagaste 1.200 para bajar 100?"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.981,
+   "unidad": "parecido con el guion",
+   "escena": "frase 9",
+   "segundo": 19.85,
+   "detalle": "se oye: Ese banco no te aprestó, te adopto."
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 1.0,
+   "unidad": "parecido con el guion",
+   "escena": "frase 10",
+   "segundo": 22.61,
+   "detalle": "se oye: O sea que tengo otra mamá"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 1.0,
+   "unidad": "parecido con el guion",
+   "escena": "frase 11",
+   "segundo": 24.08,
+   "detalle": "se oye: Sí, y que esa te mantenga."
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 1.0,
+   "unidad": "parecido con el guion",
+   "escena": "frase 12",
+   "segundo": 26.39,
+   "detalle": "se oye: ojalá esa si te eduque"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "voz_entendible",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.971,
+   "unidad": "parecido con el guion",
+   "escena": null,
+   "segundo": null,
+   "detalle": "todas las frases se entienden con la música encima"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 14.505,
+   "unidad": "dB",
+   "escena": "frase 1",
+   "segundo": 0.0,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 14.5,
+   "unidad": "dB",
+   "escena": "frase 2",
+   "segundo": 3.33,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 15.701,
+   "unidad": "dB",
+   "escena": "frase 3",
+   "segundo": 6.29,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 14.507,
+   "unidad": "dB",
+   "escena": "frase 4",
+   "segundo": 7.72,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 14.501,
+   "unidad": "dB",
+   "escena": "frase 5",
+   "segundo": 8.98,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 14.498,
+   "unidad": "dB",
+   "escena": "frase 6",
+   "segundo": 12.06,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 14.511,
+   "unidad": "dB",
+   "escena": "frase 7",
+   "segundo": 14.09,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 15.481,
+   "unidad": "dB",
+   "escena": "frase 8",
+   "segundo": 17.5,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 14.5,
+   "unidad": "dB",
+   "escena": "frase 9",
+   "segundo": 19.85,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 14.498,
+   "unidad": "dB",
+   "escena": "frase 10",
+   "segundo": 22.61,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 14.501,
+   "unidad": "dB",
+   "escena": "frase 11",
+   "segundo": 24.08,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 14.511,
+   "unidad": "dB",
+   "escena": "frase 12",
+   "segundo": 26.39,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "voz_sobre_fondo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 14.498,
+   "unidad": "dB",
+   "escena": null,
+   "segundo": null,
+   "detalle": "la más tapada es la frase 6 (14 dB)"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.407,
+   "unidad": "dB",
+   "escena": "frase 1",
+   "segundo": 0.0,
+   "detalle": "+0.4 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.066,
+   "unidad": "dB",
+   "escena": "frase 2",
+   "segundo": 3.33,
+   "detalle": "+0.1 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.132,
+   "unidad": "dB",
+   "escena": "frase 3",
+   "segundo": 6.29,
+   "detalle": "+0.1 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": -0.269,
+   "unidad": "dB",
+   "escena": "frase 4",
+   "segundo": 7.72,
+   "detalle": "-0.3 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.415,
+   "unidad": "dB",
+   "escena": "frase 5",
+   "segundo": 8.98,
+   "detalle": "+0.4 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": -0.203,
+   "unidad": "dB",
+   "escena": "frase 6",
+   "segundo": 12.06,
+   "detalle": "-0.2 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": -0.849,
+   "unidad": "dB",
+   "escena": "frase 7",
+   "segundo": 14.09,
+   "detalle": "-0.8 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": -0.066,
+   "unidad": "dB",
+   "escena": "frase 8",
+   "segundo": 17.5,
+   "detalle": "-0.1 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.447,
+   "unidad": "dB",
+   "escena": "frase 9",
+   "segundo": 19.85,
+   "detalle": "+0.4 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": -0.633,
+   "unidad": "dB",
+   "escena": "frase 10",
+   "segundo": 22.61,
+   "detalle": "-0.6 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.229,
+   "unidad": "dB",
+   "escena": "frase 11",
+   "segundo": 24.08,
+   "detalle": "+0.2 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": -0.237,
+   "unidad": "dB",
+   "escena": "frase 12",
+   "segundo": 26.39,
+   "detalle": "-0.2 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "volumen_parejo",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.849,
+   "unidad": "dB",
+   "escena": null,
+   "segundo": null,
+   "detalle": "la más distinta es la frase 7 (-0.8 dB)"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 11.859,
+   "unidad": "semitonos",
+   "escena": "frase 1",
+   "segundo": 0.0,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 9.7,
+   "pasa": true,
+   "valor": 8.747,
+   "unidad": "semitonos",
+   "escena": "frase 2",
+   "segundo": 3.33,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 12.577,
+   "unidad": "semitonos",
+   "escena": "frase 3",
+   "segundo": 6.29,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 12.533,
+   "unidad": "semitonos",
+   "escena": "frase 4",
+   "segundo": 7.72,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 12.976,
+   "unidad": "semitonos",
+   "escena": "frase 5",
+   "segundo": 8.98,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 9.8,
+   "pasa": true,
+   "valor": 8.844,
+   "unidad": "semitonos",
+   "escena": "frase 6",
+   "segundo": 12.06,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 3.6,
+   "pasa": true,
+   "valor": 3.863,
+   "unidad": "semitonos",
+   "escena": "frase 7",
+   "segundo": 14.09,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 3.0,
+   "pasa": true,
+   "valor": 3.432,
+   "unidad": "semitonos",
+   "escena": "frase 8",
+   "segundo": 17.5,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 12.749,
+   "unidad": "semitonos",
+   "escena": "frase 9",
+   "segundo": 19.85,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 5.6,
+   "pasa": true,
+   "valor": 5.462,
+   "unidad": "semitonos",
+   "escena": "frase 10",
+   "segundo": 22.61,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 15.334,
+   "unidad": "semitonos",
+   "escena": "frase 11",
+   "segundo": 24.08,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 6.4,
+   "pasa": true,
+   "valor": 6.132,
+   "unidad": "semitonos",
+   "escena": "frase 12",
+   "segundo": 26.39,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "voz_viva",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 11.382,
+   "unidad": "semitonos",
+   "escena": null,
+   "segundo": null,
+   "detalle": "la que menos cambia de tono es la de mama (11 semitonos)"
+  }
+ ],
+ "corregido": [
+  "le dio definición a las tomas borrosas (tomas 5, 7, 14, 15, 19)",
+  "apartó la música y los efectos para que la voz se oiga clara (en todo el video)",
+  "emparejó el volumen de la voz (frase 8)"
+ ],
+ "ajustes": {
+  "personaje": {
+   "nombre": "Tepalcate",
+   "personalidad": "Compa desconfiado que ya vio todo; regaña con cariño, nunca humilla",
+   "firma": "Cuida el varo, que el varo no te cuida a ti.",
+   "nicho": "El costo real de vivir en abonos en México",
+   "temas_permitidos": "tiendas departamentales, tandas, meses sin intereses, préstamos de apps, empeño, aguinaldo"
+  },
+  "tono": {
+   "humor": 3,
+   "groserias": "suaves",
+   "temas_prohibidos": "política, religión, burlas a personas reales"
+  },
+  "guion": {
+   "formato": "comedia",
+   "corta": true,
+   "palabras_min": 55,
+   "palabras_max": 85,
+   "escenas_min": 10,
+   "escenas_max": 15
+  },
+  "corta": {
+   "segundos": [
+    18,
+    42
+   ],
+   "palabras": [
+    55,
+    85
+   ],
+   "escenas": [
+    10,
+    15
+   ],
+   "tomas": [
+    14,
+    40
+   ]
+  },
+  "voz": {
+   "proveedor": "google",
+   "google_voz": "Algenib",
+   "google_modelo": "gemini-3.8-flash-tts",
+   "duracion_minima": 0,
+   "estilo": "Habla en español de México, a buen ritmo y sin pausas largas, como un compa desconfiado que regaña con cariño",
+   "nombre": "es-MX-JorgeNeural",
+   "velocidad": "+18%",
+   "tono": "-4Hz"
+  },
+  "subtitulos": {
+   "palabras_por_tarjeta": 3,
+   "color": "#FFFFFF",
+   "color_contorno": "#000000",
+   "grosor_contorno": 10,
+   "tamano": 112,
+   "altura": 0.58,
+   "altura_2d": 0.66,
+   "mayusculas": false
+  },
+  "graficos": {
+   "activos": true
+  },
+  "imagen": {
+   "segundos_por_escena_min": 2.0,
+   "segundos_por_escena_max": 4.0,
+   "zoom": 0.1,
+   "estilo": "3d",
+   "tres_d": {
+    "cuadros_por_segundo": 24,
+    "calidad": 8,
+    "ancho": 1080,
+    "usar_tarjeta_grafica": true
+   }
+  },
+  "motor_ia": {
+   "activo": true,
+   "tomas_max": 12,
+   "segundos": [
+    0.9,
+    4.0
+   ],
+   "gasto_max_video": 0.6,
+   "gasto_max_mes": 18,
+   "reintentos": 1
+  },
+  "tomas": {
+   "duracion_min": 1.0,
+   "duracion_max": 2.2,
+   "duracion_tope": 3.0,
+   "minimas": 45,
+   "minimas_comedia": 14,
+   "maximas": 70,
+   "pausa_dramatica": 1.0
+  },
+  "colores": {
+   "verde": "#34C759",
+   "rojo": "#FF3B30",
+   "amarillo": "#FFD21E",
+   "azul": "#3FA9FF",
+   "naranja": "#FF9500",
+   "morado": "#B36BFF"
+  },
+  "sonido": {
+   "cama": true,
+   "volumen_musica": 0.5,
+   "volumen_ambiente": 0.05
+  },
+  "cifras": {
+   "posicion": "flotando",
+   "tamano": 1.0,
+   "segundos_de_conteo": 1.1
+  },
+  "animacion": {
+   "intensidad_camara": 1.0,
+   "transiciones": true,
+   "ambiente": true
+  },
+  "efectos_de_sonido": {
+   "activos": true,
+   "volumen": 0.6
+  },
+  "musica": {
+   "archivo": "",
+   "volumen": 0.12
+  },
+  "control": {
+   "modo_automatico": true,
+   "videos_por_dia": 1,
+   "calificacion_minima_jefe": 9,
+   "reescrituras_del_jefe": 2,
+   "minutos_para_guion": 15,
+   "reintentos_por_etapa": 2,
+   "visto_bueno_del_dueno": true
+  },
+  "modelo": {
+   "proveedor": "gemini",
+   "nombre": "gemini-flash-latest"
+  }
+ },
+ "carpeta": "2026-12-27-me-dieron-tarjeta-y-ya-tengo-otra-mama"
+}
