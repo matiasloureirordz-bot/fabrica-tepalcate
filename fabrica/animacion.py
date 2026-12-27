@@ -1492,7 +1492,7 @@ def escribir_cama(plan, destino, ajustes):
         if b > a:
             amb[a:b] += _ambiente_audio(e["escenario"], b - a, rng)[: b - a] * np.hanning(b - a) ** 0.05
     mezcla = musica * float(son.get("volumen_musica", 0.5)) + amb * float(son.get("volumen_ambiente", 0.05))
-    mezcla = np.clip(sonidos.bajar(mezcla, _correccion(plan, "baja")) * 0.6, -1, 1)
+    mezcla = np.clip(sonidos.bajar(mezcla, [(a - 0.12, b + 0.12, f) for a, b, f in _correccion(plan, "baja")], 1 / 4) * 0.6, -1, 1)
     with wave.open(str(destino), "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((mezcla * 32767).astype(np.int16).tobytes())
@@ -1543,6 +1543,29 @@ def ritmo_3d(fps3d):
     return fps3d if fps3d >= 24 else FPS
 
 
+def _grado(plan, t):
+    """(gama, filo) que los ojos pidieron para ese segundo (ver revisores.py). Entre una toma y otra cambia poco a poco: la cámara viaja y un salto de luz se notaría."""
+    pide, tk = plan.get("grado") or {}, plan.get("tomas") or []
+    i = next((k for k, x in enumerate(tk) if t < x["fin"]), len(tk) - 1)
+    if not pide or i < 0:
+        return 1.0, 0.0
+    de = lambda k: (pide.get(str(k), {}).get("gama", 1.0), pide.get(str(k), {}).get("filo", 0.0))
+    a, vecino, cuanto = de(i), None, 0.0
+    if i and t - tk[i]["ini"] < 0.2:
+        vecino, cuanto = de(i - 1), 0.5 - (t - tk[i]["ini"]) / 0.4
+    elif i + 1 < len(tk) and tk[i]["fin"] - t < 0.2:
+        vecino, cuanto = de(i + 1), 0.5 - (tk[i]["fin"] - t) / 0.4
+    return tuple(x + (y - x) * cuanto for x, y in zip(a, vecino)) if vecino else a
+
+
+def _gradua(im, gama, filo):
+    if gama > 1.005:
+        im = im.point([round(255 * (v / 255) ** (1 / gama)) for v in range(256)] * 3)
+    if filo > 0.02:
+        im = im.filter(ImageFilter.UnsharpMask(radius=1.6, percent=int(130 * filo), threshold=2))
+    return im
+
+
 def cuadros_3d(plan, carpeta_cuadros, fps3d):
     """Lee los cuadros que dibujó Blender, los sube a 1080x1920 y les pone el barrido entre escenarios."""
     fps = ritmo_3d(fps3d)
@@ -1553,6 +1576,7 @@ def cuadros_3d(plan, carpeta_cuadros, fps3d):
         k = min(n3 - 1, int(n / fps * fps3d + 1e-6))
         if k != ultimo:
             im = Image.open(Path(carpeta_cuadros) / f"{k:05d}.png").convert("RGB").resize((AN, AL), Image.LANCZOS)
+            im = _gradua(im, *_grado(plan, n / fps))
             ultimo = k
         dx = _barrido(plan, n * FPS / fps) if plan["ajustes"].get("transiciones", True) else 0
         if dx:
@@ -1570,11 +1594,10 @@ def _banda(plan, voz, ajustes, carpeta):
     """Las pistas de sonido (voz, efectos, música), escritas en `carpeta`. Regresa (entradas para ffmpeg, filtros); el resultado queda en [a]."""
     carpeta = Path(carpeta)
     fx = ajustes.get("efectos_de_sonido", {})
-    entradas, pistas, filtro = ["-i", str(voz)], ["[1:a]"], []
+    entradas, filtro = ["-i", str(voz)], []
     n = 2
-    if _correccion(plan, "voz"):
-        filtro.append(f"[1:a]{volumenes(_correccion(plan, 'voz'))}[voz]")
-        pistas = ["[voz]"]
+    filtro.append("[1:a]" + ",".join([VOZ_CLARA] + [volumenes(t) for t in [_correccion(plan, "voz")] if t]) + "[voz]")
+    pistas = ["[voz]"]
     if fx.get("activos", True) and plan["sfx"]:
         entradas += ["-i", str(escribir_sfx(plan, carpeta / "efectos.wav", float(fx.get("volumen", 0.6))))]
         pistas.append(f"[{n}:a]"); n += 1
@@ -1587,10 +1610,11 @@ def _banda(plan, voz, ajustes, carpeta):
         entradas += ["-stream_loop", "-1", "-i", str(musica)]
         filtro.append(f"[{n}:a]volume={float(m['volumen'])}[mus]")
         pistas.append("[mus]"); n += 1
-    filtro.append(f"{''.join(pistas)}amix=inputs={len(pistas)}:duration=first:normalize=0,volume=3dB,alimiter=limit=0.84:level=false[a]")
+    filtro.append(f"{''.join(pistas)}amix=inputs={len(pistas)}:duration=first:normalize=0,volume=3dB,alimiter=limit=0.77:level=false[a]")
     return entradas, filtro
 
 
+VOZ_CLARA = "highpass=f=75,equalizer=f=300:t=o:w=1.2:g=-1.5,equalizer=f=3300:t=o:w=1.4:g=2"      # fuera lo retumbado y un poco más de claridad, sin aplanarla
 AUDIO = ["-c:a", "aac", "-b:a", "160k"]
 
 

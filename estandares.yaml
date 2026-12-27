@@ -66,3 +66,22 @@
 - {id: 73, area: Ojos,       regla: "Sin destellos de un cuadro",                   clave: sin_destellos,      valor: true, activo: true}
 - {id: 74, area: Ojos,       regla: "Nada se queda congelado más de 1.2 segundos",  clave: sin_congelar,       valor: true, activo: true}
 - {id: 75, area: Ojos,       regla: "Ningún brinco de imagen que no sea un corte",  clave: sin_brincos,        valor: true, activo: true}
+# La mirada (27 dic 2026): calidad de la imagen, toma por toma. Los límites están en mirada.py. La luz y la nitidez las corrige sola
+- {id: 76, area: Luz,       regla: "Ninguna toma oscura ni quemada",                         clave: exposicion, valor: true, activo: true}
+- {id: 77, area: Luz,       regla: "La imagen tiene fuerza, no se ve deslavada",             clave: contraste, valor: true, activo: true}
+- {id: 78, area: Luz,       regla: "La luz no parpadea",                                     clave: luz_estable, valor: true, activo: true}
+- {id: 79, area: Color,     regla: "Los colores se ven vivos",                               clave: color_vivo, valor: true, activo: true}
+- {id: 80, area: Color,     regla: "El tono de la luz no cambia dentro de un mismo lugar",   clave: color_parejo, valor: true, activo: true}
+- {id: 81, area: Definición,regla: "Todas las tomas se ven definidas",                       clave: nitidez, valor: true, activo: true}
+- {id: 82, area: Definición,regla: "Imagen limpia, sin ruido que hierve",                    clave: grano, valor: true, activo: true}
+- {id: 83, area: Definición,regla: "No se notan cuadritos de compresión",                    clave: sin_cuadritos, valor: true, activo: true}
+- {id: 84, area: Cámara,    regla: "La cámara se mueve pareja, sin brinquitos",              clave: camara_suave, valor: true, activo: true}
+- {id: 85, area: Cámara,    regla: "En todas las tomas se mueve algo",                       clave: tomas_con_vida, valor: true, activo: true}
+- {id: 86, area: Cámara,    regla: "El movimiento sigue de una toma a otra",                 clave: cortes_con_impulso, valor: true, activo: true}
+- {id: 87, area: Cámara,    regla: "Ningún corte parece un error",                           clave: cortes_sin_salto, valor: true, activo: true}
+- {id: 88, area: Ritmo,     regla: "El primer segundo y medio ya tiene movimiento",          clave: gancho_visual, valor: true, activo: true}
+- {id: 89, area: Ritmo,     regla: "La imagen cambia de verdad cada 5.5 segundos o menos",   clave: siempre_algo_nuevo, valor: true, activo: true}
+- {id: 90, area: Ritmo,     regla: "Los encuadres no se repiten",                            clave: planos_variados, valor: true, activo: true}
+- {id: 91, area: Letras,    regla: "Da tiempo de leer los subtítulos",                       clave: letras_con_tiempo, valor: true, activo: true}
+- {id: 92, area: Letras,    regla: "Los botones de TikTok no tapan los subtítulos",          clave: letras_en_zona, valor: true, activo: true}
+- {id: 93, area: Letras,    regla: "Los subtítulos resaltan del fondo",                      clave: letras_se_leen, valor: true, activo: true}

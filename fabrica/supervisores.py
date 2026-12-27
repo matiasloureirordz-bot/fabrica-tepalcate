@@ -264,7 +264,7 @@ def sin_silencio(video, estandares):
 
 
 def ojos_y_oidos(notas, estandares):
-    """Estándares 66 a 75: lo que midieron los revisores en el video terminado (ver revisores.py). Lo que no se pudo medir no cuenta."""
+    """Estándares 66 a 93: lo que midieron los revisores en el video terminado (ver revisores.py). Lo que no se pudo medir no cuenta."""
     r = _reglas(estandares)
     return [_res(r[q["clave"]], q["pasa"], q["detalle"]) for q in notas if q["escena"] is None and q["clave"] in r and q["pasa"] is not None]
 

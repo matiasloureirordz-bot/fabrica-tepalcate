@@ -19,6 +19,28 @@ SUFIJOS = {"k": 10 ** 3, "m": 10 ** 6, "b": 10 ** 9, "q": 10 ** 15, "mil": 10 **
 TOLERANCIA = 0.02                 # "ocho mil novecientos" vale para $8,999
 
 
+def en_letra(n):
+    """4000 → "cuatro mil". Para comparar lo que oye un transcriptor, que escribe "4,000", con lo que dice el guion."""
+    n = int(n)
+    chicos = {v: k for k, v in reversed(UNIDADES.items())}
+    if n < 30:
+        return "uno" if n == 1 else chicos[n]
+    if n < 100:
+        d = next(k for k, v in DECENAS.items() if v == n - n % 10)
+        return d + (f" y {en_letra(n % 10)}" if n % 10 else "")
+    if n < 1000:
+        c = "cien" if n == 100 else next(k for k, v in CIENTOS.items() if v == n - n % 100 and k != "cien")
+        return c + (f" {en_letra(n % 100)}" if n % 100 else "")
+    if n < 10 ** 6:
+        return ("" if n < 2000 else en_letra(n // 1000) + " ") + "mil" + (f" {en_letra(n % 1000)}" if n % 1000 else "")
+    return ("un millon" if n < 2 * 10 ** 6 else en_letra(n // 10 ** 6) + " millones") + (f" {en_letra(n % 10 ** 6)}" if n % 10 ** 6 else "")
+
+
+def con_letra(texto):
+    """Cambia los números escritos con dígitos por sus palabras."""
+    return re.sub(r"\d{1,3}(?:,\d{3})+|\d{1,9}", lambda m: f" {en_letra(m.group(0).replace(',', ''))} ", str(texto))
+
+
 def _palabras(t):
     t = unicodedata.normalize("NFD", str(t).lower())
     return re.findall(r"[a-zñ]+|\d[\d,]*(?:\.\d+)?", "".join(c for c in t if unicodedata.category(c) != "Mn"))
