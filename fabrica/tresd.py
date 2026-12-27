@@ -2306,6 +2306,7 @@ def usar_gpu(sc):
 
 
 # ------------------------------------------------------------------ transiciones
+FLOTAN = ("cartel", "calendario")
 ANTES, DESPUES = 0.17, 0.33                   # segundos que la cámara usa para pasar de una toma a la otra
 
 
@@ -2362,7 +2363,11 @@ def poner(M, t):
         cam = M["cam"]
         d = cam.data.dof.focus_distance
         paso = 0.24 * d * u if t < corte else -0.24 * d * (1 - u)
-        cam.location += cam.rotation_euler.to_matrix() @ Vector((0, 0, -1)) * paso
+        avance = cam.rotation_euler.to_matrix() @ Vector((0, 0, -1)) * paso
+        cam.location += avance
+        for k in FLOTAN:                                     # los letreros van pegados a la cámara
+            if not _guardado(M["U"][k]):
+                M["U"][k].location += avance
         cam.data.dof.focus_distance = max(0.3, d - paso)
         return None
     otra, manda = (viene, va) if t < corte else (va, viene)      # al final se pone la que manda: suyos son letras, bocas y gags
@@ -2387,14 +2392,20 @@ def fotografiar(M, t, fps, destino):
             if not corte.get("fluida") and (tt < corte["ini"]) != (t < corte["ini"]):      # del otro lado del corte ya es otra toma
                 tt = t
             poner(M, tt)
-            lados.append((k, cam.location.copy(), cam.rotation_euler.copy(), cam.data.lens))
+            lados.append((k, cam.location.copy(), cam.rotation_euler.copy(), cam.data.lens, [M["U"][x].matrix_basis.copy() for x in FLOTAN]))
         poner(M, t)
         antes = cam.rotation_euler.copy()
-        for k, p, r, lente in lados:
+        flotan = [(j, M["U"][x], M["U"][x].matrix_basis.copy()) for j, x in enumerate(FLOTAN) if not _guardado(M["U"][x])]
+        for k, p, r, lente, sueltos in lados:
             r.make_compatible(antes)
             cam.location, cam.rotation_euler, cam.data.lens = p, r, lente
             for quien, que in ((cam, "location"), (cam, "rotation_euler"), (cam.data, "lens")):
                 quien.keyframe_insert(que, frame=10 + 0.25 * k)
+            for j, o, suya in flotan:
+                if sueltos[j].translation.z > -30:
+                    o.matrix_basis = sueltos[j]
+                    for que in ("location", "rotation_euler", "scale"):
+                        o.keyframe_insert(que, frame=10 + 0.25 * k)
         sc.frame_set(10)
     else:
         poner(M, t)
@@ -2404,6 +2415,8 @@ def fotografiar(M, t, fps, destino):
     if viaja:
         cam.animation_data_clear()
         cam.data.animation_data_clear()
+        for _, o, suya in flotan:
+            o.animation_data_clear()
 
 
 def _poner(M, t):

@@ -877,7 +877,10 @@ def platos(plan):
         for q in ["tepalcate", e["invitado"]] + list(tk.get("reparto") or ()) + [tk["cosa"]] * (tk["cosa"] in BARROS):
             if q not in gente:
                 gente.append(q)
-        if tk.get("teles") or tk["cosa"] in COSAS:
+        if tk.get("teles"):                            # la misma torre vista dos veces: tampoco se corta
+            tk["fluida"], antes = antes == ("teles", tk["teles"]), ("teles", tk["teles"])
+            continue
+        if tk["cosa"] in COSAS:
             antes = None
             continue
         tk["plato"] = list(gente)
@@ -1172,7 +1175,7 @@ def _torre(M, e, tk, tl, tlt, t):
     yo = dict(tk, poses=tk.get("poses") or {"tepalcate": "mostrar" if solo else "arriba"})
     _actuar(M, e, yo, "tepalcate", t, tl, (-1.15 if solo else -1.45, -1.0, 0.25), mira=(0, 0) if solo else (22, -26), talla=0.95 if solo else 0.86)
     r = K["gente"]["tepalcate"]["raiz"]
-    K["vista"] = {"modo": "elenco" if solo else "cosa", "cuerpos": [r], "textos": [], "tocs": [], "caras": []}
+    K["vista"] = {"modo": "elenco" if solo else "cosa", "cuerpos": [r], "textos": [], "tocs": [], "caras": [], "teles": [o for o in K["teles"] if o.location.z > -30]}
     tgt = Vector((-0.2, -0.3, 1.25)) if solo else Vector((0.05, -0.2, 1.75))
     pos = tgt + Vector((lado * 0.4, -7.2 if solo else -9.6, 0.5 if solo else 0.1))
     _camara(M, tk, tlt, tl, tgt, pos, 36, 5.6, Vector((tx, ty, 1)), max(0.0, golpe) * 0.7, suave_=0.6)
@@ -1265,6 +1268,7 @@ def cajas(M):
     ojos = ve(r, [(x, -1.02, z) for x in (-0.81, 0.81) for z in (0.92, 1.6)]) if cara else None
     bocas = [ve(r, [(x, -0.98, z) for x in (-0.24, 0.24) for z in (0.3, 0.6)])] if cara else [
         ve(q, [(x, -1.0, z) for x in (-0.7, 0.7) for z in (0.3, 1.5)]) for q in v["cuerpos"] + v.get("caras", [])]      # de los ojos a la boca
+    bocas += [T._proyectar(cam, [p for o in T._familia(M, g) for p in T._esquinas(o)]) for g in v.get("teles", [])]      # el subtítulo no va encima de las teles
     if v.get("ofrenda"):
         bocas.append(ve(v["ofrenda"], [(x, -0.8, z) for x in (-1.2, 1.2) for z in (0.1, 3.0)]))
     letrero, puntos = None, []
