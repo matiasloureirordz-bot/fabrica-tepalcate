@@ -6,6 +6,8 @@ Aquí vive lo que hace gracioso al video:
 - la música y los sonidos cómicos, hechos por código (gratis, sin archivos ajenos)."""
 import numpy as np
 
+from . import sonidos
+
 SR = 44100
 QUIENES = ("tepalcate", "vendedor", "cobrador", "tia", "mama", "abuela", "vecino")
 FAMILIA = ("mama", "abuela")          # también son de barro: se dibujan con el molde de Tepalcate y actúan igual que él
@@ -201,6 +203,9 @@ def _nota(f, d, caida, armonicos=((1, 1.0), (2, 0.4), (3, 0.15))):
 
 def musica(total, silencios):
     """Cumbia pícara: bajo saltarín, güiro y acordeón a contratiempo. Se calla de golpe en los silencios cómicos."""
+    real = sonidos.musica("cumbia", total)
+    if real is not None:
+        return sonidos.callar(real, silencios)
     n = int(SR * total)
     m = np.zeros(n)
     rng = np.random.default_rng(5)
