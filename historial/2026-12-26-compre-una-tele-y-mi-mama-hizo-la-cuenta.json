@@ -88,7 +88,14 @@
    "area": "Subtítulos",
    "regla": "Entre 55 y 75% de la altura",
    "ok": true,
-   "detalle": "altura 0.66"
+   "detalle": "altura 0.58"
+  },
+  {
+   "id": 35,
+   "area": "Imagen 3D",
+   "regla": "Video en 3D con texturas (Blender)",
+   "ok": true,
+   "detalle": "estilo 3d"
   },
   {
    "id": 37,
@@ -210,6 +217,13 @@
    "detalle": "nadie cortado por la orilla"
   },
   {
+   "id": 36,
+   "area": "Imagen 3D",
+   "regla": "Todos los cuadros 3D quedaron dibujados",
+   "ok": true,
+   "detalle": "1097 de 1097 cuadros"
+  },
+  {
    "id": 29,
    "area": "Formato",
    "regla": "1080 x 1920 vertical",
@@ -231,41 +245,11 @@
    "detalle": "sin huecos de silencio"
   }
  ],
- "jefe": {
-  "calificacion": 7.0,
-  "bien": [
-   "El remate de la abuela cierra perfecto la escalada: conecta la trampa de los abonos con una deuda personal del pasado sin caer en sermones moralinos.",
-   "El tono de los diálogos suena natural y cotidiano en México, utilizando expresiones como 'Jefa', 'pesitos' y 'mija'.",
-   "Los números son exactos y fáciles de seguir (100 x 120 = 12,000; 12,000 / 4,000 = 3 teles) y la burla se enfoca en los intereses, no en la falta de dinero.",
-   "Tiene al menos 4 momentos de risa clara: la revelación de las 120 semanas, el remate de las teles en casa del dueño, la mandada a cenar y el secreto de la boda."
-  ],
-  "mejorar": [
-   "La premisa de calcular el costo total de una tele a abonos es un chiste recurrente y popular en redes sociales; por regla de originalidad no sube de 7.",
-   "Cambiar 'tepalcate: Este... ciento veinte.' por 'tepalcate: Pues nomás ciento veinte semanitas, jefa.' para acentuar la culpa y sonar más natural.",
-   "Cambiar 'tepalcate: ¿En casa del dueño?' por 'tepalcate: Pues... ¿con el abonero?' para que el remate de la mamá ('Pues que él te dé de cenar') sea más contundente."
-  ],
-  "cifras_dudosas": []
- },
- "vueltas_jefe": [
-  {
-   "calificacion": 7.0,
-   "bien": [
-    "El remate de la abuela cierra perfecto la escalada: conecta la trampa de los abonos con una deuda personal del pasado sin caer en sermones moralinos.",
-    "El tono de los diálogos suena natural y cotidiano en México, utilizando expresiones como 'Jefa', 'pesitos' y 'mija'.",
-    "Los números son exactos y fáciles de seguir (100 x 120 = 12,000; 12,000 / 4,000 = 3 teles) y la burla se enfoca en los intereses, no en la falta de dinero.",
-    "Tiene al menos 4 momentos de risa clara: la revelación de las 120 semanas, el remate de las teles en casa del dueño, la mandada a cenar y el secreto de la boda."
-   ],
-   "mejorar": [
-    "La premisa de calcular el costo total de una tele a abonos es un chiste recurrente y popular en redes sociales; por regla de originalidad no sube de 7.",
-    "Cambiar 'tepalcate: Este... ciento veinte.' por 'tepalcate: Pues nomás ciento veinte semanitas, jefa.' para acentuar la culpa y sonar más natural.",
-    "Cambiar 'tepalcate: ¿En casa del dueño?' por 'tepalcate: Pues... ¿con el abonero?' para que el remate de la mamá ('Pues que él te dé de cenar') sea más contundente."
-   ],
-   "cifras_dudosas": []
-  }
- ],
+ "jefe": null,
+ "vueltas_jefe": [],
  "notas_numeros": [],
  "notas_tomas": [],
- "minutos_render": 1.2,
+ "minutos_render": 0.8,
  "bitacora": [
   {
    "etapa": "Guion",
@@ -368,7 +352,7 @@
    "color_contorno": "#000000",
    "grosor_contorno": 10,
    "tamano": 112,
-   "altura": 0.66,
+   "altura": 0.58,
    "altura_2d": 0.66,
    "mayusculas": false
   },
@@ -379,7 +363,7 @@
    "segundos_por_escena_min": 2.0,
    "segundos_por_escena_max": 4.0,
    "zoom": 0.1,
-   "estilo": "2d",
+   "estilo": "3d",
    "tres_d": {
     "cuadros_por_segundo": 24,
     "calidad": 8,
