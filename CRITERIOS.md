@@ -102,7 +102,16 @@ Los guiones guardados en `guiones/pendientes/` salen primero, uno por día. Cuan
 
 Para volver al estilo anterior, en `ajustes.yaml` cambia `formato: comedia` por `formato: abonos`.
 
-## 9. Cómo cambiar algo sin tocar código
+## 9. Los dos motores de imagen (reglas 60 a 65)
+
+- **Blender** hace todo lo que lleva letras, cifras, cosas y gags, donde un error se nota.
+- **La IA (LTX-2.5)** hace las tomas donde alguien habla o actúa: mueve cara, boca y cuerpo siguiendo la voz ya grabada. Blender le da la primera y la última foto, así que empieza y acaba exactamente donde debe.
+- Cada clip se mide (que el personaje no cambie, que se mueva, que la boca siga la voz, que dure lo justo) y Gemini mira una tira de cada uno. El que no pasa se intenta otra vez; si tampoco pasa, esa toma la dibuja Blender.
+- Si la IA no contesta o se llega al tope de gasto, el video sale igual, todo en Blender. El informe dice quién dibujó cada toma y cuánto crédito se usó.
+- En un guion, `"motor": "3d"` en una toma la deja en Blender, y `"motor": "ia"` le da prioridad.
+- Al publicar hay que marcar el video como hecho con IA (también lo pide la licencia de LTX).
+
+## 10. Cómo cambiar algo sin tocar código
 | Quiero... | Cambio en `ajustes.yaml` |
 | --- | --- |
 | Cifras más grandes o más chicas | `cifras.tamano` |
@@ -119,8 +128,11 @@ Para volver al estilo anterior, en `ajustes.yaml` cambia `formato: comedia` por 
 | Cambiar el tono de un color | `colores` |
 | Música de fondo más baja o quitarla | `sonido.volumen_musica` o `sonido.cama: false` |
 | Subtítulos más arriba o abajo | `subtitulos.altura` (3D) y `subtitulos.altura_2d` |
+| Prender o apagar las tomas con IA | `motor_ia.activo` |
+| Más o menos tomas con IA, o gastar menos | `motor_ia.tomas_max`, `motor_ia.gasto_max_video` y `motor_ia.gasto_max_mes` |
 | Apagar o cambiar una regla | `estandares.yaml` (`activo: false` o el `valor`) |
 
-## 10. Lo que cuesta
+## 11. Lo que cuesta
 - Todo es gratis. Un video en 3D tarda cerca de 50 minutos en dibujarse en la nube; la fábrica lo hace sola.
+- Las tomas con IA gastan del crédito gratis que Modal da cada mes (30 dólares): menos de 0.60 por video y con tope mensual. Nunca se cobra de más si en Modal el límite de gasto está en 0.
 - Si un supervisor rechaza algo, el informe del video dice qué regla falló y por qué.

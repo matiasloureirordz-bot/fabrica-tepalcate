@@ -48,3 +48,10 @@
 - {id: 59, area: Tomas,      regla: "El producto del video es uno que la fábrica sabe dibujar", clave: producto_con_dibujo, valor: true, activo: true}
 # Comedia (25 dic 2026): Tepalcate y un invitado que contesta
 - {id: 58, area: Comedia,    regla: "Sketch de dos voces con 4 gags distintos o más", clave: sketch, valor: {frases_invitado: 6, gags: 4, gags_max: 8}, activo: true}
+# Tomas hechas con IA (26 dic 2026): el clip que no pasa no entra al video; esa toma la dibuja Blender. Los límites están en motor_ia.py
+- {id: 60, area: Motor IA,   regla: "En las tomas de IA el personaje no cambia de cara, color ni ropa", clave: ia_identidad, valor: true, activo: true}
+- {id: 61, area: Motor IA,   regla: "Las tomas de IA se mueven, sin congelarse ni dar brincos", clave: ia_movimiento, valor: true, activo: true}
+- {id: 62, area: Motor IA,   regla: "En los acercamientos de IA la boca se mueve con la voz", clave: ia_boca,       valor: true, activo: true}
+- {id: 63, area: Motor IA,   regla: "La IA no agrega letras, objetos ni gente",     clave: ia_sin_letras,      valor: true, activo: true}
+- {id: 64, area: Motor IA,   regla: "Cada clip de IA mide y dura lo que su toma",   clave: ia_medidas,         valor: true, activo: true}
+- {id: 65, area: Motor IA,   regla: "El gasto de IA no pasa del tope por video ni del mes", clave: ia_gasto,   valor: true, activo: true}

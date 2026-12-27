@@ -39,14 +39,23 @@ def _es_texto(n, m):
 
 def _pedir(prompt, ajustes, que="guion"):
     """Pide el guion. Si el modelo de ajustes.yaml ya no existe o no tiene cuota gratis, prueba con los demás."""
-    cuerpo = {"contents": [{"parts": [{"text": prompt}]}],
-              "generationConfig": {"responseMimeType": "application/json", "temperature": 0.9}}
+    return _pedir_partes([{"text": prompt}], ajustes, que, 0.9)
+
+
+def ver(partes, ajustes):
+    """Una pregunta con imágenes (motor_ia.py). `partes` son los textos e imágenes como los recibe Google."""
+    return _pedir_partes(partes, ajustes, "supervisor de clips", 0.1)
+
+
+def _pedir_partes(partes, ajustes, que, temperatura):
+    cuerpo = {"contents": [{"parts": partes}],
+              "generationConfig": {"responseMimeType": "application/json", "temperature": temperatura}}
     candidatos = [_BUENO[0] or ajustes["modelo"]["nombre"]]
     for vuelta in range(2):
         for nombre in candidatos:
             try:
                 j = _llamar(f"{BASE}/models/{nombre}:generateContent", cuerpo)
-                print(f"  [modelo] {que} escrito con {nombre}")
+                print(f"  [modelo] {que}: contestó {nombre}")
                 _BUENO[0] = nombre
                 return json.loads(j["candidates"][0]["content"]["parts"][0]["text"])
             except urllib.error.HTTPError as e:
