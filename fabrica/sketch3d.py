@@ -924,7 +924,7 @@ def _producto(M, e, tk, tl, tlt, t):
     else:                                              # la cosa y Tepalcate juntos
         tgt, lens, fst = Vector((O.x - 0.72, -1.6, 0.95)), 40, 5.6
         pos = tgt + Vector((0.5, -6.0 if tk["cosa"] != "colchon" else -7.0, 1.0))
-    K["vista"] = {"modo": "elenco", "cuerpos": [] if tk["plano"] == "detalle" else [tep], "textos": [r], "tocs": [], "teles": [r]}
+    K["vista"] = {"modo": "elenco", "cuerpos": [] if tk["plano"] == "detalle" else [tep], "textos": [r], "tocs": [], "teles": [r], "enteras": [r]}
     _camara(M, tk, tlt, tl, tgt, pos, lens, fst, O, 0.0)
 
 
@@ -1317,10 +1317,11 @@ def cajas(M):
     bocas += [T._proyectar(cam, [p for o in T._familia(M, g) for p in T._esquinas(o)]) for g in v.get("teles", [])]      # el subtítulo no va encima de las teles
     if v.get("ofrenda"):
         bocas.append(ve(v["ofrenda"], [(x, -0.8, z) for x in (-1.2, 1.2) for z in (0.1, 3.0)]))
+    enteras = [T._proyectar(cam, [p for o in T._familia(M, g) for p in T._esquinas(o)]) for g in v.get("enteras", [])]      # lo que la toma enseña cabe completo
     letrero, puntos = None, []
     if not T._guardado(U["letrero"]):
         puntos = T._esquinas(U["let_marco"])
         letrero = T._proyectar(cam, puntos)
-    return {"textos": [x for x in textos if x[0]], "completas": [c for c in cuerpos[1:] if c] if not cara else [], "ojos": ojos, "cuerpo": cuerpos[0] if cuerpos and not cara else None,
+    return {"textos": [x for x in textos if x[0]], "completas": [c for c in cuerpos[1:] + enteras if c] if not cara else [], "ojos": ojos, "cuerpo": cuerpos[0] if cuerpos and not cara else None,
             "letrero": letrero, "bocas": [b for b in bocas if b],
             "movido": {k: T._proyectar(cam, [p + Vector((k[0], 0, k[1])) for p in puntos]) for k in T.CORRE_LETRERO} if puntos else {}}
