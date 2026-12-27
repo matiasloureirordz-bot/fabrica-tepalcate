@@ -3,7 +3,7 @@
 Aquí vive lo que hace gracioso al video:
 - los GAGS (qué se ve, qué suena y cuánto silencio deja después para que caiga el chiste),
 - la voz de cada personaje,
-- la música y los sonidos cómicos, hechos por código (gratis, sin archivos ajenos)."""
+- la música y los sonidos cómicos que se hacen por código, de repuesto si falta la grabación (ver sonidos.py)."""
 import numpy as np
 
 from . import sonidos

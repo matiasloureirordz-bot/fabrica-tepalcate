@@ -263,6 +263,12 @@ def sin_silencio(video, estandares):
     return [_res(r["sin_silencio_total"], n == 0, "sin huecos de silencio" if n == 0 else f"{n} huecos de silencio total")]
 
 
+def ojos_y_oidos(notas, estandares):
+    """Estándares 66 a 75: lo que midieron los revisores en el video terminado (ver revisores.py). Lo que no se pudo medir no cuenta."""
+    r = _reglas(estandares)
+    return [_res(r[q["clave"]], q["pasa"], q["detalle"]) for q in notas if q["escena"] is None and q["clave"] in r and q["pasa"] is not None]
+
+
 def clips_ia(ia, estandares):
     """Estándares 60 a 65: las tomas que hizo la IA. Los clips se miden y se miran en motor_ia.py; el que no pasó ya no está en el video."""
     r, out = _reglas(estandares), []
