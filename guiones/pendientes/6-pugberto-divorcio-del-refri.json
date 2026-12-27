@@ -157,9 +157,9 @@
    "tomas": [
     {
      "palabra": "Ya",
-     "cosa": "terco",
-     "muestra": "don Terco habla",
-     "plano": "primer_plano",
+     "cosa": "refrigerador",
+     "muestra": "el refri que ya no enfría",
+     "plano": "general",
      "camara": "acercar",
      "emocion": "susto",
      "luz": "dia"

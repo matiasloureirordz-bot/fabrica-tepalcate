@@ -241,12 +241,14 @@
    "tomas": [
     {
      "palabra": "¿Y",
-     "cosa": "terco",
-     "muestra": "don Terco habla",
-     "plano": "detalle",
+     "cosa": "television",
+     "muestra": "la tele que le van a quitar",
+     "plano": "medio",
      "camara": "acercar",
      "emocion": "desconfiado",
-     "luz": "dia"
+     "luz": "dia",
+     "teles": 1,
+     "de": "terco"
     }
    ]
   },
