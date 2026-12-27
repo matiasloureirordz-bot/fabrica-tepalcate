@@ -70,6 +70,10 @@ def guion(g, ajustes, estandares):
             mal.append(f"{len(gags)} gags, {len(set(gags))} distintos")
         if any(a.get("gag") and b.get("gag") for a, b in zip(esc, esc[1:]) if comedia.silencio(a) and comedia.silencio(b)):
             mal.append("dos silencios cómicos seguidos")
+        if comedia.protagonista(g, ajustes) == "pugberto":      # el despacho no es la casa de Tepalcate
+            sobran = {comedia.quien(e) for e in esc} & {"mama", "abuela"} | {t.get("cosa") for e in esc for t in e.get("tomas") or []} & {"mama", "abuela", "chancla", "panza", "cuentota", "ranura"}
+            if sobran or any("tepalcate" in _norm(e["texto"]) for e in esc):
+                mal.append("es un video del Lic. Pugberto: quita " + (", ".join(sorted(sobran)) or "el nombre Tepalcate"))
         if not (g.get("cartel") or {}).get("grande"):
             mal.append("falta el cartel con la premisa")
         out.append(_res(r["sketch"], not mal, f"{otras} frases del invitado; gags: {', '.join(gags)}" if not mal else "; ".join(mal)))

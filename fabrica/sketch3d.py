@@ -14,7 +14,8 @@ except ImportError:
 
 T = None                                  # el motor 3D (tresd.py) se pone aquí solo
 
-BARROS = {"mama": ((222, 122, 112), (170, 78, 74), (244, 164, 150)), "abuela": ((188, 160, 138), (138, 112, 94), (214, 190, 168))}
+BARROS = {"mama": ((222, 122, 112), (170, 78, 74), (244, 164, 150)), "abuela": ((188, 160, 138), (138, 112, 94), (214, 190, 168)),
+          "terco": ((62, 42, 32), (40, 28, 22), (196, 142, 108))}      # don Terco no es de barro, pero actúa igual que la familia
 AROS = {"mama": ((196, 30, 70), "liso", 0.25), "abuela": ((226, 176, 60), "metal")}
 COSAS = ("cuentota", "panza", "chancla")
 PAPEL = (2.4, 4.5)                        # ancho y largo de la cuenta larguísima
@@ -330,6 +331,12 @@ def _solo_cobranza(s):
 
 
 def oficina(S, carpeta):
+    if T.PROTAGONISTA[0] == "pugberto":                # el licenciado recibe en su despacho
+        return T.pugberto.despacho(S, carpeta)
+    _sala(S, carpeta)
+
+
+def _sala(S, carpeta):
     """La sala de la casa convertida en oficina: tapiz, sillón, ventana y, encima de todo, la cobranza."""
     T._CARPETA[0] = str(carpeta)
     mat, cubo, cilindro, esfera, toro, plano = T.mat, T.cubo, T.cilindro, T.esfera, T.toro, T.plano
@@ -769,7 +776,7 @@ def construir(plan, carpeta, M):
     if any(e["escenario"] == "cobranza" for e in plan["escenas"]):
         K["escritorio"] = _escritorio()
     if any(e["escenario"] != "cobranza" for e in plan["escenas"]):
-        K["banco"] = _banco()
+        K["banco"] = T.pugberto.tomos() if T.PROTAGONISTA[0] == "pugberto" else _banco()
     if any(t.get("teles") for t in plan.get("tomas") or []):
         K["teles"] = _teles()
     if "abuela" in K["gente"]:
@@ -920,6 +927,8 @@ def _producto(M, e, tk, tl, tlt, t):
     lejos, tep = EN_LA_SALA[tk["cosa"]][2], K["gente"]["tepalcate"]["raiz"]
     if tk["plano"] == "detalle":
         tgt, lens, fst = O + Vector((-0.42, 0, 0.16)), 50, 4.0
+        if "cabeza" in K["gente"]["tepalcate"]:        # son más altos: se abre para que no salgan caras a la mitad
+            tgt, lejos = O + Vector((-0.58, 0, 0.8)), lejos * 1.42
         pos = tgt + Vector((0.25, -lejos, 0.55))
     else:                                              # la cosa y Tepalcate juntos
         tgt, lens, fst = Vector((O.x - 0.72, -1.6, 0.95)), 40, 5.6
@@ -1011,7 +1020,7 @@ def _vuela(K, gt):
     u = gt - 0.3
     if u < 0:
         return
-    p = r.matrix_basis @ Vector((0, -0.05, 1.95))
+    p = r.matrix_basis @ Vector(K["gente"]["tepalcate"].get("salida", (0, -0.05, 1.95)))
     g["raiz"].location = p + Vector((0.55 * math.sin(u * 2.3) + 0.08 * math.sin(u * 9), -0.25 * math.sin(u * 1.4), 0.1 + 0.62 * u + 0.07 * math.cos(u * 11)))
     g["raiz"].rotation_euler = (0.25 * math.sin(u * 5), 0.35 * math.sin(u * 4), 0.5 * math.sin(u * 2))
     g["raiz"].scale = (1.35 * T.rebote(u / 0.25),) * 3
@@ -1062,8 +1071,8 @@ def _cara(M, e, tk, tl, tlt, t):
             brazos="mostrar_baston" if quien == "abuela" else "abajo", brazos_prev="mostrar_baston" if quien == "abuela" else "abajo", mira=(0, 0))
     r = K["gente"][quien]["raiz"]
     brinco = r.location.z - sube
-    F = r.location + Vector((0, -0.8, 0.86 - brinco * 0.5))
-    cerca = {"primer_plano": 4.5, "detalle": 3.9}.get(plano, 4.2) * (0.92 if tk["cosa"] == "ojos" else 1)
+    F = r.location + Vector((0, -0.8, K["gente"][quien].get("centro", 0.86) - brinco * 0.5))
+    cerca = {"primer_plano": 4.5, "detalle": 3.9}.get(plano, 4.2) * (0.92 if tk["cosa"] == "ojos" else 1) * (0.74 if "cabeza" in K["gente"][quien] else 1)
     pos = F + Vector((lado * 0.55, -cerca, 0.22 if plano == "primer_plano" else -0.12))
     if len(plato) > 1:
         a = 0.0 if quien == arriba else 0.06 if sitio[0] < 0 else -0.06      # del lado en que los demás no salen a la mitad
@@ -1071,7 +1080,7 @@ def _cara(M, e, tk, tl, tlt, t):
         if len(plato) > 2 and quien == arriba:          # por encima de los dos de enfrente
             pos = F + Vector((0, -4.1, 1.45))
         elif tk.get("enseña") and quien == arriba:      # y por encima de la mesita
-            pos = F + Vector((0, -3.95, 0.75))
+            pos = F + Vector((0, -3.95 if "cabeza" not in K["gente"][quien] else -3.2, 0.75))
     K["vista"] = {"modo": "cara", "cuerpos": [r], "textos": [], "tocs": []}
     _camara(M, tk, tlt, tl, F, pos, 50, 2.8, F, 0.0)
     _luz(K, "contra", (lado * 2.2, 1.6, 3.2), 170)
@@ -1215,8 +1224,9 @@ def _torre(M, e, tk, tl, tlt, t):
     if solo and "banco" in K:
         K["banco"].location, K["banco"].rotation_euler = (tx, ty, 0), (0, 0, -0.12)
     yo = dict(tk, poses=tk.get("poses") or {"tepalcate": "mostrar" if solo else "arriba"})
-    _actuar(M, e, yo, "tepalcate", t, tl, (-1.15 if solo else -1.45, -1.0, 0.25), mira=(0, 0) if solo else (22, -26), talla=0.95 if solo else 0.86)
-    r = K["gente"]["tepalcate"]["raiz"]
+    quien = tk["de"] if tk.get("de") in K["gente"] else "tepalcate"      # de quién es la tele
+    _actuar(M, e, yo, quien, t, tl, (-1.15 if solo else -1.45, -1.0, 0.25), mira=(0, 0) if solo else (22, -26), talla=0.95 if solo else 0.86)
+    r = K["gente"][quien]["raiz"]
     K["vista"] = {"modo": "elenco" if solo else "cosa", "cuerpos": [r], "textos": [], "tocs": [], "caras": [], "teles": [o for o in K["teles"] if o.location.z > -30]}
     tgt = Vector((-0.2, -0.3, 1.25)) if solo else Vector((0.05, -0.2, 1.75))
     pos = tgt + Vector((lado * 0.4, -7.2 if solo else -9.6, 0.5 if solo else 0.1))
@@ -1298,6 +1308,9 @@ def cajas(M):
     """Lo mismo que mide el motor para sus tomas: letras, letrero, ojos, bocas y cuerpos en la pantalla."""
     cam, U, v = M["cam"], M["U"], M["K"]["vista"]
     ve = lambda r, pts: T._proyectar(cam, [T._mundo(r) @ Vector(p) for p in pts])
+    aparte = {C["raiz"].name: C["cabeza"] for C in M["K"]["gente"].values() if "cabeza" in C}      # Pugberto y don Terco traen la cara más arriba
+    rostro = lambda r: aparte.get(r.name, r)
+    labio = lambda r, z: z + 0.25 * (r.name in aparte)
     textos = []
     if not T._guardado(U["cartel"]):
         textos.append((T._proyectar(cam, T._esquinas(U["borde"])), True))
@@ -1308,12 +1321,12 @@ def cajas(M):
     if v.get("ver"):                                   # los renglones de la cuenta larguísima
         p, largo = M["K"]["cuenta"]["papel"], (124 + 82 * v["ver"]) / 1500 * PAPEL[1]
         textos.append((ve(p, [(x, 0, z) for x in (-PAPEL[0] / 2, PAPEL[0] / 2) for z in (0, -largo)]), False))
-    cuerpos = [ve(r, [(x, y, z) for x in (-1.2, 1.2) for y in (-0.8, 0.6) for z in (0.0, 2.2)]) for r in v["cuerpos"]]
+    cuerpos = [ve(r, [(x, y, z) for x in (-1.2, 1.2) for y in (-0.8, 0.6) for z in (0.0, 2.55 if r.name in aparte else 2.2)]) for r in v["cuerpos"]]
     r = v["cuerpos"][0] if v["cuerpos"] else None
     cara = v["modo"] == "cara"
-    ojos = ve(r, [(x, -1.02, z) for x in (-0.81, 0.81) for z in (0.92, 1.6)]) if cara else None
-    bocas = [ve(r, [(x, -0.98, z) for x in (-0.24, 0.24) for z in (0.3, 0.6)])] if cara else [
-        ve(q, [(x, -1.0, z) for x in (-0.7, 0.7) for z in (0.3, 1.5)]) for q in v["cuerpos"] + v.get("caras", [])]      # de los ojos a la boca
+    ojos = ve(rostro(r), [(x, -1.02, z) for x in (-0.81, 0.81) for z in (0.92, 1.6)]) if cara else None
+    bocas = [ve(rostro(r), [(x, -0.98, z) for x in (-0.24, 0.24) for z in (labio(r, 0.3), labio(r, 0.6))])] if cara else [
+        ve(rostro(q), [(x, -1.0, z) for x in (-0.7, 0.7) for z in (labio(q, 0.3), 1.5)]) for q in v["cuerpos"] + v.get("caras", [])]      # de los ojos a la boca
     bocas += [T._proyectar(cam, [p for o in T._familia(M, g) for p in T._esquinas(o)]) for g in v.get("teles", [])]      # el subtítulo no va encima de las teles
     if v.get("ofrenda"):
         bocas.append(ve(v["ofrenda"], [(x, -0.8, z) for x in (-1.2, 1.2) for z in (0.1, 3.0)]))

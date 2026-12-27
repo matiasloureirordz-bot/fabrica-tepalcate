@@ -1,5 +1,6 @@
 {
  "formato": "comedia",
+ "protagonista": "tepalcate",
  "corta": true,
  "final": "seco",
  "tresd": {
@@ -7,7 +8,9 @@
   "muestras": 8
  },
  "aviso": "Los precios son un ejemplo.",
- "humor": ["absurdo"],
+ "humor": [
+  "absurdo"
+ ],
  "titulo": "Mi cobrador vino por el refri",
  "premisa": "Tepalcate se hace pasar por su refrigerador para no pagar, y el cobrador viene justo por el refrigerador.",
  "tema": "Un refrigerador en abonos",

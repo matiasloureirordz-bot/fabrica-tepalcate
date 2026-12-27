@@ -9,8 +9,8 @@ import numpy as np
 from . import sonidos
 
 SR = 44100
-QUIENES = ("tepalcate", "vendedor", "cobrador", "tia", "mama", "abuela", "vecino")
-FAMILIA = ("mama", "abuela")          # también son de barro: se dibujan con el molde de Tepalcate y actúan igual que él
+QUIENES = ("tepalcate", "vendedor", "cobrador", "tia", "mama", "abuela", "vecino", "terco")
+FAMILIA = ("mama", "abuela", "terco")          # actúan igual que el protagonista: están en la sala con él y la cámara viaja de uno a otro
 
 # gag: (qué se ve, sonido, silencio después de la frase, ¿empieza en el silencio?)
 GAGS = {
@@ -33,8 +33,10 @@ VOCES = {      # el estilo va corto y en inglés; a cada frase se le suma su "ac
     "mama":      ("Vindemiatrix", "sweet, tender, smiling Mexican mom, very affectionate voice"),
     "abuela":    ("Gacrux", "very old Mexican grandmother, raspy, dry, unimpressed, slow"),
     "vecino":    ("Zubenelgenubi", "show-off, extremely laid-back"),
+    "terco":     ("es-419-training-10", ""),      # voces mexicanas de Google: sin descripción suenan más naturales; solo llevan su "actua"
+    "pugberto":  ("es-419-concierge-8", ""),
 }
-COLOR_VOZ = {"vendedor": "#8FE3FF", "cobrador": "#D9C2FF", "tia": "#FFC2E2", "mama": "#FFC4DA", "abuela": "#D9C2FF", "vecino": "#FFE0A8"}      # letras de quien no es Tepalcate
+COLOR_VOZ = {"vendedor": "#8FE3FF", "cobrador": "#D9C2FF", "tia": "#FFC2E2", "mama": "#FFC4DA", "abuela": "#D9C2FF", "vecino": "#FFE0A8", "terco": "#FFC08A"}      # letras de quien no es Tepalcate
 
 
 def es(guion):
@@ -64,6 +66,11 @@ def ordenar(guion):
             e.pop("gag")                        # dos silencios seguidos matan el ritmo
         callada = bool(silencio(e))
     return guion
+
+
+def protagonista(guion, ajustes):
+    """Quién hace el papel principal, que en los guiones siempre se escribe "tepalcate": Pugberto o el mismo Tepalcate."""
+    return str(guion.get("protagonista") or ajustes["personaje"].get("protagonista") or "tepalcate")
 
 
 def seco(guion):

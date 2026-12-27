@@ -189,7 +189,7 @@ def main():
                 linea, modo_voz = json.loads((Path(a.voz) / "tiempos.json").read_text(encoding="utf-8")), previo["voz"] if previo else "google"
                 print("  [voz] uso la voz ya grabada")
             else:
-                audio, linea, modo_voz = voz.narrar(g["escenas"], ajustes, tmp, simulada=a.simular_voz, dialogo=comedia.es(g))
+                audio, linea, modo_voz = voz.narrar(g["escenas"], {**ajustes, "voz": {**ajustes["voz"], "protagonista": comedia.protagonista(g, ajustes)}}, tmp, simulada=a.simular_voz, dialogo=comedia.es(g))
                 if modo_voz.startswith("google") or a.preparar:      # se guarda para poder rehacer la imagen sin volver a pedir la voz
                     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(audio), str(carpeta / "voz.flac")], check=True)
                     (carpeta / "tiempos.json").write_text(json.dumps(linea, ensure_ascii=False), encoding="utf-8")

@@ -20,6 +20,7 @@ FAMILIA = {
     "tepalcate": (BARRO, BARRO_LUZ, BARRO_SOMBRA),
     "mama":      ((222, 122, 112), (244, 164, 150), (170, 78, 74)),
     "abuela":    ((188, 160, 138), (214, 190, 168), (138, 112, 94)),
+    "terco":     ((112, 80, 62), (196, 142, 108), (70, 48, 38)),
 }
 
 EXPRESIONES = ["desconfiado", "sorpresa", "enojo", "risa", "satisfecho", "susto"]
@@ -66,7 +67,7 @@ def cochi(expresion="desconfiado", tam=900, boca=None, parpadeo=False, mirada=(0
     def ln(pts, color=TINTA, w=10):
         d.line([v * S for v in pts], fill=color, width=w * S, joint="curve")
 
-    if quien != "tepalcate":
+    if quien in ("mama", "abuela"):
         _pelo(e, d, S, quien)
     # patas
     for x in (215, 345, 495, 625):
@@ -93,7 +94,7 @@ def cochi(expresion="desconfiado", tam=900, boca=None, parpadeo=False, mirada=(0
         d.rounded_rectangle([385 * S, 292 * S, 515 * S, 312 * S], radius=9 * S, fill=TINTA)
         ln([515, 302, 548, 322, 536, 350, 572, 372, 560, 398], w=6)
         ln([548, 322, 580, 318], w=5)
-    else:
+    elif quien != "terco":
         _ropa(im, d, e, ln, S, quien)
 
     # ojos
@@ -432,6 +433,7 @@ INVITADOS = {
     "mama":     dict(piel=(238, 196, 160), ropa=(60, 150, 130), pelo=(50, 30, 25)),
     "abuela":   dict(piel=(225, 190, 165), ropa=(116, 60, 150), pelo=(225, 225, 230)),
     "vecino":   dict(piel=(200, 150, 110), ropa=(230, 150, 40), pelo=(70, 70, 70)),
+    "terco":   dict(piel=(200, 150, 110), ropa=(230, 150, 40), pelo=(70, 70, 70)),
 }
 
 

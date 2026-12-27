@@ -1,5 +1,6 @@
 {
  "formato": "comedia",
+ "protagonista": "tepalcate",
  "corta": true,
  "final": "seco",
  "tresd": {
@@ -7,7 +8,10 @@
   "muestras": 8
  },
  "aviso": "Los precios son un ejemplo.",
- "humor": ["cruel", "enredo"],
+ "humor": [
+  "cruel",
+  "enredo"
+ ],
  "titulo": "Mi abuela y el seguro de mi celular",
  "premisa": "La abuela descubre el seguro escondido en el celular de Tepalcate, y resulta que ella se lo vendió.",
  "tema": "Un celular a meses con seguro escondido",

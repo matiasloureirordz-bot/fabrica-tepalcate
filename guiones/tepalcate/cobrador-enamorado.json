@@ -1,7 +1,10 @@
 {
- "humor": ["absurdo"],
+ "humor": [
+  "absurdo"
+ ],
  "titulo": "Mi cobrador se quiere casar conmigo",
  "formato": "comedia",
+ "protagonista": "tepalcate",
  "premisa": "Un cobrador en moto visita a Tepalcate y trata una deuda de celular como si fuera un matrimonio de cincuenta y dos semanas.",
  "tema": "Un celular a crédito semanal contra comprarlo de contado",
  "aviso": "Los precios son un ejemplo con aritmética comprobable, no los de una tienda real.",

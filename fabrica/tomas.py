@@ -53,6 +53,7 @@ BIBLIOTECA = {
     "tia":            ("la tía de Tepalcate", "tia", "pasos"),
     "mama":           ("la mamá de Tepalcate", "mama madre jefa", "pasos"),
     "abuela":         ("la abuela de Tepalcate", "abuela abuelita", "pasos"),
+    "terco":          ("don Terco, el cliente", "terco cliente", "pasos"),
     # cosas de la mamá
     "panza":          ("cuarto en renta adentro de la panza", "panza vientre embarazo", "pop"),
     "chancla":        ("chancla voladora", "chancla chanclazo chanclazos", "golpe"),
@@ -63,7 +64,7 @@ BIBLIOTECA = {
     "ticket":         ("el ticket La cuenta del Tepalcate que se imprime", "ticket cuenta final total", "caja"),
     "cochi":          ("Tepalcate hablando (no cuenta como toma literal)", "cochi tepalcate yo", ""),
 }
-INVITADOS = ("vendedor", "cobrador", "tia", "mama", "abuela", "vecino")
+INVITADOS = ("vendedor", "cobrador", "tia", "mama", "abuela", "vecino", "terco")
 PARTES_COCHI = ("pezuna", "ojos", "ranura", "lagrima")
 GRANDES = ("television", "refrigerador", "lavadora", "estufa", "colchon", "moto", "puerta", "monton_recibos", "monton_monedas", "monton_cajas")
 # De qué trata el video: palabras del ticket o del título → la cosa que se tiene que ver
@@ -305,7 +306,7 @@ def dirigir_tomas(guion):
         e["tomas"] = nuevas
     if tema:
         notas += _ensenar_tema(guion, tema)
-    if tema == "television" and any(e.get("invitado") in ("mama", "abuela") for e in guion["escenas"]):      # en la sala de la familia, la tele es la suya
+    if tema == "television" and any(e.get("invitado") in ("mama", "abuela", "terco") for e in guion["escenas"]):      # en la sala de la familia, la tele es la suya
         for t in (t for e in guion["escenas"] for t in e["tomas"] if t["cosa"] == "television"):
             t.setdefault("teles", 1)
     # regreso: la historia vuelve a la imagen del gancho, con el mismo encuadre

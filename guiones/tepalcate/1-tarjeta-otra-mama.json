@@ -1,5 +1,6 @@
 {
  "formato": "comedia",
+ "protagonista": "tepalcate",
  "corta": true,
  "final": "seco",
  "tresd": {
@@ -7,7 +8,9 @@
   "muestras": 8
  },
  "aviso": "Los precios son un ejemplo.",
- "humor": ["cruel"],
+ "humor": [
+  "cruel"
+ ],
  "titulo": "Me dieron tarjeta y ya tengo otra mamá",
  "premisa": "Tepalcate presume que paga el mínimo de su tarjeta; su mamá descubre que casi no bajó la deuda y la abuela la remata a ella.",
  "tema": "Una tarjeta pagando el mínimo",

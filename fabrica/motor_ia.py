@@ -24,6 +24,8 @@ QUIEN = {                                 # cómo es cada quien, para que la IA 
     "tepalcate": "the orange clay piggy bank with thin black round glasses, a crack on his forehead and painted flowers on his sides",
     "mama": "the pink clay piggy bank mother with red cat-eye glasses, pink hair rollers, gold earrings and a yellow apron",
     "abuela": "the pale clay piggy bank grandmother with gold glasses, a white hair bun and a shawl",
+    "pugberto": "the pug lawyer with a fawn head, black muzzle, folded black ears, deep forehead wrinkles, thin gold rectangular glasses, navy suit and gold tie",
+    "terco": "the chimpanzee client with a tan face, big round ears, a red Hawaiian shirt with yellow flowers, a thin gold chain and beige shorts",
     "vendedor": "the smiling salesman", "cobrador": "the debt collector", "tia": "the aunt", "vecino": "the neighbor",
 }
 ANIMO = {"desconfiado": "suspicious, half-closed eyelids, one eyebrow slowly rising", "sorpresa": "surprised, eyes wide open, eyebrows jumping up", "enojo": "annoyed, frowning, leaning toward the camera",
@@ -116,18 +118,20 @@ def describir(plan, tk):
     """Lo que se le pide a la IA: quién está, qué hace y qué se oye. En inglés, que es como mejor entiende."""
     e = plan["escenas"][tk["escena"]]
     gente, habla = visibles(tk, e), e.get("habla") or "tepalcate"
+    lic = plan.get("protagonista") == "pugberto"
+    como = {**QUIEN, "tepalcate": QUIEN["pugberto"]} if lic else QUIEN
     frase = _dicho(plan, tk)
     if not frase:                                     # en esta toma ya nadie habla
         habla = None
     otros = [q for q in gente if q != habla]
     animo = {q: ANIMO.get((tk.get("caras") or {}).get(q) or tk.get("emocion"), ANIMO["desconfiado"]) for q in gente}
-    partes = ["Stylized 3D animated comedy film, glossy hand-painted clay characters in a colorful Mexican living room, soft studio light."
+    partes = ["Stylized 3D animated comedy film, soft-fur animal characters in tailored clothes inside a cozy law office with bookshelves, warm studio light." if lic else "Stylized 3D animated comedy film, glossy hand-painted clay characters in a colorful Mexican living room, soft studio light."
               if e.get("escenario") == "casa" else "Stylized 3D animated comedy film, glossy hand-painted clay characters, soft studio light."]
     if habla in gente:
-        partes.append(f"{QUIEN[habla][0].upper()}{QUIEN[habla][1:]} talks in Mexican Spanish, saying: \"{frase}\" The mouth opens and closes with every syllable and rests closed in the pauses. "
+        partes.append(f"{como[habla][0].upper()}{como[habla][1:]} talks in Mexican Spanish, saying: \"{frase}\" The mouth opens and closes with every syllable and rests closed in the pauses. "
                       f"The character is {animo[habla]}, gestures naturally with the small arms and hands, tilts the body with the rhythm of the words and blinks.")
     for q in otros:
-        partes.append(f"{QUIEN[q][0].upper()}{QUIEN[q][1:]} listens without talking, mouth closed, {animo[q]}, reacting with small natural movements and blinks.")
+        partes.append(f"{como[q][0].upper()}{como[q][1:]} listens without talking, mouth closed, {animo[q]}, reacting with small natural movements and blinks.")
     partes.append(f"The camera makes a {MOVIMIENTO.get(tk.get('camara'), 'slow push-in')}. One continuous shot, smooth lively motion, the shape, colors, glasses and clothes of every character stay exactly the same, "
                   "the room and the pictures on the wall do not change, nothing new appears and there is no added text.")
     return " ".join(partes)

@@ -1,0 +1,433 @@
+{
+ "formato": "comedia",
+ "corta": true,
+ "final": "seco",
+ "protagonista": "pugberto",
+ "tresd": {
+  "fps": 30,
+  "muestras": 8
+ },
+ "aviso": "Los precios son un ejemplo.",
+ "humor": [
+  "humillacion",
+  "absurdo"
+ ],
+ "titulo": "Quiero demandar al año viejo",
+ "premisa": "Don Terco demanda al año por dejarlo sin dinero y Pugberto confiesa qué le hizo el año a él.",
+ "tema": "Una moto en abonos",
+ "cartel": {
+  "grande": "DEMANDO AL AÑO",
+  "chico": "POR DEJARME SIN UN PESO"
+ },
+ "fuentes": [
+  "500 x 40 = 20,000 (precios de ejemplo)"
+ ],
+ "descripcion": "¿De qué acusas tú a este año? 😂 Los precios son un ejemplo.",
+ "hashtags": [
+  "#humormexicano",
+  "#pug",
+  "#abogado",
+  "#comedia",
+  "#finDeAño"
+ ],
+ "escenas": [
+  {
+   "bloque": "gancho",
+   "habla": "terco",
+   "actua": "[solemn, pointing]",
+   "texto": "Licenciado, quiero demandar al año.",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "enojo",
+   "invitado": "terco",
+   "brazos": "abajo",
+   "claves": {
+    "año.": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Licenciado,",
+     "cosa": "terco",
+     "muestra": "don Terco habla",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "enojo",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "terco"
+     ],
+     "caras": {
+      "tepalcate": "desconfiado"
+     },
+     "poses": {
+      "terco": "arriba"
+     }
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "tepalcate",
+   "actua": "[unfazed, professional]",
+   "texto": "¿A cuál?",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "desconfiado",
+   "invitado": "terco",
+   "brazos": "abajo",
+   "claves": {
+    "cuál?": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿A",
+     "cosa": "cochi",
+     "muestra": "Pugberto habla",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "terco",
+   "actua": "[listing grievances]",
+   "texto": "A todo este. Llegué con aguinaldo y me voy con moto.",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "enojo",
+   "invitado": "terco",
+   "brazos": "abajo",
+   "claves": {
+    "aguinaldo": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "A",
+     "cosa": "terco",
+     "muestra": "don Terco habla",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "enojo",
+     "luz": "dia"
+    },
+    {
+     "palabra": "me",
+     "cosa": "moto",
+     "muestra": "la moto que dejó el año",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "enojo",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "tepalcate",
+   "actua": "[reasonable]",
+   "texto": "¿Y qué tiene de malo?",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "satisfecho",
+   "invitado": "terco",
+   "brazos": "abajo",
+   "claves": {
+    "malo?": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Y",
+     "cosa": "terco",
+     "muestra": "Pugberto habla",
+     "plano": "al_ras",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "terco"
+     ],
+     "caras": {
+      "terco": "enojo"
+     },
+     "poses": {
+      "tepalcate": "mostrar"
+     }
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "terco",
+   "actua": "[flat]",
+   "texto": "Que no prende.",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "desconfiado",
+   "invitado": "terco",
+   "brazos": "abajo",
+   "claves": {
+    "prende.": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Que",
+     "cosa": "moto",
+     "muestra": "la moto muerta",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ],
+   "gag": "grillos",
+   "gag_toma": {
+    "cosa": "terco",
+    "reparto": [
+     "tepalcate",
+     "terco"
+    ],
+    "caras": {
+     "tepalcate": "sorpresa",
+     "terco": "desconfiado"
+    },
+    "poses": {}
+   }
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[adding up, delighted]",
+   "texto": "Quinientos por cuarenta semanas: veinte mil.",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "sorpresa",
+   "invitado": "terco",
+   "brazos": "abajo",
+   "claves": {
+    "veinte": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Quinientos",
+     "cosa": "cochi",
+     "muestra": "Pugberto habla",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "sorpresa",
+     "luz": "dia"
+    }
+   ],
+   "cuenta": "500 x 40 = 20,000",
+   "color": "rojo"
+  },
+  {
+   "bloque": "2",
+   "habla": "terco",
+   "actua": "[whining]",
+   "texto": "Es la patineta más cara de México.",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "susto",
+   "invitado": "terco",
+   "brazos": "abajo",
+   "claves": {
+    "patineta": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "Es",
+     "cosa": "moto",
+     "muestra": "la patineta de veinte mil",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "terco",
+   "actua": "[prodding, friendly]",
+   "texto": "¿Y a usted qué le hizo el año, mijo?",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "desconfiado",
+   "invitado": "terco",
+   "brazos": "abajo",
+   "claves": {
+    "usted": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Y",
+     "cosa": "terco",
+     "muestra": "don Terco habla",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "terco"
+     ],
+     "caras": {
+      "tepalcate": "susto"
+     },
+     "poses": {
+      "terco": "mostrar"
+     }
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "tepalcate",
+   "actua": "[holding back tears]",
+   "texto": "Quedé en segundo lugar… en un concurso de perros.",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "susto",
+   "invitado": "terco",
+   "brazos": "abajo",
+   "claves": {
+    "segundo": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "Quedé",
+     "cosa": "cochi",
+     "muestra": "Pugberto habla",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "terco",
+   "actua": "[impressed, sincere]",
+   "texto": "¡Ah, chingá! ¡Segundo está bien!",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "risa",
+   "invitado": "terco",
+   "brazos": "abajo",
+   "claves": {
+    "segundo": "verde"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Ah,",
+     "cosa": "terco",
+     "muestra": "don Terco habla",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "risa",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "tepalcate",
+   "actua": "[voice cracking]",
+   "texto": "Éramos dos.",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "susto",
+   "invitado": "terco",
+   "brazos": "abajo",
+   "claves": {
+    "dos.": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Éramos",
+     "cosa": "cochi",
+     "muestra": "Pugberto habla",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ],
+   "gag": "telenovela",
+   "gag_toma": {
+    "cosa": "cochi",
+    "caras": {
+     "tepalcate": "shock"
+    }
+   }
+  },
+  {
+   "bloque": "remate",
+   "habla": "terco",
+   "actua": "[dying of curiosity]",
+   "texto": "¿Y quién ganó?",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "sorpresa",
+   "invitado": "terco",
+   "brazos": "abajo",
+   "claves": {
+    "ganó?": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Y",
+     "cosa": "terco",
+     "muestra": "don Terco habla",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "sorpresa",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "terco"
+     ],
+     "caras": {
+      "tepalcate": "enojo"
+     },
+     "poses": {
+      "terco": "mostrar"
+     }
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "tepalcate",
+   "actua": "[utter defeat]",
+   "texto": "Un gato.",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "enojo",
+   "invitado": "terco",
+   "brazos": "abajo",
+   "claves": {
+    "gato.": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Un",
+     "cosa": "cochi",
+     "muestra": "Pugberto habla",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "enojo",
+     "luz": "dia"
+    }
+   ],
+   "gag": "vapor",
+   "gag_palabra": "gato."
+  }
+ ]
+}

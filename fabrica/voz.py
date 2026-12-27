@@ -261,7 +261,7 @@ def _narrar_dialogo(escenas, v, carpeta):
     piezas, aprox = [None] * len(escenas), False
     for quien in dict.fromkeys(comedia.quien(e) for e in escenas):
         suyas = [i for i, e in enumerate(escenas) if comedia.quien(e) == quien]
-        nombre, estilo = comedia.VOCES[quien]
+        nombre, estilo = comedia.VOCES[v.get("protagonista", quien) if quien == "tepalcate" else quien]
         nombre, estilo = (v.get("voces") or {}).get(quien, nombre), estilo
         audio = carpeta / f"voz_{quien}.wav"
         _google([(escenas[i]["texto"], ", ".join(x for x in (estilo, str(escenas[i].get("actua") or "").strip("[] ")) if x)) for i in suyas],

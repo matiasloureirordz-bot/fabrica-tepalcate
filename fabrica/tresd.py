@@ -11,10 +11,10 @@ import re
 import bpy
 from mathutils import Matrix, Vector
 try:
-    from . import encuadre, sketch3d, tomas as tomas_mod
+    from . import encuadre, pugberto, sketch3d, tomas as tomas_mod
 except ImportError:
-    import encuadre, sketch3d, tomas as tomas_mod
-sketch3d.T = sys.modules[__name__]        # el sketch usa los mismos materiales y figuras que este motor
+    import encuadre, pugberto, sketch3d, tomas as tomas_mod
+sketch3d.T = pugberto.T = sys.modules[__name__]        # el sketch y Pugberto usan los mismos materiales y figuras que este motor
 
 RAIZ = Path(__file__).resolve().parent.parent
 FUENTE = str(RAIZ / "fuentes" / "FredokaFabrica-Bold.ttf")
@@ -319,8 +319,15 @@ def hijos(raiz, antes):
 
 
 # ------------------------------------------------------------------ Tepalcate
+PROTAGONISTA = ["tepalcate"]               # quién hace el papel principal (lo dice el plan)
+
+
 def hacer_cochi(quien="tepalcate"):
     """Tepalcate, o alguien de su familia: el mismo molde con otro barro, otro pelo y otra ropa."""
+    if quien == "terco":
+        return pugberto.hacer_terco()
+    if quien == "tepalcate" and PROTAGONISTA[0] == "pugberto":
+        return pugberto.hacer()
     antes = set(bpy.context.scene.objects)
     raiz = vacio("cochi" if quien == "tepalcate" else quien)
     antes.add(raiz)
@@ -383,6 +390,11 @@ def hacer_cochi(quien="tepalcate"):
         C[f"mano{n}"] = esfera((0, 0, 0), 0.14, barro_osc, 24)
     hijos(raiz, antes)
     return C
+
+
+def cara(C):
+    """De dónde cuelga la cara: la raíz, o la cabeza en quien la tiene aparte (Pugberto y don Terco)."""
+    return _mundo(C.get("cabeza") or C["raiz"])
 
 
 def _mano3(p, frente):
@@ -477,7 +489,7 @@ def mover_cochi(C, e, tl, t, prev_lugar):
         C[f"parpado{sx}"].scale = (0.275, 0.15, 0.2 + 0.08 * cerrado)
         alto, inc = cej[0], cej[1] if sx < 0 else cej[2]
         C[f"ceja{sx}"].location = (ex, -0.98, 1.66 + alto) if abre is None else (ex, -0.99, 1.62 + 0.45 * alto)      # en el sketch, pegadas a los lentes
-        C[f"ceja{sx}"].rotation_euler = (0, math.pi / 2 + sx * inc * (1 if expr == "enojo" else -1) * (1 if expr != "desconfiado" else -sx), 0)
+        C[f"ceja{sx}"].rotation_euler = (0, math.pi / 2 + sx * inc * -(1 if expr != "desconfiado" else -sx), 0)
         C[f"aro{sx}"].location = (ex, -1.0, 1.25 - baja)
         # los ojos se le salen de los lentes y se quedan temblando
         sale = (rebote(gt / 0.3) * (0.62 + 0.05 * math.sin(gt * 40)) * (1 - 0.75 * suave((gt - 1.5) / 0.4))) if gag == "ojos_saltones" else 0.0
@@ -516,6 +528,8 @@ def mover_cochi(C, e, tl, t, prev_lugar):
     fr, pfr = (1.0 if modo == 2 else 0.0), (1.0 if pmodo == 2 else 0.0)
     mi = _mano3(pi_, pfr).lerp(_mano3(li, fr), s)
     md = _mano3(pd, pfr).lerp(_mano3(ld, fr), s)
+    if "cabeza" in C:                              # tiene cuerpo de persona: manos más altas y menos abiertas
+        mi, md = (Vector((p.x * 0.84, p.y, p.z * C["estira"])) for p in (mi, md))
     br = e["brazos"]
     if br.startswith("senalar"):
         o = 0.06 * math.sin(tl * 9)
@@ -534,7 +548,8 @@ def mover_cochi(C, e, tl, t, prev_lugar):
     if espejo:
         mi, md = Vector((-md.x, md.y, md.z)), Vector((-mi.x, mi.y, mi.z))
     for n, sx, mano in (("i", -1, mi), ("d", 1, md)):
-        hombro = Vector((sx * 1.02, -0.3, 0.86))
+        hx, hy, hz = C.get("hombro", (1.02, -0.3, 0.86))
+        hombro = Vector((sx * hx, hy, hz))
         codo = (hombro + mano) / 2 + Vector((sx * (0.42 if modo else 0.1), -0.12, -0.12))
         tubo(C[f"brazo1{n}"], hombro, codo)
         tubo(C[f"brazo2{n}"], codo, mano)
@@ -1296,7 +1311,7 @@ def _caratula(ruta):
             x, y = c + r3 * math.sin(ang), c - r3 * math.cos(ang)
             d.text((x, y), str(k // 20), font=f, fill=(30, 30, 36), anchor="mm")
     d.text((c, c + 170), "kg", font=fp, fill=(90, 90, 96), anchor="mm")
-    d.text((c, c - 160), "TEPALCATE", font=fp, fill=(200, 40, 40), anchor="mm")
+    d.text((c, c - 160), PROTAGONISTA[0].upper(), font=fp, fill=(200, 40, 40), anchor="mm")
     im.save(ruta)
     m = bpy.data.materials.new("caratula")
     m.use_nodes = True  # noqa
@@ -1646,7 +1661,7 @@ def _cosa_tarjeta():
             d.line((0, k, 860, k), fill=(30 + k // 8, 70 + k // 10, 160 + k // 12))
         d.rounded_rectangle((70, 170, 200, 270), radius=14, fill=(235, 200, 90))
         d.text((70, 330), "**** **** **** 4512", font=f(56), fill=(255, 255, 255))
-        d.text((70, 430), "TEPALCATE CARD", font=f(44), fill=(220, 230, 255))
+        d.text((70, 430), PROTAGONISTA[0].upper() + " CARD", font=f(44), fill=(220, 230, 255))
         d.text((790, 80), "CRÉDITO", font=f(40), fill=(255, 255, 255), anchor="rm")
         cubo((0, 0.012, 0.62), (0.43, 0.012, 0.27), mat((30, 70, 160), "liso", 0.25), 0.03)
         o = plano((0, -0.002, 0.62), (0.86, 0.54), _material_imagen("tarjeta", im, rough=0.25), (math.pi / 2, 0, 0))
@@ -2084,7 +2099,7 @@ def camara_toma(M, tk, tlt, c, O, tam):
     r = M["C"]["raiz"]
     E = c["E"]
     B = Vector((c["x"], c["y"], c["z"] + 1.0 * E))
-    F = _mundo(r) @ Vector((0, -0.95, 1.3))
+    F = cara(M["C"]) @ Vector((0, -0.95, 1.3))
     plano, mov = tk["plano"], tk["camara"]
     dur = max(0.5, tk["fin"] - tk["ini"])
     k = clamp(tlt / dur)
@@ -2222,6 +2237,7 @@ def construir(plan, carpeta):
     sc = bpy.context.scene
     conf = plan.get("tresd", {})
     M = {"plan": plan, "aj": {}}               # aj: ajustes de encuadre de cada toma (los decide ensayar)
+    PROTAGONISTA[0] = plan.get("protagonista") or "tepalcate"
     M["S"] = hacer_escenarios()
     if any(e["escenario"] == "cobranza" for e in plan["escenas"]) or (sketch3d.toca(plan) or plan.get("corta")) and any(e["escenario"] == "casa" for e in plan["escenas"]):
         sketch3d.oficina(M["S"], carpeta)
@@ -2583,8 +2599,8 @@ def _cajas_ahora(M, tk):
             bocas.append(_proyectar(cam, [_mundo(r) @ Vector((x, -0.45, z)) for x in (-0.24, 0.24) for z in (1.64, 2.1)]))
     r = M["C"]["raiz"]
     de_frente = (_mundo(r).to_3x3() @ Vector((0, -1, 0))).dot(cam.location - _mundo(r).translation) > 0
-    ojos = _proyectar(cam, [_mundo(r) @ Vector((x, -1.02, z)) for x in (-0.81, 0.81) for z in (0.92, 1.6)]) if de_frente and not _guardado(r) else None
-    cuerpo = _proyectar(cam, [_mundo(r) @ Vector((x, y, z)) for x in (-1.12, 1.12) for y in (-0.8, 0.8) for z in (0.0, 1.9)])
+    ojos = _proyectar(cam, [cara(M["C"]) @ Vector((x, -1.02, z)) for x in (-0.81, 0.81) for z in (0.92, 1.6)]) if de_frente and not _guardado(r) else None
+    cuerpo = _proyectar(cam, [_mundo(r) @ Vector((x, y, z)) for x in (-1.12, 1.12) for y in (-0.8, 0.8) for z in (0.0, 1.9 if "cabeza" not in M["C"] else 2.5)])
     letrero, puntos = None, []
     if not _guardado(U["letrero"]):
         puntos = _esquinas(U["let_marco"])

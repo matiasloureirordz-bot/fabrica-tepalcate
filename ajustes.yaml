@@ -3,7 +3,8 @@
 # Las lineas que empiezan con # son explicaciones.
 
 personaje:
-  nombre: Tepalcate
+  protagonista: pugberto       # quién sale en los videos: pugberto (el abogado y su cliente don Terco) | tepalcate (el cochinito y su familia; sus guiones están en guiones/tepalcate)
+  nombre: Tepalcate            # lo de abajo describe a Tepalcate; a Pugberto lo describe fabrica/modelo.py
   personalidad: "Compa desconfiado que ya vio todo; regaña con cariño, nunca humilla"
   firma: "Cuida el varo, que el varo no te cuida a ti."
   nicho: "El costo real de vivir en abonos en México"

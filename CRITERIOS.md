@@ -98,6 +98,10 @@ Desde el 25 de diciembre el video diario es un **sketch**: Tepalcate platica con
 y una sola idea de dinero dicha como chiste, y se corta en el remate: sin ticket, sin firma y sin moraleja. Las medidas están en `ajustes.yaml`, en `corta`.
 Para volver a los largos: `guion.corta: false`.
 
+**El Lic. Pugberto (desde el 27 de diciembre):** él es el protagonista, en su despacho, con don Terco de cliente. Ya no salen la mamá, la abuela ni la chancla: el supervisor de guion
+regresa el que las traiga. En los guiones su papel se sigue llamando `tepalcate`. Los dos se arman en `fabrica/pugberto.py`. Para que vuelva Tepalcate: `personaje.protagonista: tepalcate`
+en `ajustes.yaml` y regresar sus guiones de `guiones/tepalcate/` a `guiones/pendientes/`. Un solo video puede llevar al otro con `"protagonista"` en su guion.
+
 **Transiciones (desde el 26 de diciembre):** en los videos cortos nadie brinca de lugar. Si dos tomas comparten la sala, la cámara viaja de un personaje al otro en medio
 segundo, con barrido de verdad. La cosa de la que hablan (la tarjeta, el celular, el colchón) se queda en la sala con ellos y la cámara se acerca a verla. Si una toma necesita otro lugar (la chancla, las teles), el corte cae a media carrera de la cámara. Quien llega, llega una sola vez. Los tiempos son
 `ANTES` y `DESPUES`, en `fabrica/tresd.py`. El subtítulo de quien habló se quita antes de que hable el otro.

@@ -1,5 +1,6 @@
 {
  "formato": "comedia",
+ "protagonista": "tepalcate",
  "corta": true,
  "final": "seco",
  "tresd": {
@@ -7,7 +8,9 @@
   "muestras": 8
  },
  "aviso": "Los precios son un ejemplo.",
- "humor": ["cruel"],
+ "humor": [
+  "cruel"
+ ],
  "titulo": "Mi colchón nuevo no me deja dormir",
  "premisa": "Tepalcate no duerme por lo que debe del colchón; su mamá le renta un lado de la cama y la abuela le cobra a ella.",
  "tema": "Un colchón en abonos",
