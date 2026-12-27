@@ -243,6 +243,76 @@
    "regla": "Nunca silencio total (nada de más de 0.3 s bajo -45 dB)",
    "ok": true,
    "detalle": "sin huecos de silencio"
+  },
+  {
+   "id": 73,
+   "area": "Ojos",
+   "regla": "Sin destellos de un cuadro",
+   "ok": true,
+   "detalle": "ninguno"
+  },
+  {
+   "id": 72,
+   "area": "Ojos",
+   "regla": "La imagen corre pareja, sin cuadros repetidos",
+   "ok": true,
+   "detalle": "corre parejo"
+  },
+  {
+   "id": 74,
+   "area": "Ojos",
+   "regla": "Nada se queda congelado más de 1.2 segundos",
+   "ok": true,
+   "detalle": "nunca se congela"
+  },
+  {
+   "id": 75,
+   "area": "Ojos",
+   "regla": "Ningún brinco de imagen que no sea un corte",
+   "ok": true,
+   "detalle": "ninguno"
+  },
+  {
+   "id": 69,
+   "area": "Oídos",
+   "regla": "El volumen final es el que pide TikTok",
+   "ok": true,
+   "detalle": "-15.7 LUFS; TikTok pide cerca de -16"
+  },
+  {
+   "id": 70,
+   "area": "Oídos",
+   "regla": "El sonido no se rompe por fuerte",
+   "ok": true,
+   "detalle": "el punto más fuerte llega a -0.9 dB"
+  },
+  {
+   "id": 71,
+   "area": "Oídos",
+   "regla": "Sin tronidos en los cortes de sonido",
+   "ok": true,
+   "detalle": "ninguno"
+  },
+  {
+   "id": 66,
+   "area": "Oídos",
+   "regla": "Se entiende cada frase con la música y los efectos encima",
+   "ok": true,
+   "detalle": "todas las frases se entienden con la música encima"
+  },
+  {
+   "id": 67,
+   "area": "Oídos",
+   "regla": "La voz siempre va 6 dB o más arriba de la música y los efectos",
+   "ok": true,
+   "detalle": "la más tapada es la frase 9 (7 dB)"
+  },
+  {
+   "id": 68,
+   "area": "Oídos",
+   "regla": "Todas las frases salen al mismo volumen",
+   "ok": true,
+   "detalle": "la más distinta es la frase 12 (+3.1 dB)"
   }
  ],
  "jefe": null,
@@ -250,7 +320,7 @@
  "notas_numeros": [],
  "notas_tomas": [],
  "motor_ia": null,
- "minutos_render": 1.2,
+ "minutos_render": 3.4,
  "bitacora": [
   {
    "etapa": "Guion",
@@ -293,10 +363,681 @@
    "supervisor": "Supervisor de montaje",
    "aprobado": true,
    "fallas": []
+  },
+  {
+   "etapa": "Ojos y oídos",
+   "supervisor": "Revisores del video terminado",
+   "aprobado": true,
+   "fallas": []
   }
  ],
  "avisos": [
   "Los precios son un ejemplo."
+ ],
+ "calificaciones": [
+  {
+   "revisor": "ojos",
+   "clave": "sin_destellos",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.0,
+   "unidad": "destellos",
+   "escena": null,
+   "segundo": null,
+   "detalle": "ninguno"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "sin_tirones",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.0,
+   "unidad": "% de cuadros",
+   "escena": null,
+   "segundo": null,
+   "detalle": "corre parejo"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "sin_congelar",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.0,
+   "unidad": "segundos",
+   "escena": null,
+   "segundo": null,
+   "detalle": "nunca se congela"
+  },
+  {
+   "revisor": "ojos",
+   "clave": "sin_brincos",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.0,
+   "unidad": "brincos",
+   "escena": null,
+   "segundo": null,
+   "detalle": "ninguno"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "volumen_final",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": -15.7,
+   "unidad": "LUFS",
+   "escena": null,
+   "segundo": null,
+   "detalle": "-15.7 LUFS; TikTok pide cerca de -16"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "sin_distorsion",
+   "nota": 9.3,
+   "pasa": true,
+   "valor": -0.9,
+   "unidad": "dB",
+   "escena": null,
+   "segundo": null,
+   "detalle": "el punto más fuerte llega a -0.9 dB"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "sin_tronidos",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.0,
+   "unidad": "tronidos",
+   "escena": null,
+   "segundo": null,
+   "detalle": "ninguno"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 1.0,
+   "unidad": "parecido con el guion",
+   "escena": "frase 1",
+   "segundo": 0.0,
+   "detalle": "se oye: ¡Jefa, compre una tele, casi regalada!"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 1.0,
+   "unidad": "parecido con el guion",
+   "escena": "frase 2",
+   "segundo": 4.19,
+   "detalle": "se oye: Ay que bonita mi amor. ¿Cuánto?"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 8.0,
+   "pasa": true,
+   "valor": 0.821,
+   "unidad": "parecido con el guion",
+   "escena": "frase 3",
+   "segundo": 7.09,
+   "detalle": "se oye: 100 pesitos por semana"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 1.0,
+   "unidad": "parecido con el guion",
+   "escena": "frase 4",
+   "segundo": 9.0,
+   "detalle": "se oye: ¿Cuántas semanas, mi cielo?"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 0.7,
+   "pasa": true,
+   "valor": 0.348,
+   "unidad": "parecido con el guion",
+   "escena": "frase 5",
+   "segundo": 12.66,
+   "detalle": "se oye: Este, 120."
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 8.3,
+   "pasa": true,
+   "valor": 0.842,
+   "unidad": "parecido con el guion",
+   "escena": "frase 6",
+   "segundo": 14.67,
+   "detalle": "se oye: ¿Son 12 mil y de contado?"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 6.2,
+   "pasa": true,
+   "valor": 0.706,
+   "unidad": "parecido con el guion",
+   "escena": "frase 7",
+   "segundo": 16.65,
+   "detalle": "se oye: ¡Tromil!"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 1.0,
+   "unidad": "parecido con el guion",
+   "escena": "frase 8",
+   "segundo": 18.63,
+   "detalle": "se oye: Entonces pagaste tres teles, ¿dónde están las otras dos?"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 1.0,
+   "unidad": "parecido con el guion",
+   "escena": "frase 9",
+   "segundo": 22.26,
+   "detalle": "se oye: ¿En casa del dueño?"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 1.0,
+   "unidad": "parecido con el guion",
+   "escena": "frase 10",
+   "segundo": 23.73,
+   "detalle": "se oye: ¿Pues que él te dé de cenar?"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.963,
+   "unidad": "parecido con el guion",
+   "escena": "frase 11",
+   "segundo": 25.18,
+   "detalle": "se oye: Y tú, mi hija, sigues pagando tu boda."
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 1.0,
+   "unidad": "parecido con el guion",
+   "escena": "frase 12",
+   "segundo": 30.19,
+   "detalle": "se oye: ¡Mamá, cállate!"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_entendible",
+   "nota": 9.6,
+   "pasa": true,
+   "valor": 0.927,
+   "unidad": "parecido con el guion",
+   "escena": "frase 13",
+   "segundo": 31.45,
+   "detalle": "se oye: Y ya está, te divorciaste."
+  },
+  {
+   "revisor": "oidos",
+   "clave": "voz_entendible",
+   "nota": 9.0,
+   "pasa": true,
+   "valor": 0.893,
+   "unidad": "parecido con el guion",
+   "escena": null,
+   "segundo": null,
+   "detalle": "todas las frases se entienden con la música encima"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 6.4,
+   "pasa": true,
+   "valor": 8.899,
+   "unidad": "dB",
+   "escena": "frase 1",
+   "segundo": 0.0,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 6.5,
+   "pasa": true,
+   "valor": 9.053,
+   "unidad": "dB",
+   "escena": "frase 2",
+   "segundo": 4.19,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 8.8,
+   "pasa": true,
+   "valor": 12.354,
+   "unidad": "dB",
+   "escena": "frase 3",
+   "segundo": 7.09,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 8.1,
+   "pasa": true,
+   "valor": 11.382,
+   "unidad": "dB",
+   "escena": "frase 4",
+   "segundo": 9.0,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 7.0,
+   "pasa": true,
+   "valor": 9.834,
+   "unidad": "dB",
+   "escena": "frase 5",
+   "segundo": 12.66,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 5.8,
+   "pasa": true,
+   "valor": 8.168,
+   "unidad": "dB",
+   "escena": "frase 6",
+   "segundo": 14.67,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 8.5,
+   "pasa": true,
+   "valor": 11.868,
+   "unidad": "dB",
+   "escena": "frase 7",
+   "segundo": 16.65,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 5.5,
+   "pasa": true,
+   "valor": 7.745,
+   "unidad": "dB",
+   "escena": "frase 8",
+   "segundo": 18.63,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 5.1,
+   "pasa": true,
+   "valor": 7.148,
+   "unidad": "dB",
+   "escena": "frase 9",
+   "segundo": 22.26,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 5.2,
+   "pasa": true,
+   "valor": 7.328,
+   "unidad": "dB",
+   "escena": "frase 10",
+   "segundo": 23.73,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 5.4,
+   "pasa": true,
+   "valor": 7.533,
+   "unidad": "dB",
+   "escena": "frase 11",
+   "segundo": 25.18,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 6.6,
+   "pasa": true,
+   "valor": 9.185,
+   "unidad": "dB",
+   "escena": "frase 12",
+   "segundo": 30.19,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_sobre_fondo",
+   "nota": 7.0,
+   "pasa": true,
+   "valor": 9.734,
+   "unidad": "dB",
+   "escena": "frase 13",
+   "segundo": 31.45,
+   "detalle": "la voz contra la música y los efectos"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "voz_sobre_fondo",
+   "nota": 5.1,
+   "pasa": true,
+   "valor": 7.148,
+   "unidad": "dB",
+   "escena": null,
+   "segundo": null,
+   "detalle": "la más tapada es la frase 9 (7 dB)"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.399,
+   "unidad": "dB",
+   "escena": "frase 1",
+   "segundo": 0.0,
+   "detalle": "+0.4 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": -0.518,
+   "unidad": "dB",
+   "escena": "frase 2",
+   "segundo": 4.19,
+   "detalle": "-0.5 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 9.0,
+   "pasa": true,
+   "valor": 1.804,
+   "unidad": "dB",
+   "escena": "frase 3",
+   "segundo": 7.09,
+   "detalle": "+1.8 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": -0.57,
+   "unidad": "dB",
+   "escena": "frase 4",
+   "segundo": 9.0,
+   "detalle": "-0.6 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": -0.113,
+   "unidad": "dB",
+   "escena": "frase 5",
+   "segundo": 12.66,
+   "detalle": "-0.1 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.077,
+   "unidad": "dB",
+   "escena": "frase 6",
+   "segundo": 14.67,
+   "detalle": "+0.1 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.979,
+   "unidad": "dB",
+   "escena": "frase 7",
+   "segundo": 16.65,
+   "detalle": "+1.0 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.0,
+   "unidad": "dB",
+   "escena": "frase 8",
+   "segundo": 18.63,
+   "detalle": "+0.0 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 9.0,
+   "pasa": true,
+   "valor": -1.83,
+   "unidad": "dB",
+   "escena": "frase 9",
+   "segundo": 22.26,
+   "detalle": "-1.8 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": -0.411,
+   "unidad": "dB",
+   "escena": "frase 10",
+   "segundo": 23.73,
+   "detalle": "-0.4 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": -0.907,
+   "unidad": "dB",
+   "escena": "frase 11",
+   "segundo": 25.18,
+   "detalle": "-0.9 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 7.3,
+   "pasa": true,
+   "valor": 3.131,
+   "unidad": "dB",
+   "escena": "frase 12",
+   "segundo": 30.19,
+   "detalle": "+3.1 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_volumen",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 0.648,
+   "unidad": "dB",
+   "escena": "frase 13",
+   "segundo": 31.45,
+   "detalle": "+0.6 dB contra las demás"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "volumen_parejo",
+   "nota": 7.3,
+   "pasa": true,
+   "valor": 3.131,
+   "unidad": "dB",
+   "escena": null,
+   "segundo": null,
+   "detalle": "la más distinta es la frase 12 (+3.1 dB)"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 2.7,
+   "pasa": true,
+   "valor": 3.186,
+   "unidad": "semitonos",
+   "escena": "frase 1",
+   "segundo": 0.0,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 8.993,
+   "unidad": "semitonos",
+   "escena": "frase 2",
+   "segundo": 4.19,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 5.2,
+   "pasa": true,
+   "valor": 5.194,
+   "unidad": "semitonos",
+   "escena": "frase 4",
+   "segundo": 9.0,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 4.9,
+   "pasa": true,
+   "valor": 4.947,
+   "unidad": "semitonos",
+   "escena": "frase 6",
+   "segundo": 14.67,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 7.6,
+   "pasa": true,
+   "valor": 7.116,
+   "unidad": "semitonos",
+   "escena": "frase 7",
+   "segundo": 16.65,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 6.8,
+   "pasa": true,
+   "valor": 6.47,
+   "unidad": "semitonos",
+   "escena": "frase 8",
+   "segundo": 18.63,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 13.517,
+   "unidad": "semitonos",
+   "escena": "frase 9",
+   "segundo": 22.26,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 2.5,
+   "pasa": true,
+   "valor": 3.036,
+   "unidad": "semitonos",
+   "escena": "frase 10",
+   "segundo": 23.73,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 10.0,
+   "pasa": true,
+   "valor": 10.161,
+   "unidad": "semitonos",
+   "escena": "frase 11",
+   "segundo": 25.18,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "frase_viva",
+   "nota": 3.5,
+   "pasa": true,
+   "valor": 3.775,
+   "unidad": "semitonos",
+   "escena": "frase 13",
+   "segundo": 31.45,
+   "detalle": "cuánto sube y baja el tono"
+  },
+  {
+   "revisor": "oidos",
+   "clave": "voz_viva",
+   "nota": 6.0,
+   "pasa": true,
+   "valor": 5.832,
+   "unidad": "semitonos",
+   "escena": null,
+   "segundo": null,
+   "detalle": "ninguna suena plana"
+  }
+ ],
+ "corregido": [
+  "bajó la música y los efectos en la frase 4, donde tapaban la voz"
  ],
  "ajustes": {
   "personaje": {
