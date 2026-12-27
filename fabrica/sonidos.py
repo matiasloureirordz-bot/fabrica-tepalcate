@@ -61,12 +61,17 @@ def callar(x, silencios, baja=0.08, sube=0.05):
     return x * puerta
 
 
-def ceder(x, frases, cuanto=0.55):
-    """Baja los efectos mientras alguien habla, para que no tapen lo que dice. `frases` son [desde, hasta] en segundos."""
+def bajar(x, tramos, suave=1 / 12):
+    """Multiplica `x` por un factor en cada tramo (desde, hasta, factor), entrando y saliendo poco a poco para que no se note."""
     puerta = np.ones(len(x))
-    for a, b in frases:
-        puerta[max(0, int((a - 0.04) * SR)):max(0, int((b + 0.1) * SR))] = cuanto     # entre palabra y palabra no vuelve a subir
-    k = SR // 12
+    for a, b, cuanto in tramos:
+        puerta[max(0, int(a * SR)):max(0, int(b * SR))] = cuanto
+    k = int(SR * suave)
     s = np.cumsum(np.pad(puerta, (k // 2 + 1, k - k // 2 - 1), mode="edge"))
     s = np.concatenate(([0.0], s))
     return x * ((s[k:] - s[:-k]) / k)[1:len(x) + 1]
+
+
+def ceder(x, frases, cuanto=0.55):
+    """Baja los efectos mientras alguien habla, para que no tapen lo que dice. `frases` son [desde, hasta] en segundos."""
+    return bajar(x, [(a - 0.04, b + 0.1, cuanto) for a, b in frases])     # entre palabra y palabra no vuelve a subir

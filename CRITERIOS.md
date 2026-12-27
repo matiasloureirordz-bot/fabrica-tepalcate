@@ -115,7 +115,14 @@ Para volver al estilo anterior, en `ajustes.yaml` cambia `formato: comedia` por 
 - En un guion, `"motor": "3d"` en una toma la deja en Blender, y `"motor": "ia"` le da prioridad.
 - Al publicar hay que marcar el video como hecho con IA (también lo pide la licencia de LTX).
 
-## 10. Cómo cambiar algo sin tocar código
+## 10. Ojos y oídos (reglas 66 a 75): revisan el video ya terminado
+- **Los oídos** escuchan el video completo: que cada frase se entienda con la música encima, que la voz vaya 6 dB o más arriba de lo demás, que todas las frases suenen parejas, que nada truene y que el volumen final sea el de TikTok.
+- **Los ojos** lo ven cuadro por cuadro: sin destellos, sin cuadros repetidos, sin congelarse y sin brincos que no sean cortes.
+- **Se corrige solo:** si algo tapa una voz o una frase sale más bajita, la fábrica vuelve a mezclar el sonido y se queda con la mejor versión. La imagen no se toca.
+- Las notas (0 a 10) salen en el informe y la fábrica las guarda para aprender. Si un revisor se descompone, el video sale igual y el informe lo dice.
+- **Los efectos** son grabaciones reales y gratis, en `sonidos/`. Para cambiar uno, pon otro archivo con el mismo nombre.
+
+## 11. Cómo cambiar algo sin tocar código
 | Quiero... | Cambio en `ajustes.yaml` |
 | --- | --- |
 | Cifras más grandes o más chicas | `cifras.tamano` |
@@ -124,7 +131,7 @@ Para volver al estilo anterior, en `ajustes.yaml` cambia `formato: comedia` por 
 | Quitar el barrido entre escenarios | `animacion.transiciones: false` |
 | Efectos de sonido más bajos | `efectos_de_sonido.volumen` |
 | Prueba rápida sin 3D | `imagen.estilo: 2d` |
-| Movimiento más fluido (tarda más) | `imagen.tres_d.cuadros_por_segundo: 15` |
+| Movimiento más fluido (tarda más) | `imagen.tres_d.cuadros_por_segundo: 30` |
 | Imagen más limpia (tarda más) | `imagen.tres_d.calidad` |
 | Tomas más largas o más cortas | `tomas.duracion_min` y `tomas.duracion_max` |
 | Más o menos tomas por video | `tomas.minimas` y `tomas.maximas` |
@@ -136,7 +143,7 @@ Para volver al estilo anterior, en `ajustes.yaml` cambia `formato: comedia` por 
 | Más o menos tomas con IA, o gastar menos | `motor_ia.tomas_max`, `motor_ia.gasto_max_video` y `motor_ia.gasto_max_mes` |
 | Apagar o cambiar una regla | `estandares.yaml` (`activo: false` o el `valor`) |
 
-## 11. Lo que cuesta
+## 12. Lo que cuesta
 - Todo es gratis. Un video en 3D tarda cerca de 50 minutos en dibujarse en la nube; la fábrica lo hace sola.
 - Las tomas con IA gastan del crédito gratis que Modal da cada mes (30 dólares): menos de 0.60 por video y con tope mensual. Nunca se cobra de más si en Modal el límite de gasto está en 0.
 - Si un supervisor rechaza algo, el informe del video dice qué regla falló y por qué.

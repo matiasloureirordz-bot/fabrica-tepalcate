@@ -55,3 +55,14 @@
 - {id: 63, area: Motor IA,   regla: "La IA no agrega letras, objetos ni gente",     clave: ia_sin_letras,      valor: true, activo: true}
 - {id: 64, area: Motor IA,   regla: "Cada clip de IA mide y dura lo que su toma",   clave: ia_medidas,         valor: true, activo: true}
 - {id: 65, area: Motor IA,   regla: "El gasto de IA no pasa del tope por video ni del mes", clave: ia_gasto,   valor: true, activo: true}
+# Ojos y oídos (27 dic 2026): miden el video ya terminado. Primero corrigen solos el sonido y luego califican. Los límites están en revisores.py
+- {id: 66, area: Oídos,      regla: "Se entiende cada frase con la música y los efectos encima", clave: voz_entendible, valor: true, activo: true}
+- {id: 67, area: Oídos,      regla: "La voz siempre va 6 dB o más arriba de la música y los efectos", clave: voz_sobre_fondo, valor: true, activo: true}
+- {id: 68, area: Oídos,      regla: "Todas las frases salen al mismo volumen",      clave: volumen_parejo,     valor: true, activo: true}
+- {id: 69, area: Oídos,      regla: "El volumen final es el que pide TikTok",       clave: volumen_final,      valor: true, activo: true}
+- {id: 70, area: Oídos,      regla: "El sonido no se rompe por fuerte",             clave: sin_distorsion,     valor: true, activo: true}
+- {id: 71, area: Oídos,      regla: "Sin tronidos en los cortes de sonido",         clave: sin_tronidos,       valor: true, activo: true}
+- {id: 72, area: Ojos,       regla: "La imagen corre pareja, sin cuadros repetidos", clave: sin_tirones,       valor: true, activo: true}
+- {id: 73, area: Ojos,       regla: "Sin destellos de un cuadro",                   clave: sin_destellos,      valor: true, activo: true}
+- {id: 74, area: Ojos,       regla: "Nada se queda congelado más de 1.2 segundos",  clave: sin_congelar,       valor: true, activo: true}
+- {id: 75, area: Ojos,       regla: "Ningún brinco de imagen que no sea un corte",  clave: sin_brincos,        valor: true, activo: true}

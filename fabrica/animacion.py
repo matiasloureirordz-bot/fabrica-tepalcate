@@ -1451,6 +1451,11 @@ def _ambiente_audio(tipo, n, rng):
     return grave * 0.6 + 0.08 * np.sin(2 * np.pi * 60 * t)  # cuarto en silencio (casa, oficina)
 
 
+def _correccion(plan, que):
+    """Lo que los revisores pidieron cambiar en el sonido: tramos (desde, hasta, factor). "baja" = música y efectos; "voz" = la voz."""
+    return (plan.get("correccion") or {}).get(que, [])
+
+
 def escribir_cama(plan, destino, ajustes):
     """Cama de sonido continua: música suave hecha por código + ambiente del escenario.
     Nunca hay silencio total; en la pausa dramática la música baja a la mitad."""
@@ -1487,7 +1492,7 @@ def escribir_cama(plan, destino, ajustes):
         if b > a:
             amb[a:b] += _ambiente_audio(e["escenario"], b - a, rng)[: b - a] * np.hanning(b - a) ** 0.05
     mezcla = musica * float(son.get("volumen_musica", 0.5)) + amb * float(son.get("volumen_ambiente", 0.05))
-    mezcla = np.clip(mezcla * 0.6, -1, 1)
+    mezcla = np.clip(sonidos.bajar(mezcla, _correccion(plan, "baja")) * 0.6, -1, 1)
     with wave.open(str(destino), "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((mezcla * 32767).astype(np.int16).tobytes())
@@ -1505,7 +1510,7 @@ def escribir_sfx(plan, destino, volumen=0.6):
         if b > a >= 0:
             pista[a:b] += s[:b - a] * vol
     pista = sonidos.ceder(pista, [(p[0], p[1]) for e in plan["escenas"] for p in e.get("palabras", [])])
-    pista = np.clip(pista * volumen * 0.5, -1, 1)
+    pista = np.clip(sonidos.bajar(pista, _correccion(plan, "baja")) * volumen * 0.5, -1, 1)
     with wave.open(str(destino), "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((pista * 32767).astype(np.int16).tobytes())
@@ -1533,33 +1538,43 @@ def _barrido(plan, n):
     return 0
 
 
+def ritmo_3d(fps3d):
+    """Cuadros por segundo del video terminado. Con 24 en 3D sale a 24: a 30 habría que repetir uno de cada cuatro y se vería a tirones."""
+    return fps3d if fps3d >= 24 else FPS
+
+
 def cuadros_3d(plan, carpeta_cuadros, fps3d):
     """Lee los cuadros que dibujó Blender, los sube a 1080x1920 y les pone el barrido entre escenarios."""
-    total = round(plan["total"] * FPS)
+    fps = ritmo_3d(fps3d)
+    total = round(plan["total"] * fps)
     n3 = round(plan["total"] * fps3d)
     ultimo, im = -1, None
     for n in range(total):
-        k = min(n3 - 1, int(n / FPS * fps3d + 1e-6))
+        k = min(n3 - 1, int(n / fps * fps3d + 1e-6))
         if k != ultimo:
             im = Image.open(Path(carpeta_cuadros) / f"{k:05d}.png").convert("RGB").resize((AN, AL), Image.LANCZOS)
             ultimo = k
-        dx = _barrido(plan, n) if plan["ajustes"].get("transiciones", True) else 0
+        dx = _barrido(plan, n * FPS / fps) if plan["ajustes"].get("transiciones", True) else 0
         if dx:
             yield ImageChops.offset(im, dx, 0).resize((AN // 14, AL), Image.BILINEAR).resize((AN, AL), Image.BILINEAR).tobytes()
         else:
             yield im.tobytes()
 
 
-def filmar(plan, voz, ass, ajustes, destino, carpeta, cuadros=None, graficos=None):
-    """Entrega los cuadros a ffmpeg junto con voz, efectos, música y subtítulos.
-    Sin "cuadros" dibuja el video 2D; con "cuadros" usa los que ya dibujó el motor 3D."""
+def volumenes(tramos):
+    """Filtro de ffmpeg que sube o baja el volumen en cada tramo (desde, hasta, factor)."""
+    return ",".join(f"volume={f}:enable='between(t,{a:.3f},{b:.3f})'" for a, b, f in tramos)
+
+
+def _banda(plan, voz, ajustes, carpeta):
+    """Las pistas de sonido (voz, efectos, música), escritas en `carpeta`. Regresa (entradas para ffmpeg, filtros); el resultado queda en [a]."""
     carpeta = Path(carpeta)
-    total = round(plan["total"] * FPS)
     fx = ajustes.get("efectos_de_sonido", {})
-    entradas = ["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{AN}x{AL}", "-r", str(FPS), "-i", "-", "-i", str(voz)]
-    pistas = ["[1:a]"]
-    filtro = [f"[0:v]ass={ass}:fontsdir={RAIZ / 'fuentes'}[v]"]
+    entradas, pistas, filtro = ["-i", str(voz)], ["[1:a]"], []
     n = 2
+    if _correccion(plan, "voz"):
+        filtro.append(f"[1:a]{volumenes(_correccion(plan, 'voz'))}[voz]")
+        pistas = ["[voz]"]
     if fx.get("activos", True) and plan["sfx"]:
         entradas += ["-i", str(escribir_sfx(plan, carpeta / "efectos.wav", float(fx.get("volumen", 0.6))))]
         pistas.append(f"[{n}:a]"); n += 1
@@ -1572,13 +1587,36 @@ def filmar(plan, voz, ass, ajustes, destino, carpeta, cuadros=None, graficos=Non
         entradas += ["-stream_loop", "-1", "-i", str(musica)]
         filtro.append(f"[{n}:a]volume={float(m['volumen'])}[mus]")
         pistas.append("[mus]"); n += 1
-    if graficos:                                             # video transparente encima de la imagen y debajo del subtítulo
-        entradas += ["-i", str(graficos)]
-        filtro[0] = f"[0:v][{n}:v]overlay=eof_action=pass:format=auto[g];[g]ass={ass}:fontsdir={RAIZ / 'fuentes'}[v]"
-        n += 1
     filtro.append(f"{''.join(pistas)}amix=inputs={len(pistas)}:duration=first:normalize=0,volume=3dB,alimiter=limit=0.84:level=false[a]")
+    return entradas, filtro
+
+
+AUDIO = ["-c:a", "aac", "-b:a", "160k"]
+
+
+def remezclar(plan, voz, ajustes, video, destino, carpeta):
+    """Vuelve a hacer solo el sonido de un video terminado; la imagen se copia tal cual."""
+    entradas, filtro = _banda(plan, voz, ajustes, carpeta)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(video), *entradas, "-filter_complex", ";".join(filtro), "-map", "0:v", "-map", "[a]",
+                    "-c:v", "copy", *AUDIO, "-t", f"{plan['total']:.3f}", "-movflags", "+faststart", str(destino)], check=True)
+    return destino
+
+
+def filmar(plan, voz, ass, ajustes, destino, carpeta, cuadros=None, graficos=None, fps=FPS):
+    """Entrega los cuadros a ffmpeg junto con voz, efectos, música y subtítulos.
+    Sin "cuadros" dibuja el video 2D; con "cuadros" usa los que ya dibujó el motor 3D, a `fps` cuadros por segundo."""
+    carpeta = Path(carpeta)
+    total = round(plan["total"] * FPS)
+    sonido, filtro = _banda(plan, voz, ajustes, carpeta)
+    entradas = ["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{AN}x{AL}", "-r", str(fps), "-i", "-", *sonido]
+    imagen = f"[0:v]ass={ass}:fontsdir={RAIZ / 'fuentes'}[v]"
+    if graficos:                                             # video transparente encima de la imagen y debajo del subtítulo
+        n = 1 + sonido.count("-i")
+        entradas += ["-i", str(graficos)]
+        imagen = f"[0:v][{n}:v]overlay=eof_action=pass:format=auto[g];[g]ass={ass}:fontsdir={RAIZ / 'fuentes'}[v]"
+    filtro.insert(0, imagen)
     cmd = ["ffmpeg", "-y", "-v", "error", *entradas, "-filter_complex", ";".join(filtro), "-map", "[v]", "-map", "[a]",
-           "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", *AUDIO,
            "-t", f"{plan['total']:.3f}", "-movflags", "+faststart", str(destino)]
     err = open(carpeta / "ffmpeg.log", "w+")
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=err)
