@@ -481,7 +481,8 @@ def mover_cochi(C, e, tl, t, prev_lugar):
         C[f"pupila{sx}"].scale = (gr, 0.05, gr)
         C[f"brillo{sx}"].location = (ex + mx / 300 + 0.035, -1.03, 1.29 - my / 260 - 0.05 * cerrado)
         C[f"brillo{sx}"].hide_render = cerrado > 0.9
-        C[f"pupila{sx}"].hide_render = cerrado > 0.9
+        for q in (C[f"pupila{sx}"], *C[f"pupila{sx}"].children):
+            q.hide_render = cerrado > 0.9
         C[f"parpado{sx}"].location = (ex, -0.875, 1.27 + 0.34 * (1 - cerrado))
         C[f"parpado{sx}"].hide_render = cerrado < 0.05
         for q in C[f"arco{sx}"]:
@@ -547,6 +548,7 @@ def mover_cochi(C, e, tl, t, prev_lugar):
     espejo = x > 0.4 and br in ("senalar_arriba", "senalar_abajo", "calculadora", "pensar", "pagar")
     if espejo:
         mi, md = Vector((-md.x, md.y, md.z)), Vector((-mi.x, mi.y, mi.z))
+    doblez = {}
     for n, sx, mano in (("i", -1, mi), ("d", 1, md)):
         hx, hy, hz = C.get("hombro", (1.02, -0.3, 0.86))
         hombro = Vector((sx * hx, hy, hz))
@@ -555,6 +557,9 @@ def mover_cochi(C, e, tl, t, prev_lugar):
         tubo(C[f"brazo2{n}"], codo, mano)
         C[f"codo{n}"].location = codo
         C[f"mano{n}"].location = mano
+        doblez[n] = (hombro, codo, mano)
+    if "mallas" in C:                              # un solo cuerpo: la malla se dobla justo antes de la foto
+        C.update(brazos=doblez, expr=expr, sucio=True)
     mano_activa = mi if espejo else md
     return dict(x=x, y=y, z=z, giro=giro, E=E, manos=(mi, md), espejo=espejo, mano=r.matrix_basis @ mano_activa if False else Vector((x, y, z)) + Vector((mano_activa.x * E, mano_activa.y * E, mano_activa.z * E)))
 
@@ -2427,6 +2432,7 @@ def fotografiar(M, t, fps, destino):
         poner(M, t)
     sc.render.use_motion_blur, sc.render.motion_blur_shutter = viaja, 0.5
     sc.render.filepath = str(destino)
+    pugberto.peinar()
     bpy.ops.render.render(write_still=True)
     if viaja:
         cam.animation_data_clear()
