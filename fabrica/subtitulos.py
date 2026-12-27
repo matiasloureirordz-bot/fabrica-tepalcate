@@ -62,7 +62,7 @@ def lineas(linea, escenas=None, max_palabras=3, pausa=0.3):
                         if c:
                             clave, color = j, c
                             break
-                fin = sig if sig is not None else esc["fin"]
+                fin = sig if sig is not None else esc["fin"] - 0.06      # se quita antes de que hable el otro
                 out.append({"inicio": grupo[0]["inicio"], "fin": max(fin, grupo[0]["inicio"] + 0.08), "palabras": txts,
                             "clave": clave, "color": color, "escena": i})
                 grupo = []

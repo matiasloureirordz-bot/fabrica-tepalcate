@@ -864,6 +864,27 @@ def _lugares(gente, escritorio):
     return {"mama": (-0.55, 1.2, 0.12), "abuela": (0.85, -1.3, -0.38)}
 
 
+def platos(plan):
+    """Apunta qué tomas comparten la misma puesta en escena: ahí todos se quedan en su lugar y, en vez de cortar,
+    la cámara viaja de uno a otro. "plato" = quiénes están en la sala; "fluida" = se llega viajando desde la toma anterior."""
+    antes, gente = None, []
+    for tk in plan.get("tomas") or []:
+        e = plan["escenas"][tk["escena"]]
+        tk.pop("plato", None), tk.pop("fluida", None)
+        if e["escenario"] != "casa" or e.get("invitado") not in BARROS or not es_suya(tk, e):
+            antes = None
+            continue
+        for q in ["tepalcate", e["invitado"]] + list(tk.get("reparto") or ()) + [tk["cosa"]] * (tk["cosa"] in BARROS):
+            if q not in gente:
+                gente.append(q)
+        if tk.get("teles") or tk["cosa"] in COSAS:
+            antes = None
+            continue
+        tk["plato"] = list(gente)
+        tk["fluida"] = antes == gente and not tk.get("entra")
+        antes = list(gente)
+
+
 def _polvo(K, x, y, u):
     """Polvito que levanta algo pesado al caer. `u` va de 0 a 1."""
     for k, o in enumerate(K["polvo"]):
@@ -877,10 +898,12 @@ def _polvo(K, x, y, u):
 def _elenco(M, e, tk, tl, tlt, t):
     K, plano = M["K"], tk["plano"]
     solo = tk["cosa"] in ("cochi", "ojos") and not tk.get("reparto")
-    gente = list(tk.get("reparto") or (["tepalcate"] if solo else ["tepalcate", tk["cosa"]]))
+    gente = list(tk.get("plato") or tk.get("reparto") or (["tepalcate"] if solo else ["tepalcate", tk["cosa"]]))
+    solo = solo and len(gente) == 1
+    salen = ["tepalcate"] if tk.get("plato") and tk["cosa"] in ("cochi", "ojos") and not tk.get("reparto") else gente      # a quién encuadra la cámara
     mesa = e["escenario"] == "cobranza" and "mama" in gente
     sitios = _lugares(gente, mesa) if not solo else {"tepalcate": (0, -0.4, 0)}
-    foco = e.get("habla") if e.get("habla") in gente else gente[0]
+    foco = e.get("habla") if e.get("habla") in salen else salen[0]
     arriba = max(gente, key=lambda q: sitios[q][1]) if not mesa and len(gente) > 1 else None      # quien va atrás, subido en el banquito
     golpe, n = 0.0, len(gente)
     for q in gente:
@@ -916,10 +939,10 @@ def _elenco(M, e, tk, tl, tlt, t):
         K["escritorio"].location = (x, y - 1.05, z)
         K["escritorio"].rotation_euler = (0, 0, giro * 0.5)
         K["escritorio"].scale = (0.92,) * 3
-    puntos = [Vector((sitios[q][0], sitios[q][1], 0.85 + (0.62 if mesa and q == "mama" else ALTO_BANCO * 0.8 if q == arriba else 0))) for q in gente]
+    puntos = [Vector((sitios[q][0], sitios[q][1], 0.85 + (0.62 if mesa and q == "mama" else ALTO_BANCO * 0.8 if q == arriba else 0))) for q in salen]
     centro = sum(puntos, Vector()) / len(puntos)
     llegando = tk.get("entra") if tlt < 0.8 else None    # quien va entrando todavía no cuenta para el encuadre
-    K["vista"] = {"modo": "elenco", "cuerpos": [K["gente"][q]["raiz"] for q in gente if q != llegando], "textos": [], "tocs": []}
+    K["vista"] = {"modo": "elenco", "cuerpos": [K["gente"][q]["raiz"] for q in salen if q != llegando], "textos": [], "tocs": []}
     if tk.get("gag") == "polilla":
         _vuela(K, tl - e["t_gag"])
     # cámara
@@ -980,12 +1003,30 @@ def _cara(M, e, tk, tl, tlt, t):
     K, plano = M["K"], tk["plano"]
     quien = tk["cosa"] if tk["cosa"] in BARROS else "tepalcate"
     lado = 1 if tk["n"] % 2 else -1
-    _actuar(M, e, dict(tk, poses=None, caras=tk.get("caras") if quien in (tk.get("caras") or {}) else {quien: tk.get("emocion")}), quien, t, tl, (0.0, -0.4, 0.1 * lado),
+    sitio, plato, sube = (0.0, -0.4, 0.1 * lado), tk.get("plato") or [quien], 0.0
+    if len(plato) > 1:                                 # los demás siguen en su lugar: la cámara solo se acerca
+        sitios = _lugares(plato, False)
+        sitio, arriba = sitios[quien], max(plato, key=lambda q: sitios[q][1])
+        x, y, giro = sitios[arriba]
+        K["banco"].location, K["banco"].rotation_euler = (x, y, 0), (0, 0, giro)
+        sube = ALTO_BANCO if quien == arriba else 0.0
+        for q in plato:
+            if q != quien:
+                x, y, giro = sitios[q]
+                _actuar(M, dict(e, gag=None), dict(tk, poses=None, caras=tk.get("caras") if q in (tk.get("caras") or {}) else {q: "desconfiado"}), q, t, tl, (x, y, giro),
+                        sube=ALTO_BANCO if q == arriba else 0.0, mira=(26 * (1 if sitio[0] > x else -1), -14 if quien == arriba else 14 if q == arriba else 0))
+    _actuar(M, e, dict(tk, poses=None, caras=tk.get("caras") if quien in (tk.get("caras") or {}) else {quien: tk.get("emocion")}), quien, t, tl, sitio, sube=sube,
             brazos="mostrar_baston" if quien == "abuela" else "abajo", brazos_prev="mostrar_baston" if quien == "abuela" else "abajo", mira=(0, 0))
     r = K["gente"][quien]["raiz"]
-    F = r.location + Vector((0, -0.8, 0.86 - r.location.z * 0.5))
+    brinco = r.location.z - sube
+    F = r.location + Vector((0, -0.8, 0.86 - brinco * 0.5))
     cerca = {"primer_plano": 4.5, "detalle": 3.9}.get(plano, 4.2) * (0.92 if tk["cosa"] == "ojos" else 1)
     pos = F + Vector((lado * 0.55, -cerca, 0.22 if plano == "primer_plano" else -0.12))
+    if len(plato) > 1:
+        a = 0.0 if quien == arriba else 0.06 if sitio[0] < 0 else -0.06      # del lado en que los demás no salen a la mitad
+        pos = F + Vector((math.sin(a) * cerca, -math.cos(a) * cerca, 0.22 if plano == "primer_plano" else 0.0))
+        if len(plato) > 2 and quien == arriba:          # por encima de los dos de enfrente
+            pos = F + Vector((0, -4.1, 1.45))
     K["vista"] = {"modo": "cara", "cuerpos": [r], "textos": [], "tocs": []}
     _camara(M, tk, tlt, tl, F, pos, 50, 2.8, F, 0.0)
     _luz(K, "contra", (lado * 2.2, 1.6, 3.2), 170)
@@ -1129,7 +1170,7 @@ def _torre(M, e, tk, tl, tlt, t):
     if solo and "banco" in K:
         K["banco"].location, K["banco"].rotation_euler = (tx, ty, 0), (0, 0, -0.12)
     yo = dict(tk, poses=tk.get("poses") or {"tepalcate": "mostrar" if solo else "arriba"})
-    _actuar(M, e, yo, "tepalcate", t, tl, (-1.15, -1.0, 0.25), mira=(0, 0) if solo else (22, -26), talla=0.95 if solo else 0.86)
+    _actuar(M, e, yo, "tepalcate", t, tl, (-1.15 if solo else -1.45, -1.0, 0.25), mira=(0, 0) if solo else (22, -26), talla=0.95 if solo else 0.86)
     r = K["gente"]["tepalcate"]["raiz"]
     K["vista"] = {"modo": "elenco" if solo else "cosa", "cuerpos": [r], "textos": [], "tocs": [], "caras": []}
     tgt = Vector((-0.2, -0.3, 1.25)) if solo else Vector((0.05, -0.2, 1.75))
@@ -1151,7 +1192,7 @@ def _camara(M, tk, tlt, tl, tgt, pos, lens, fst, foco, golpe, suave_=1.0):
         f *= T.lerp(0.95, 1.07, T.suave(k)) if suave_ >= 1 else T.lerp(1 - 0.05 * suave_, 1 + 0.05 * suave_, T.suave(k))
     elif mov == "telenovela":                          # tan, tan, TAAAN
         u = tlt - tk.get("gag_desde", 0.0)
-        f *= 1.55 if u < 0.38 else 1.25 if u < 0.76 else 1.0 - 0.04 * T.clamp((u - 0.76) / 0.5)
+        f *= T.lerp(T.lerp(1.55, 1.25, T.suave((u - 0.3) / 0.12)), 1.0 - 0.04 * T.clamp((u - 0.76) / 0.5), T.suave((u - 0.68) / 0.12))
     # la cámara nunca está muerta: se desliza un poco alrededor de lo que ve
     giro = Matrix.Rotation(math.radians(3.2 * suave_) * (k - 0.5) * (1 if tk["n"] % 2 else -1), 3, "Z")
     pos = tgt + giro @ d * f
@@ -1186,11 +1227,12 @@ def poner(M, e, tk, tl, tlt, t):
         _cara(M, e, tk, tl, tlt, t)
     else:
         _elenco(M, e, tk, tl, tlt, t)
-    corre = M["aj"].get(tk["n"], {}).get("letrero", (0.0, 0.0)) if K["vista"]["modo"] == "elenco" and not K["vista"]["tocs"] and not (tk.get("cae") and tlt < 0.36) else None
+    corre = M["aj"].get(tk["n"], {}).get("letrero", (0.0, 0.0)) if not tk.get("plato") and K["vista"]["modo"] == "elenco" and not K["vista"]["tocs"] and not (tk.get("cae") and tlt < 0.36) else None
     T.poner_letrero(M["U"], e, t, corre)
     quieto = dict(e, objeto=None, brazos="abajo", calendario=None)
     if K["vista"].get("ver"):                          # la cuenta ya trae el total: la cifra sale hasta la siguiente toma
         quieto.update(cifra=None, cuenta=None, contador=None)
+    M["quieto"] = (quieto, tl, t)
     T.poner_objetos(M["U"], M["C"], quieto, tl, t, dict(x=0, y=0, z=0, E=0.82, giro=0, mano=Vector()), M["plan"], M["cam"])
     if M.get("H"):
         T.poner_hormigas(M["H"], dict(e, hormigas=None), tl, t, dict(x=0, y=0, z=0, E=0.82))

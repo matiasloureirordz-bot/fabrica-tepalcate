@@ -98,6 +98,10 @@ Desde el 25 de diciembre el video diario es un **sketch**: Tepalcate platica con
 y una sola idea de dinero dicha como chiste, y se corta en el remate: sin ticket, sin firma y sin moraleja. Las medidas están en `ajustes.yaml`, en `corta`.
 Para volver a los largos: `guion.corta: false`.
 
+**Transiciones (desde el 26 de diciembre):** en los videos cortos nadie brinca de lugar. Si dos tomas comparten la sala, la cámara viaja de un personaje al otro en medio
+segundo, con barrido de verdad. Si una toma enseña otra cosa (la tarjeta, la chancla, las teles), el corte cae a media carrera de la cámara. Los tiempos son
+`ANTES` y `DESPUES`, en `fabrica/tresd.py`. El subtítulo de quien habló se quita antes de que hable el otro.
+
 Los guiones guardados en `guiones/pendientes/` salen primero, uno por día. Cuando se acaban, la fábrica escribe uno nuevo.
 
 Para volver al estilo anterior, en `ajustes.yaml` cambia `formato: comedia` por `formato: abonos`.
