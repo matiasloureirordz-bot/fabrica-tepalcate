@@ -425,7 +425,7 @@ def mover_cochi(C, e, tl, t, prev_lugar):
         if expr == "enojo":
             z += abs(math.sin(u * math.pi * 3.2)) * 0.2
         elif expr == "susto":
-            x += 0.035 * math.sin(u * 80)
+            x += 0.03 * math.sin(u * 30) * max(0.35, 1 - u)      # tiembla, pero sin parpadear de un cuadro a otro
         elif expr == "risa":
             z += abs(math.sin(u * math.pi * 4.5)) * 0.12
             giro += 0.08 * math.sin(u * 9)
@@ -1049,12 +1049,12 @@ def poner_objetos(U, C, e, tl, t, c, plan, cam):
         fin = tl >= b
         s = rebote(tl / 0.22) * (1 + 0.18 * clamp(1 - (tl - b) / 0.22) * fin)
         _cartel(U, fmt(v), tomas_mod.color_cifra(e, fin), zona, s, fmt(float(cfg.get("hasta", 0))))
-    elif e.get("cuenta"):
+    elif e.get("cuenta") and tl >= e["t_cuenta"][0]:     # la tabla sale ya con números, nunca vacía
         a, b = e["t_cuenta"]
         txt = e["cuenta"]
-        n = int(len(txt) * clamp((tl - a) / (b - a)))
+        n = max(1, int(len(txt) * clamp((tl - a) / (b - a))))
         fin = tl >= b
-        s = rebote(tl / 0.22) * (1 + 0.12 * clamp(1 - (tl - b) / 0.22) * fin)
+        s = rebote((tl - a) / 0.22 + 0.2) * (1 + 0.12 * clamp(1 - (tl - b) / 0.22) * fin)
         _cartel(U, txt[:n] or " ", fin, zona, s, txt, True)
     elif e.get("cifra") and tl >= e.get("t_cartel", 0.3):
         _cartel(U, e["cifra"], tomas_mod.color_cifra(e), zona, rebote((tl - e.get("t_cartel", 0.3)) / 0.24))
@@ -2230,6 +2230,8 @@ def construir(plan, carpeta):
     quienes = {e["invitado"] for e in plan["escenas"] if e.get("invitado")}
     quienes |= {x["cosa"] for x in plan.get("tomas", []) if x["cosa"] in ("vendedor", "cobrador", "tia", "vecino")}
     M["K"] = sketch3d.construir(plan, carpeta, M) if sketch3d.toca(plan) else None      # la familia de barro
+    if M["K"] and plan.get("corta"):
+        sketch3d.platos(plan)
     quienes -= set(sketch3d.BARROS)
     M["I"] = {t: hacer_invitado(t) for t in sorted(quienes)}
     M["U"] = hacer_utileria(plan, carpeta)
@@ -2303,7 +2305,108 @@ def usar_gpu(sc):
     return False
 
 
+# ------------------------------------------------------------------ transiciones
+ANTES, DESPUES = 0.17, 0.33                   # segundos que la cámara usa para pasar de una toma a la otra
+
+
+def _piezas(M):
+    """Todo lo que se mueve cuando la cámara viaja de una toma a otra: los de la sala, sus cosas y las luces."""
+    if "piezas" not in M:
+        raices = [M["C"]["raiz"]] + [o for o in M["K"]["raices"] if o is not None]
+        M["piezas"] = list({o.name: o for r in raices for o in (r, *r.children_recursive)}.values())
+        M["focos_k"] = [o for o in bpy.data.objects if o.type == "LIGHT" and o.data in (M["K"]["contra"], M["K"]["cara"])]
+    return M["piezas"]
+
+
+def _retrato(M):
+    cam = M["cam"]
+    return ([o.matrix_basis.copy() for o in _piezas(M)], [(o.location.copy(), o.data.energy) for o in M["focos_k"]],
+            (cam.location.copy(), cam.rotation_euler.to_quaternion(), cam.data.lens, cam.data.shift_y, cam.data.dof.focus_distance, cam.data.dof.aperture_fstop))
+
+
+def _mezclar(M, a, b, u):
+    """Deja la escena entre dos retratos: u = 0 es el primero y u = 1 el segundo."""
+    for o, x, y in zip(_piezas(M), a[0], b[0]):
+        if x == y or (x.translation.z < -30) != (y.translation.z < -30):      # lo que solo está en una toma, se queda como en la que manda
+            continue
+        (p, q, r), (p2, q2, r2) = x.decompose(), y.decompose()
+        o.matrix_basis = Matrix.LocRotScale(p.lerp(p2, u), q.slerp(q2, u), r.lerp(r2, u))
+    for o, (p, w), (p2, w2) in zip(M["focos_k"], a[1], b[1]):
+        if p.z > -30 and p2.z > -30:
+            o.location, o.data.energy = p.lerp(p2, u), lerp(w, w2, u)
+    cam, (p, q, *x), (p2, q2, *y) = M["cam"], a[2], b[2]
+    cam.location, cam.rotation_euler = p.lerp(p2, u), q.slerp(q2, u).to_euler()
+    cam.data.lens, cam.data.shift_y, cam.data.dof.focus_distance, cam.data.dof.aperture_fstop = (lerp(i, j, u) for i, j in zip(x, y))
+
+
+def cambio_en(plan, t):
+    """El cambio de toma que está pasando en este instante: (toma que se va, toma que llega) o None."""
+    if not plan.get("corta"):
+        return None
+    ts = plan.get("tomas") or []
+    return next(((a, b) for a, b in zip(ts, ts[1:]) if b["ini"] - ANTES < t < b["ini"] + DESPUES), None)
+
+
 def poner(M, t):
+    """Un instante del video. En los videos cortos las tomas no brincan: si comparten la sala, la cámara viaja de una
+    a otra; si no, el corte cae a media carrera de la cámara, que termina de llegar en la toma siguiente."""
+    c = cambio_en(M["plan"], t)
+    if not c:
+        return _poner(M, t)
+    corte = c[1]["ini"]
+    # suave de punta a punta, y a la mitad del viaje justo en el corte
+    u = 0.5 * clamp((t - corte + ANTES) / ANTES) ** 2 if t < corte else 1 - 0.5 * (1 - clamp((t - corte) / DESPUES)) ** 2
+    va, viene = min(t, corte - 1e-3), max(t, corte + 1e-3)
+    if not c[1].get("fluida"):
+        _poner(M, t)
+        cam = M["cam"]
+        d = cam.data.dof.focus_distance
+        paso = 0.24 * d * u if t < corte else -0.24 * d * (1 - u)
+        cam.location += cam.rotation_euler.to_matrix() @ Vector((0, 0, -1)) * paso
+        cam.data.dof.focus_distance = max(0.3, d - paso)
+        return None
+    otra, manda = (viene, va) if t < corte else (va, viene)      # al final se pone la que manda: suyos son letras, bocas y gags
+    _poner(M, otra)
+    a = _retrato(M)
+    _poner(M, manda)
+    b = _retrato(M)
+    _mezclar(M, *((b, a) if t < corte else (a, b)), u)
+    quieto, tl, tt = M["quieto"]
+    poner_objetos(M["U"], M["C"], quieto, tl, tt, dict(x=0, y=0, z=0, E=0.82, giro=0, mano=Vector()), M["plan"], M["cam"])
+
+
+def fotografiar(M, t, fps, destino):
+    """Dibuja un cuadro. Mientras la cámara viaja, sale barrido como en una cámara de verdad."""
+    sc, cam = bpy.context.scene, M["cam"]
+    viaja = cambio_en(M["plan"], t) is not None
+    if viaja:
+        lados = []
+        for k in (-1, 1):
+            corte = cambio_en(M["plan"], t)[1]
+            tt = max(0.0, t + 0.25 * k / fps)
+            if not corte.get("fluida") and (tt < corte["ini"]) != (t < corte["ini"]):      # del otro lado del corte ya es otra toma
+                tt = t
+            poner(M, tt)
+            lados.append((k, cam.location.copy(), cam.rotation_euler.copy(), cam.data.lens))
+        poner(M, t)
+        antes = cam.rotation_euler.copy()
+        for k, p, r, lente in lados:
+            r.make_compatible(antes)
+            cam.location, cam.rotation_euler, cam.data.lens = p, r, lente
+            for quien, que in ((cam, "location"), (cam, "rotation_euler"), (cam.data, "lens")):
+                quien.keyframe_insert(que, frame=10 + 0.25 * k)
+        sc.frame_set(10)
+    else:
+        poner(M, t)
+    sc.render.use_motion_blur, sc.render.motion_blur_shutter = viaja, 0.5
+    sc.render.filepath = str(destino)
+    bpy.ops.render.render(write_still=True)
+    if viaja:
+        cam.animation_data_clear()
+        cam.data.animation_data_clear()
+
+
+def _poner(M, t):
     plan = M["plan"]
     esc = plan["escenas"]
     i = next((k for k, e in enumerate(esc) if t < e["fin"] - 1e-6), len(esc) - 1)
@@ -2515,13 +2618,13 @@ def ensayar(M):
         def ver():
             r = []
             for t in tiempos:
-                poner(M, t)
+                _poner(M, t)
                 r.append(_cajas_ahora(M, tk))
             return r
 
         abierto = tk["plano"] in ("medio", "general", "desde_arriba", "al_ras")
         if M["K"]:
-            poner(M, tiempos[0])
+            _poner(M, tiempos[0])
             if M["K"]["vista"]:                         # en el sketch manda la puesta: cara de alguien, varios de cuerpo entero o una cosa
                 cara, abierto = M["K"]["vista"]["modo"] == "cara", M["K"]["vista"]["modo"] == "elenco"
 
@@ -2600,6 +2703,9 @@ def cuadros_de(plan, tk):
     fps = int(plan.get("tresd", {}).get("fps", 12))
     total = round(plan["total"] * fps)
     suyos = [n for n in range(max(0, int(tk["ini"] * fps) - 2), min(total, int(tk["fin"] * fps) + 3)) if (toma_en(plan, n / fps)[0] or {}).get("n") == tk["n"]]
+    if plan.get("corta"):                     # el viaje de la cámara entre tomas siempre lo dibuja Blender: la IA solo hace lo de en medio
+        quietos = [n for n in suyos if cambio_en(plan, n / fps) is None]
+        suyos = quietos if len(quietos) > 1 else suyos
     return suyos[0], suyos[-1]
 
 
@@ -2618,9 +2724,7 @@ def dibujar_claves(plan, carpeta, escoger):
         for cual, n in (("primera", a), ("ultima", b)):
             foto = carpeta / f"toma-{tk['n']:02d}-{cual}.png"
             if not foto.exists():
-                poner(M, n / fps)
-                sc.render.filepath = str(foto)
-                bpy.ops.render.render(write_still=True)
+                fotografiar(M, n / fps, fps, foto)
             fotos.append(foto.name)
         out.append({"n": tk["n"], "cuadros": [a, b], "fotos": fotos})
         print(f"[3D] fotos de la toma {tk['n'] + 1}: cuadros {a} y {b}", flush=True)
@@ -2657,9 +2761,7 @@ def main():
     sc = bpy.context.scene
     t0 = time.time()
     for k, n in enumerate(pendientes):
-        poner(M, n / fps)
-        sc.render.filepath = str(carpeta / f"{n:05d}.png")
-        bpy.ops.render.render(write_still=True)
+        fotografiar(M, n / fps, fps, carpeta / f"{n:05d}.png")
         if k % 15 == 0 or len(pendientes) < 15:
             print(f"[3D] cuadro {n} de {total} ({(time.time() - t0) / (k + 1):.1f} s por cuadro)", flush=True)
 
