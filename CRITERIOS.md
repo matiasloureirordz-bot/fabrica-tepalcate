@@ -99,7 +99,7 @@ y una sola idea de dinero dicha como chiste, y se corta en el remate: sin ticket
 Para volver a los largos: `guion.corta: false`.
 
 **Transiciones (desde el 26 de diciembre):** en los videos cortos nadie brinca de lugar. Si dos tomas comparten la sala, la cámara viaja de un personaje al otro en medio
-segundo, con barrido de verdad. Si una toma enseña otra cosa (la tarjeta, la chancla, las teles), el corte cae a media carrera de la cámara. Los tiempos son
+segundo, con barrido de verdad. La cosa de la que hablan (la tarjeta, el celular, el colchón) se queda en la sala con ellos y la cámara se acerca a verla. Si una toma necesita otro lugar (la chancla, las teles), el corte cae a media carrera de la cámara. Quien llega, llega una sola vez. Los tiempos son
 `ANTES` y `DESPUES`, en `fabrica/tresd.py`. El subtítulo de quien habló se quita antes de que hable el otro.
 
 Los guiones guardados en `guiones/pendientes/` salen primero, uno por día. Cuando se acaban, la fábrica escribe uno nuevo.

@@ -414,6 +414,7 @@ def cronometrar(escenas, linea, ajustes):
         mitad = t["ini"] + dur(t) / 2
         otro = {**t, "ini": mitad, "plano": reaccion[t["plano"]], "camara": "acercar" if t["camara"] != "acercar" else "alejar",
                 "partida": True}
+        otro.pop("entra", None), otro.pop("cae", None)      # quien ya llegó no vuelve a entrar, y lo que ya cayó no vuelve a caer
         if otro["plano"] == "primer_plano":
             otro["cosa_fondo"] = t["cosa"]
         t["fin"] = mitad

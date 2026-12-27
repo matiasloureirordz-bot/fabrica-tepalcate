@@ -753,7 +753,7 @@ def toca(plan):
 
 def es_suya(tk, e):
     """Las tomas de una cosa de la biblioteca (un recibo, un celular) siguen siendo del motor de siempre."""
-    return tk["cosa"] in BARROS or tk["cosa"] in COSAS or bool(tk.get("teles")) or bool(tk.get("reparto")) or tk["cosa"] in ("cochi", "ojos")
+    return tk["cosa"] in BARROS or tk["cosa"] in COSAS or bool(tk.get("teles")) or bool(tk.get("reparto")) or bool(tk.get("producto")) or tk["cosa"] in ("cochi", "ojos")
 
 
 def construir(plan, carpeta, M):
@@ -866,11 +866,15 @@ def _lugares(gente, escritorio):
 
 def platos(plan):
     """Apunta qué tomas comparten la misma puesta en escena: ahí todos se quedan en su lugar y, en vez de cortar,
-    la cámara viaja de uno a otro. "plato" = quiénes están en la sala; "fluida" = se llega viajando desde la toma anterior."""
-    antes, gente = None, []
+    la cámara viaja de uno a otro. "plato" = quiénes están en la sala; "fluida" = se llega viajando desde la toma anterior;
+    "enseña" = la cosa que ya está en la sala con ellos, y "producto" = la toma que se acerca a verla."""
+    antes, gente, cosa = None, [], None
     for tk in plan.get("tomas") or []:
         e = plan["escenas"][tk["escena"]]
-        tk.pop("plato", None), tk.pop("fluida", None)
+        for k in ("plato", "fluida", "producto", "enseña"):
+            tk.pop(k, None)
+        if tk["cosa"] in EN_LA_SALA and len(set(gente) | {"tepalcate", e.get("invitado")}) == 2:      # con tres ya no cabe
+            tk["producto"], cosa = True, (tk["cosa"], tk.get("texto") or "")
         if e["escenario"] != "casa" or e.get("invitado") not in BARROS or not es_suya(tk, e):
             antes = None
             continue
@@ -884,8 +888,44 @@ def platos(plan):
             antes = None
             continue
         tk["plato"] = list(gente)
+        if cosa and len(gente) == 2:
+            tk["enseña"] = cosa
         tk["fluida"] = antes == gente and not tk.get("entra")
         antes = list(gente)
+
+
+# lo que cabe en la sala sin tapar a nadie: (dónde va, altura de su centro, qué tan lejos se ve de cerca)
+EN_LA_SALA = {k: ((0.62, -2.05), None, 7.0) for k in ("laptop", "recibo", "tarjeta", "celular", "sobre", "llave", "candado", "etiqueta", "billetes")}
+EN_LA_SALA["colchon"] = ((0.95, -2.2), 0.4, 6.2)
+
+
+def _poner_enseñado(M, tk):
+    """La cosa de la que hablan se queda en la sala, junto a Tepalcate. Regresa (su pieza, el punto que se ve)."""
+    cosa, texto = tk["enseña"]
+    B, ((x, y), alto, _) = M["B"], EN_LA_SALA[cosa]
+    g = B.get(f"{cosa}#{texto}") or B[cosa]
+    r, z = g["raiz"], 0.0
+    if alto is None:                                   # las chicas van en la mesita
+        B["mesa"]["raiz"].location = (x, y, 0)
+        z, alto = T.MESA - g["base"], T.MESA + max(0.2, g["alto"] / 2)
+    r.location, r.rotation_euler, r.scale = (x, y, z), (0, 0, -0.16), (1.0,) * 3
+    return r, Vector((x, y, alto))
+
+
+def _producto(M, e, tk, tl, tlt, t):
+    """La cámara se acerca a la cosa sin salir de la sala: los demás siguen ahí, en su lugar."""
+    K = M["K"]
+    _elenco(M, e, tk, tl, tlt, t)
+    r, O = _poner_enseñado(M, tk)
+    lejos, tep = EN_LA_SALA[tk["cosa"]][2], K["gente"]["tepalcate"]["raiz"]
+    if tk["plano"] == "detalle":
+        tgt, lens, fst = O + Vector((-0.42, 0, 0.16)), 50, 4.0
+        pos = tgt + Vector((0.25, -lejos, 0.55))
+    else:                                              # la cosa y Tepalcate juntos
+        tgt, lens, fst = Vector((O.x - 0.72, -1.6, 0.95)), 40, 5.6
+        pos = tgt + Vector((0.5, -6.0 if tk["cosa"] != "colchon" else -7.0, 1.0))
+    K["vista"] = {"modo": "elenco", "cuerpos": [] if tk["plano"] == "detalle" else [tep], "textos": [r], "tocs": [], "teles": [r]}
+    _camara(M, tk, tlt, tl, tgt, pos, lens, fst, O, 0.0)
 
 
 def _polvo(K, x, y, u):
@@ -1030,6 +1070,8 @@ def _cara(M, e, tk, tl, tlt, t):
         pos = F + Vector((math.sin(a) * cerca, -math.cos(a) * cerca, 0.22 if plano == "primer_plano" else 0.0))
         if len(plato) > 2 and quien == arriba:          # por encima de los dos de enfrente
             pos = F + Vector((0, -4.1, 1.45))
+        elif tk.get("enseña") and quien == arriba:      # y por encima de la mesita
+            pos = F + Vector((0, -3.95, 0.75))
     K["vista"] = {"modo": "cara", "cuerpos": [r], "textos": [], "tocs": []}
     _camara(M, tk, tlt, tl, F, pos, 50, 2.8, F, 0.0)
     _luz(K, "contra", (lado * 2.2, 1.6, 3.2), 170)
@@ -1221,6 +1263,8 @@ def poner(M, e, tk, tl, tlt, t):
     decorar(M["S"], e["escenario"], max(0.0, 1 - tlt / 0.36) ** 0.8 if tk.get("cae") else 0.0)
     if tk.get("teles"):
         _torre(M, e, tk, tl, tlt, t)
+    elif tk.get("producto"):
+        _producto(M, e, tk, tl, tlt, t)
     elif tk["cosa"] in COSAS and plano != "primer_plano":
         _cosa(M, e, tk, tl, tlt, t)
         if tk["cosa"] == "panza" or tk.get("gastada"):
@@ -1230,6 +1274,8 @@ def poner(M, e, tk, tl, tlt, t):
         _cara(M, e, tk, tl, tlt, t)
     else:
         _elenco(M, e, tk, tl, tlt, t)
+    if tk.get("enseña") and not tk.get("producto"):
+        _poner_enseñado(M, tk)
     corre = M["aj"].get(tk["n"], {}).get("letrero", (0.0, 0.0)) if not tk.get("plato") and K["vista"]["modo"] == "elenco" and not K["vista"]["tocs"] and not (tk.get("cae") and tlt < 0.36) else None
     T.poner_letrero(M["U"], e, t, corre)
     quieto = dict(e, objeto=None, brazos="abajo", calendario=None)
