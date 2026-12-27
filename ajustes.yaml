@@ -64,7 +64,7 @@ imagen:
     usar_tarjeta_grafica: true # si la máquina tiene, la usa
 
 motor_ia:                      # LTX-2.5 anima a los personajes; Blender hace cifras, letreros y gags (necesita la llave de Modal)
-  activo: false                # true = todos los días; false = todo en Blender, como siempre
+  activo: true                 # true = todos los días; false = todo en Blender, como siempre
   tomas_max: 12                # cuántas tomas de cada video puede hacer la IA
   segundos: [0.9, 4.0]         # solo tomas de este largo; más largas, la cara empieza a cambiar
   gasto_max_video: 0.60        # dólares del crédito gratis de Modal por video; al llegar, sigue Blender
