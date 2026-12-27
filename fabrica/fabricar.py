@@ -2,7 +2,7 @@
 import argparse, datetime, json, os, re, shutil, subprocess, sys, tempfile, time, unicodedata
 from pathlib import Path
 import yaml
-from . import comedia, voz, subtitulos, animacion, supervisores, modelo, encuadre, graficos, motor_ia, numeros
+from . import comedia, voz, subtitulos, animacion, supervisores, modelo, encuadre, graficos, motor_ia, numeros, revisores
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -176,7 +176,7 @@ def main():
         for n in ("voz.flac", "tiempos.json"):
             shutil.copy(Path(a.voz) / n, carpeta / n)
     video, modo_voz, duracion = None, "", 0
-    notas_tomas, minutos_render, ia = [], 0, None
+    notas_tomas, minutos_render, ia, revision = [], 0, None, None
 
     estado_guion = {"origen": origen, "jefe": jefe, "vueltas_jefe": vueltas_jefe, "notas_numeros": notas_numeros, "aprobado": aprobado,
                     "resultados": list(resultados), "bitacora": list(bitacora), "carpeta": carpeta.name}
@@ -221,16 +221,18 @@ def main():
             aprobado &= etapa("Tomas", "Supervisor de tomas", supervisores.tomas(plan, g, linea, cards, estandares))
             t_render = datetime.datetime.now()
             cuadros, conteo3d = None, None
+            en3d = str(ajustes["imagen"].get("estilo", "3d")).lower() == "3d"
+            fps = animacion.ritmo_3d(int((g.get("tresd") or {}).get("fps") or ajustes["imagen"].get("tres_d", {}).get("cuadros_por_segundo", 12))) if en3d else animacion.FPS
             encima = None
-            if graficos.disponible(ajustes) and graficos.planear(plan, str(ajustes["imagen"].get("estilo", "3d")).lower() != "3d"):
+            if graficos.disponible(ajustes) and graficos.planear(plan, not en3d):
                 try:
                     t_g = datetime.datetime.now()
-                    encima = None if a.preparar else graficos.dibujar(plan, tmp, animacion.FPS)
+                    encima = None if a.preparar else graficos.dibujar(plan, tmp, fps)
                     print(f"  [gráficos] {len(plan['graficos'])} piezas en {(datetime.datetime.now() - t_g).total_seconds():.0f} s")
                 except Exception as ex:               # son un adorno: sin ellos el video sale con los carteles de siempre
                     print(f"  [gráficos] no se pudieron dibujar, sigo sin ellos: {ex}")
                     graficos.quitar(plan)
-            if str(ajustes["imagen"].get("estilo", "3d")).lower() == "3d":      # Blender dibuja; tarda, pero se puede retomar
+            if en3d:      # Blender dibuja; tarda, pero se puede retomar
                 t3 = ajustes["imagen"].get("tres_d", {})
                 plan["tresd"] = {"fps": int(t3.get("cuadros_por_segundo", 12)), "muestras": int(t3.get("calidad", 8)),
                                  "ancho": int(t3.get("ancho", 540)), "gpu": bool(t3.get("usar_tarjeta_grafica", True)),
@@ -279,13 +281,17 @@ def main():
             encuadre.elegir_alturas(cards, cajas, ajustes)
             subtitulos.escribir_ass(linea, ajustes, ass, g["escenas"], cards)
             aprobado &= etapa("Encuadre", "Supervisor de encuadre", supervisores.encuadres(encuadre.medir(cards, cajas, ajustes), estandares))
-            video = animacion.filmar(plan, audio, ass, ajustes, carpeta / "video.mp4", tmp, cuadros, encima)
+            video = animacion.filmar(plan, audio, ass, ajustes, carpeta / "video.mp4", tmp, cuadros, encima, fps)
+            if modo_voz != "simulada":                      # los ojos y los oídos miden el video terminado y corrigen solos el sonido
+                revision = revisores.todo(video, g, linea, plan, audio, ajustes, tmp)
             minutos_render = (datetime.datetime.now() - t_render).total_seconds() / 60
             res, duracion = supervisores.montaje(video, ajustes, estandares, conteo3d)
             res += supervisores.sin_silencio(video, estandares)
             if ia:
                 res += supervisores.clips_ia(ia, estandares)
             aprobado &= etapa("Montaje", "Supervisor de montaje", res)
+            if revision:
+                aprobado &= etapa("Ojos y oídos", "Revisores del video terminado", supervisores.ojos_y_oidos(revision["notas"], estandares))
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", "1.2", "-i", str(video), "-frames:v", "1",
                             str(carpeta / "portada.jpg")])
         # 8. Paquete de publicación
@@ -318,6 +324,8 @@ def main():
         informe += ["## Cifras que no coincidían con la voz (ya corregidas)", ""] + [f"- {x}" for x in notas_numeros] + [""]
     if notas_tomas:
         informe += ["## Cambios del director de tomas", ""] + [f"- {x}" for x in notas_tomas] + [""]
+    if revision:
+        informe += revisores.informe(revision)
     if ia:
         informe += motor_ia.informe(ia, plan)
     informe += ["## Bitácora", ""]
@@ -326,7 +334,7 @@ def main():
     registro = {"fecha": hoy, "titulo": g["titulo"], "estado": estado, "duracion": round(duracion, 1), "voz": modo_voz,
                 "origen_guion": origen, "estandares": resultados, "jefe": jefe, "vueltas_jefe": vueltas_jefe, "notas_numeros": notas_numeros, "notas_tomas": notas_tomas,
                 "motor_ia": motor_ia.resumen(ia), "minutos_render": round(minutos_render, 1), "bitacora": bitacora, "avisos": avisos,
-                "ajustes": ajustes, "carpeta": carpeta.name}
+                "calificaciones": (revision or {}).get("notas", []), "corregido": (revision or {}).get("corregido", []), "ajustes": ajustes, "carpeta": carpeta.name}
     (carpeta / "informe.json").write_text(json.dumps(registro, ensure_ascii=False, indent=1), encoding="utf-8")
     hist = RAIZ / "historial"; hist.mkdir(exist_ok=True)
     shutil.copy(carpeta / "informe.json", hist / f"{carpeta.name}.json")
