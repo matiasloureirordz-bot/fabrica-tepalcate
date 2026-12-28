@@ -204,7 +204,7 @@ def poner(M, t):
         cd.dof.focus_distance += (1.25 - cd.dof.focus_distance) * w
         cd.dof.aperture_fstop += (11 - cd.dof.aperture_fstop) * w
     if pega > 0:
-        R["grieta"].matrix_basis = Matrix.LocRotScale(cam.location + r @ Vector((0.035 * lado, 0.05, -0.30)), (r @ Matrix.Rotation(lado, 3, "Z")).to_quaternion(), (0.42 * 20 / max(20, cd.lens),) * 3)
+        R["grieta"].matrix_basis = Matrix.LocRotScale(cam.location + r @ Vector((0.075 * lado, 0.15, -0.30)), (r @ Matrix.Rotation(lado, 3, "Z")).to_quaternion(), (0.42 * 20 / max(20, cd.lens),) * 3)
 
 
 def pies(C, r):

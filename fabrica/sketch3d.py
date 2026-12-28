@@ -1004,7 +1004,7 @@ def _poner_enseñado(M, tk):
     if alto is None:                                   # las chicas van en la mesita
         tabla = puestas.ALTO_MUEBLE if p and p.get("mueble") else T.MESA
         if tabla == T.MESA:                            # con escritorio van encima de él
-            B["mesa"]["raiz"].location = (x, y, 0)
+            B["mesa"]["raiz"].location, B["mesa"]["raiz"].rotation_euler = (x, y, 0), (0, 0, 0)      # derecha, aunque el pleito la haya volteado
         z, alto = tabla - g["base"], tabla + max(0.2, g["alto"] / 2)
     r.location, r.rotation_euler, r.scale = (x, y, z), (0, 0, -0.16), (1.0,) * 3
     return r, Vector((x, y, alto))
