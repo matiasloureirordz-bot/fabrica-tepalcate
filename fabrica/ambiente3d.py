@@ -165,6 +165,8 @@ def construir(M):
         humo = _claro("humo", (0.86, 0.84, 0.82), 0.30)
         R["humo"] = [T.esfera(T.LEJOS, 0.3, humo, 24) for _ in range(22)]
     T._COL[0] = None
+    if "humo" in R or R["vaho"]:
+        bpy.context.scene.cycles.transparent_max_bounces = 40      # con menos, donde se enciman muchas bolas de humo se ve un círculo
     return R
 
 
