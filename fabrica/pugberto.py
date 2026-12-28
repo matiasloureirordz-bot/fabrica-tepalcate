@@ -946,7 +946,7 @@ def _todos(o):
     return v.reshape(-1, 3)
 
 
-def _mano(C, partes, puntas, color, sombra, unas, pelos, largo, desde=None):
+def _mano(C, partes, puntas, color, sombra, unas, pelos, largo, desde=0.0):
     """Las dos manos (con antebrazo, si es de pelo) en una sola piel."""
     m, _ = _une(partes, 0.0125, 3)
     v, n = _puntos(m)
@@ -958,7 +958,7 @@ def _mano(C, partes, puntas, color, sombra, unas, pelos, largo, desde=None):
     c[una] = _lineal(unas)
     eje = lambda p: np.where(p[:, :1] > 0, RUMBO, RUMBO * (-1, 1, 1))
     cuanto = lambda p: largo * (1 - 0.75 * np.clip((np.where(p[:, 0] > 0, (p - HOMBRO) @ RUMBO, (p - HOMBRO * (-1, 1, 1)) @ (RUMBO * (-1, 1, 1))) / LARGO - 0.95) / 0.15, 0, 1))
-    o, r = _hecha("manos", m, v, c, _pelaje(), [_mechones(v, n, m, c, pelos, cuanto, eje, 0.0045, 5, ((~una) * (s < 1.2)).astype(np.float32))])
+    o, r = _hecha("manos", m, v, c, _pelaje(), [_mechones(v, n, m, c, pelos, cuanto, eje, 0.0045, 5, ((~una) * (s < 1.2) * (s > desde)).astype(np.float32))])
     C["mallas"].append(_Brazos(o, _todos(o), r))
 
 
@@ -1163,7 +1163,7 @@ def hacer_terco():
         p, q = _dedos(sx, 0.044, 0.05)
         manos += p + [_tubo_de([_en_brazo(sx, s) for s in (0.12, 0.4, 0.62, 0.8, 1.05)], [0.13, 0.13, 0.135, 0.118, 0.092])]
         puntas += q
-    _mano(C, manos, puntas, PELO, (84, 60, 50), (34, 26, 24), 15000, 0.085)
+    _mano(C, manos, puntas, PELO, (84, 60, 50), (34, 26, 24), 13000, 0.085, 0.36)      # bajo la manga no hace falta pelo: se asomaría por la axila
     # piernas de pelo con pies que también agarran, y las bermudas encima
     antes_piernas, pies = set(bpy.context.scene.objects), []
     for sx in (-1, 1):
