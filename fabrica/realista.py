@@ -166,11 +166,20 @@ def construir(M):
     import bpy as _bpy
     import numpy as _np
     from mathutils import Matrix as _Matrix, Vector as _Vector
-    from . import sketch3d
+    from . import lugares_reales as lugares, sketch3d
     _T = sketch3d.T
     T, bpy, np, Matrix, Vector = _T, _bpy, _np, _Matrix, _Vector
     sc, azar = bpy.context.scene, random.Random(4)
     R = {"col": T.coleccion("calle"), "sala": sc.world, "exp": sc.view_settings.exposure, "prendida": False}
+    lugar = M["plan"].get("lugar") or "jacarandas"
+    if lugares.LUGARES.get(lugar):                       # un lugar de foto: trae su propio piso, fondo y luz
+        try:
+            R["mundo"], d = lugares.construir(T, R["col"], lugar)
+        finally:
+            T._COL[0] = None
+            R["col"].hide_render = True
+        R.update(aire=[], neblina=None, rebotes=sc.cycles.max_bounces, luz=d["luz"])
+        return R
     try:
         T.plano((0, 34, 0), (13.8, 150), _pared("adoquin", 2.9, (1.0, .86, .72), 0.95, 0.25))
         cemento = _pared("muro", 4.5, (.55, .53, .50))
@@ -276,7 +285,7 @@ def vestir(M, tk, t):
         sc.world = R["mundo"] if va else R["sala"]
         sc.view_settings.view_transform = "AgX" if va else "Standard"
         sc.view_settings.look = "AgX - Punchy" if va else "None"
-        sc.view_settings.exposure = 0.95 if va else R["exp"]
+        sc.view_settings.exposure = R.get("luz", 0.95) if va else R["exp"]
         sc.compositing_node_group = R["neblina"] if va else None
         sc.cycles.max_bounces = max(4, R["rebotes"]) if va else R["rebotes"]
     if va:

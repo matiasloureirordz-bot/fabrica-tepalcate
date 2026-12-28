@@ -114,6 +114,8 @@ segundo, con barrido de verdad. La cosa de la que hablan (la tarjeta, el celular
 
 **Calle realista (desde el 27 de diciembre):** el gancho y el final salen en una calle de jacarandas con piso, árboles y cielo fotografiados, neblina, cámara a ras del piso y un giro rápido a media toma. Lo de en medio sigue en la sala, y se pasa de un lugar al otro volteando la cámara de golpe. No sale afuera ninguna toma con cuentas, calendario o acciones armadas (`_puede`, en `fabrica/realista.py`). Si la calle falla, esas tomas salen en la sala. Se apaga o se alarga en `ajustes.yaml`, `imagen: realista`.
 
+**Lugares que se turnan (desde el 28 de diciembre):** para que los videos no se parezcan, la calle de jacarandas es uno de nueve lugares: jacarandas, plaza, paraguas, noche, playa, desierto, callejón, casona y parque (`fabrica/lugares_reales.py`). Cada video sale en uno que no se haya usado hace poco, según `historial/`. Combina con la sala del guion: playa con playa, azotea con noche y las demás con uno de ciudad; el desierto solo sale si el guion lo pide. Un guion puede pedir el suyo con `"lugar": "playa"`.
+
 Los guiones guardados en `guiones/pendientes/` salen primero, uno por día. Cuando se acaban, la fábrica escribe uno nuevo.
 
 Para volver al estilo anterior, en `ajustes.yaml` cambia `formato: comedia` por `formato: abonos`.

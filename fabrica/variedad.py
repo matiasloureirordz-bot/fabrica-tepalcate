@@ -31,8 +31,6 @@ SALAS = {      # cómo se llama el lugar, para el guionista, y cómo se ve, para
 }
 
 
-SIN_CALLE = ("playa", "azotea")      # ya están al aire libre: el gancho y el final no se van a la calle de día, salvo que el guion pida un "lugar"
-
 
 def cliente(guion_o_plan):
     q = str((guion_o_plan or {}).get("cliente") or "terco")
