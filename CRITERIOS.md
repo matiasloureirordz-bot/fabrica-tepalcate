@@ -125,6 +125,15 @@ segundo, con barrido de verdad. La cosa de la que hablan (la tarjeta, el celular
 
 Un guion puede pedirlo: `"clima": "lluvia"` arriba, y en una escena `"suceso": "trueno"` con `"suceso_palabra"` (la palabra en que pasa). Con `"suceso": null` arriba no pasa nada. Si no pide, la fábrica escoge lo que le queda al lugar. Se apaga en `ajustes.yaml`, `ambiente`. Lo que se ve está en `fabrica/ambiente3d.py`. Las tomas donde pasa el suceso siempre las dibuja Blender, no la IA.
 
+**Cómo se acomodan (`puesta`, en `fabrica/puestas.py`):** siete formas que se turnan: juntos, al revés, Pugberto en su escritorio, uno atrás del otro y, rara vez, alguien subido en algo. El cliente ya no sale siempre arriba de un banco.
+
+**Acciones (`accion`, en `fabrica/acciones.py`):** solo en ciertos videos; en muchos toca `ninguna`.
+- De paso, mientras platican: `paseo`, `cruce`, `acecha`, `vuelta`. La cámara los sigue.
+- Fuertes, con su rato sin palabras y una sola por video: `pleito`, `persecucion`, `camarazo`. Cambia quién sale volando y hacia dónde gira la cámara. Es pleito de caricatura: manotazos y polvo, sin sangre ni armas, y nadie sale lastimado.
+- La frase que sigue a una acción fuerte es parte del chiste: hacen como que no pasó nada.
+- Un guion la pide con `"accion": "pleito"` arriba, o con `"gag": "pleito"` en la escena exacta. Qué tan seguido sale cada una: el número al final de su renglón y `NINGUNA`.
+- La fábrica junta sola: cliente, lugar, luz, clima, suceso, puesta y acción, sin repetir los últimos.
+
 Los guiones guardados en `guiones/pendientes/` salen primero, uno por día. Cuando se acaban, la fábrica escribe uno nuevo.
 
 Para volver al estilo anterior, en `ajustes.yaml` cambia `formato: comedia` por `formato: abonos`.

@@ -4,6 +4,8 @@ En los guiones el cliente siempre se escribe "terco" (es el nombre de su papel) 
 dicen "cliente" y "sala" del guion; si no vienen, `elegir` toma los que llevan más tiempo sin salir."""
 import json
 
+from . import acciones, puestas
+
 CLIENTES = {   # nombre, cómo es (para el guionista), voz mexicana de Google, y cómo se ve (en inglés, para la IA de video)
     "terco": dict(nombre="don Terco", mujer=False, voz="es-419-training-10",
                   es="un chango cincuentón de camisa hawaiana y cadena de oro. Directo y confianzudo; dice \"licenciado\" o \"mijo\"",
@@ -76,6 +78,12 @@ def _el_que_toca(opciones, lista, peso=None):
     return min(libres, key=lambda q: ((lista.count(q) + 0.5) / (peso or {}).get(q, 1), -espera(q), list(opciones).index(q)))
 
 
+def _la_accion(lista):
+    """La acción que toca. "ninguna" sí puede salir dos días seguidos; dos acciones fuertes seguidas, no."""
+    pueden = [q for q in acciones.PESO if q == "ninguna" or q not in lista[:6] and not (q in acciones.FUERTES and lista and lista[0] in acciones.FUERTES)]
+    return min(pueden, key=lambda q: ((lista.count(q) + 0.5) / acciones.PESO[q], list(acciones.PESO).index(q)))
+
+
 def elegir(guion, raiz):
     """Le pone cliente, lugar y versión del lugar al guion que no los trae. Regresa el mismo guion."""
     if guion.get("cliente") not in CLIENTES and any("terco" in str(e.get("texto")).lower() for e in guion.get("escenas") or ()):
@@ -83,6 +91,13 @@ def elegir(guion, raiz):
     for campo, opciones, omision, peso in (("cliente", CLIENTES, "terco", None), ("sala", SALAS, "despacho", PESO)):
         if guion.get(campo) not in opciones:
             guion[campo] = _el_que_toca(opciones, usados(raiz, campo, omision), peso)
+    if guion.get("accion") not in acciones.PESO:      # si caminan, se persiguen o se pelean; muchas veces, nada
+        pedida = next((e["gag"] for e in guion.get("escenas") or () if e.get("gag") in acciones.FUERTES), None)
+        guion["accion"] = pedida or _la_accion(usados(raiz, "accion", "ninguna"))
+    acciones.colocar(guion)
+    if guion.get("puesta") not in puestas.PUESTAS or guion["accion"] in acciones.FUERTES and guion["puesta"] not in acciones.PLANAS:      # cómo se acomodan los dos
+        pueden = {k: v for k, v in puestas.PUESTAS.items() if k in acciones.PLANAS or guion["accion"] not in acciones.FUERTES}
+        guion["puesta"] = _el_que_toca(pueden, usados(raiz, "puesta", puestas.SIEMPRE), puestas.PESO)
     if guion.get("version") not in (1, 2, 3):         # cada vez que regresa un lugar, sale en su siguiente versión
         guion["version"] = usados(raiz, "sala", "despacho").count(guion["sala"]) % 3 + 1
     return guion

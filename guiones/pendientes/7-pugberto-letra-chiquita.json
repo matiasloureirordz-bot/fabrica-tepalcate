@@ -33,6 +33,8 @@
   "#comedia",
   "#celular"
  ],
+ "puesta": "lado",
+ "accion": "pleito",
  "escenas": [
   {
    "bloque": "gancho",
@@ -374,7 +376,8 @@
       "terco": "arriba"
      }
     }
-   ]
+   ],
+   "gag": "pleito"
   },
   {
    "bloque": "remate",
@@ -408,14 +411,7 @@
      "emocion": "susto",
      "luz": "dia"
     }
-   ],
-   "gag": "telenovela",
-   "gag_toma": {
-    "cosa": "cochi",
-    "caras": {
-     "tepalcate": "shock"
-    }
-   }
+   ]
   }
  ]
 }

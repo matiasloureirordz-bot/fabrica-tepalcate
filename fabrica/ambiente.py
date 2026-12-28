@@ -11,6 +11,8 @@ import zlib
 
 import numpy as np
 
+from . import acciones, puestas
+
 SR = 44100
 
 CLIMAS = {     # cómo se nota, para el guionista y para la IA de video
@@ -74,7 +76,7 @@ def _azar(*x):
 def planear(plan, guion, ajustes, techo=False):
     """Decide el clima, el suceso y los gestos de este video, y suma sus sonidos. Queda en plan["ambiente"]. Lo que pida el guion manda."""
     conf = ajustes.get("ambiente") or {}
-    plan.pop("ambiente", None)
+    plan.pop("ambiente", None), plan.pop("acciones", None)
     if not conf.get("activo", True) or not plan.get("corta") or plan.get("protagonista") != "pugberto":
         return None
     sala, clave = plan.get("sala") or "despacho", guion.get("titulo", "")
@@ -98,8 +100,9 @@ def planear(plan, guion, ajustes, techo=False):
         if t0 is not None:
             lista = propios * 2 + [k for k in pueden if k not in propios]
             A["sucesos"].append(_suceso(plan, lista[int(_azar(clave, "suceso") * len(lista))], t0))
+    acciones.planear(plan, guion, _azar)
     A["gestos"] = _gestos(plan, A)
-    plan["sfx"] = sorted(plan["sfx"] + [(s["ini"] + dt, son, vol) for s in A["sucesos"] for dt, son, vol in SUCESOS[s["que"]][4] if s["ini"] + dt < plan["total"]], key=lambda x: x[0])
+    plan["sfx"] = sorted(plan["sfx"] + [(s["ini"] + dt, son, vol) for s in A["sucesos"] for dt, son, vol in SUCESOS[s["que"]][4] if s["ini"] + dt < plan["total"]] + acciones.efectos(plan), key=lambda x: x[0])
     return A
 
 
@@ -139,7 +142,7 @@ def _calla(plan, quien):
 def _gestos(plan, A):
     """Lo que cada quien hace por el clima mientras escucha: abanicarse, secarse la frente, taparse de la lluvia."""
     sale, ocupado = [], [(s["ini"] - 0.2, s["ini"] + s["dur"] + 1.4) for s in A["sucesos"]]
-    ocupado += [(e["ini"] + e.get("t_gag", 0) - 0.2, e["fin"]) for e in plan["escenas"] if e.get("gag")]
+    ocupado += [(e["ini"] + e.get("t_gag", 0) - 0.2, e["fin"]) for e in plan["escenas"] if e.get("gag")] + [(a["ini"] - 0.2, a["ini"] + a["dur"]) for a in plan["acciones"]]
     for quien in ("tepalcate", "terco"):
         listo, k, opciones = 0.6, 0, DEL_CLIMA[A["clima"]]
         if quien != "tepalcate":                         # la corbata y los lentes son de Pugberto
@@ -157,16 +160,22 @@ def _gestos(plan, A):
 def tapa(plan, desde, hasta):
     """¿En ese rato pasa algo que la IA de video no sabe hacer? (ver motor_ia.py)"""
     A = plan.get("ambiente") or {}
+    if acciones.tapa(plan, desde, hasta):
+        return True
     return any(s["ini"] - 0.1 < hasta and s["ini"] + s["dur"] + 1.2 > desde for s in A.get("sucesos", ()))
 
 
 # ------------------------------------------------------------------ dónde está lo que pasa
-def lugar(s, t):
+def lugar(s, t, plan=None):
     """Punto del mundo donde está el suceso en el segundo `t`: ahí van la cosa y las miradas. La mosca regresa además en quién está parada."""
     que, u, lado = s["que"], t - s["ini"], s["lado"]
     if que == "mosca":
-        pug, cli = (-0.72, -1.95, 1.72), (0.72, 0.0, 2.75)
-        puntos = ((0.0, (-2.6, -1.4, 2.7)), (0.45, (0.0, -2.1, 2.2)), (0.95, pug), (2.05, pug), (2.5, (0.2, -0.7, 2.5)), (2.8, cli), (3.05, (1.1, 0.0, 3.0)), (3.6, (3.2, -0.4, 4.0)))
+        p = {q: acciones.sitio(plan, q, t) for q in ("tepalcate", "terco")}
+        pug, cli = ((p[q][0], p[q][1] - 0.82, 1.74 + puestas.altura(plan, q)) for q in ("tepalcate", "terco"))
+        x = 1 if cli[0] > pug[0] else -1                 # entra por el lado de Pugberto y se va por el del cliente
+        medio = tuple((a + b) / 2 for a, b in zip(pug, cli))
+        puntos = ((0.0, (-2.6 * x, -1.4, 2.7)), (0.45, (0.0, pug[1] - 0.15, 2.3)), (0.95, pug), (2.05, pug), (2.5, (medio[0], medio[1], medio[2] + 0.35)), (2.8, cli),
+                  (3.05, (cli[0] + 0.35 * x, cli[1], cli[2] + 0.3)), (3.6, (3.2 * x, -0.4, 4.0)))
         u = min(puntos[-1][0], max(0.0, u))
         k = max(i for i, (a, _) in enumerate(puntos) if a <= u or not i)
         (a, p), (b, q) = puntos[k], puntos[min(k + 1, len(puntos) - 1)]
@@ -178,7 +187,8 @@ def lugar(s, t):
             x, z = x + r * math.sin(u * 19), z + r * math.cos(u * 23)
         return (x, y, z), parada
     if que == "olla":
-        return (-1.75 if lado < 0 else 2.05, 1.5, max(0.3, 6 * (1 - (u / 0.30) ** 2)) if u > 0 else 6.0), False
+        x, y = (-1.75 if lado < 0 else 2.05, 1.5) if puestas.de(plan).get("banco") else (0.95 * lado, -2.75)      # con los dos en el piso, atrás no se vería
+        return (x, y, max(0.3, 6 * (1 - (u / 0.30) ** 2)) if u > 0 else 6.0), False
     if que == "pelota":
         v = (u - 0.25) / 0.53
         return (-lado * (3.4 - 3.9 * u), -2.75, 0.30 + 1.05 * abs(math.sin(math.pi * v))), False
@@ -247,7 +257,9 @@ def reaccion(plan, quien, t, cabeza, giro, mira, habla, pose):
     for eje, tam in ((0, 7.0), (1, 4.0)):
         d = tam * ((_azar(quien, n - 1, eje) - 0.5) * (1 - f) + (_azar(quien, n, eje) - 0.5) * f)
         ojo_x, ojo_y = (ojo_x + d, ojo_y) if eje == 0 else (ojo_x, ojo_y + d)
-    socio = 1 if quien == "tepalcate" else -1
+    p = {q: acciones.sitio(plan, q, t) for q in ("tepalcate", "terco")}
+    otro = "terco" if quien == "tepalcate" else "tepalcate"
+    socio = 1 if p[otro][0] > p[quien][0] else -1
     e = next((e for e in plan["escenas"] if t < e["fin"]), plan["escenas"][-1])
     if habla and e.get("palabras"):
         w = _tramo(t, e["palabras"][0][0] - 0.25, e["palabras"][0][0] + 0.35, 0.15, 0.25)
@@ -310,7 +322,7 @@ def reaccion(plan, quien, t, cabeza, giro, mira, habla, pose):
             u -= 0.28                                    # reaccionan al ruido, no antes
         if not 0 < u < dur + 2.2:
             continue
-        rastro = [lugar(s, max(s["ini"], t - k)) for k in (0.05, 0.10, 0.15, 0.20)]      # la mirada va tantito atrás y no sigue cada temblorcito
+        rastro = [lugar(s, max(s["ini"], t - k), plan) for k in (0.05, 0.10, 0.15, 0.20)]      # la mirada va tantito atrás y no sigue cada temblorcito
         punto = [sum(q[0][i] for q in rastro) / 4 for i in range(3)]
         lado, abajo = _hacia(cabeza, punto, giro)
         hasta = dur if s["que"] not in ("olla", "trueno", "frenon") else 1.0
@@ -395,6 +407,8 @@ def sonido(nombre):
     rng = np.random.default_rng(11)
     T = lambda d: np.arange(int(SR * d)) / SR
     R = lambda t: rng.standard_normal(len(t))
+    if (suyo := acciones.sonido(nombre)) is not None:
+        return suyo
     if nombre == "mosca":                                # zumba, se calla mientras está parada y se va
         t = T(3.6)
         f = 205 + 22 * np.sin(2 * np.pi * 2.1 * t) + 9 * np.sin(2 * np.pi * 7.3 * t)

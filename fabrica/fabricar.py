@@ -349,7 +349,7 @@ def main():
     informe += ["## Bitácora", ""]
     informe += [f"- {b['etapa']}: {'aprobado' if b['aprobado'] else 'rechazado'} por {b['supervisor']}" for b in bitacora]
     (carpeta / "informe.md").write_text("\n".join(informe) + "\n", encoding="utf-8")
-    registro = {"fecha": hoy, "titulo": g["titulo"], "protagonista": comedia.protagonista(g, ajustes), "cliente": g.get("cliente"), "sala": g.get("sala"), "version": g.get("version"), "lugar": plan.get("lugar"), "estado": estado, "duracion": round(duracion, 1), "voz": modo_voz,
+    registro = {"fecha": hoy, "titulo": g["titulo"], "protagonista": comedia.protagonista(g, ajustes), "cliente": g.get("cliente"), "sala": g.get("sala"), "version": g.get("version"), "puesta": g.get("puesta"), "accion": g.get("accion"), "lugar": plan.get("lugar"), "estado": estado, "duracion": round(duracion, 1), "voz": modo_voz,
                 "origen_guion": origen, "estandares": resultados, "jefe": jefe, "vueltas_jefe": vueltas_jefe, "notas_numeros": notas_numeros, "notas_tomas": notas_tomas,
                 "motor_ia": motor_ia.resumen(ia), "minutos_render": round(minutos_render, 1), "bitacora": bitacora, "avisos": avisos,
                 "calificaciones": (revision or {}).get("notas", []), "corregido": (revision or {}).get("corregido", []), "ajustes": ajustes, "carpeta": carpeta.name}

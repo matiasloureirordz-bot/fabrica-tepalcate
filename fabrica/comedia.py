@@ -6,7 +6,7 @@ Aquí vive lo que hace gracioso al video:
 - la música y los sonidos cómicos que se hacen por código, de repuesto si falta la grabación (ver sonidos.py)."""
 import numpy as np
 
-from . import sonidos
+from . import acciones, sonidos
 
 SR = 44100
 QUIENES = ("tepalcate", "vendedor", "cobrador", "tia", "mama", "abuela", "vecino", "terco")
@@ -21,6 +21,7 @@ GAGS = {
     "vapor":         ("le sale vapor de las orejas y tiembla", "silbato", 0.0, False),
     "toquido":       ("tocan la puerta y todos se quedan helados; se corta la música", "toquido", 1.5, True),
     "polilla":       ("a Tepalcate le sale una polilla por la ranura, porque está vacío", "polilla", 2.1, True),
+    **{k: (v[0], "whoosh", v[1], True) for k, v in acciones.FUERTES.items()},      # solo en los videos a los que les toca (ver acciones.py)
     "cuernos":       ("al invitado le salen cuernitos de diablo y la luz se pone roja", "diablito", 0.0, False),
 }
 
@@ -65,7 +66,7 @@ def ordenar(guion):
         if callada and silencio(e):
             e.pop("gag")                        # dos silencios seguidos matan el ritmo
         callada = bool(silencio(e))
-    return guion
+    return acciones.colocar(guion) if guion.get("corta") else guion
 
 
 def protagonista(guion, ajustes):
@@ -123,7 +124,7 @@ def al_decir(e, palabra, si_no):
 
 
 def lista_para_guionista():
-    return "\n".join(f'  - "{k}": {v[0]}' for k, v in GAGS.items())
+    return "\n".join(f'  - "{k}": {v[0]}' for k, v in GAGS.items() if k not in acciones.FUERTES)
 
 
 # ------------------------------------------------------------------ sonidos

@@ -11,9 +11,9 @@ import re
 import bpy
 from mathutils import Matrix, Vector
 try:
-    from . import ambiente3d, encuadre, lugares, pugberto, realista, sketch3d, tomas as tomas_mod, variedad
+    from . import acciones, acciones3d, ambiente3d, encuadre, lugares, pugberto, realista, sketch3d, tomas as tomas_mod, variedad
 except ImportError:
-    import ambiente3d, encuadre, lugares, pugberto, realista, sketch3d, tomas as tomas_mod, variedad
+    import acciones, acciones3d, ambiente3d, encuadre, lugares, pugberto, realista, sketch3d, tomas as tomas_mod, variedad
 sketch3d.T = pugberto.T = sys.modules[__name__]        # el sketch y Pugberto usan los mismos materiales y figuras que este motor
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -2302,6 +2302,7 @@ def construir(plan, carpeta):
     if conf.get("gpu"):
         usar_gpu(sc)
     M["ambiente"] = ambiente3d.construir(M)
+    M["acciones"] = acciones3d.construir(M)
     M["calle"] = None
     if any(tk.get("realista") for tk in plan.get("tomas") or []):
         try:
@@ -2418,7 +2419,7 @@ def poner(M, t):
 def fotografiar(M, t, fps, destino):
     """Dibuja un cuadro. Mientras la cámara viaja, sale barrido como en una cámara de verdad."""
     sc, cam = bpy.context.scene, M["cam"]
-    viaja = cambio_en(M["plan"], t) is not None or bool((toma_en(M["plan"], t)[0] or {}).get("realista"))
+    viaja = cambio_en(M["plan"], t) is not None or acciones.fuerte(M["plan"], t, 0.6) is not None or bool((toma_en(M["plan"], t)[0] or {}).get("realista"))
     if viaja:
         lados = []
         for k in (-1, 1):
@@ -2507,7 +2508,8 @@ def _poner(M, t):
         sketch3d.poner(M, e, tk, tl, tlt, t)
         ambiente3d.poner(M, t)
         realista.camara(M, tk, tlt)
-        return ambiente3d.sacudir(M, t)
+        ambiente3d.sacudir(M, t)
+        return acciones3d.poner(M, t)
     prev = esc[i - 1]["posicion"] if (i > 0 and not e["corte"]) else None
     if tk and M["K"] and "cabeza" in M["C"] and tk["cosa"] not in tomas_mod.PARTES_COCHI and e.get("habla") in M["K"]["gente"]:
         M["C"]["raiz"].location = LEJOS                # junto a la cosa se ve a quien está hablando de ella
@@ -2660,6 +2662,7 @@ def ensayar(M):
     Devuelve las cajas de cada toma para acomodar los subtítulos y para el supervisor."""
     out = []
     plan = M["plan"]
+    M["ensaya"] = True                                  # el encuadre se mide sin los golpes a la cámara
     # para medir no hacen falta los escenarios ni los acabados finos: se apagan solo durante el ensayo
     finos = [m for o in bpy.data.objects for m in o.modifiers if m.show_viewport]
     for m in finos:
@@ -2762,6 +2765,7 @@ def ensayar(M):
         m.show_viewport = True
     for x in capas:
         x.exclude = False
+    M["ensaya"] = False
     return out
 
 

@@ -122,8 +122,8 @@ def _pelota(T):
 
 def construir(M):
     """Arma solo lo que este video necesita."""
-    from . import tresd as T0
-    T, A = P.T or T0, M["plan"].get("ambiente")
+
+    T, A = P.T, M["plan"].get("ambiente")
     if not A or not M.get("K"):
         return None
     clima, sucesos = A["clima"], {s["que"] for s in A["sucesos"]}
@@ -235,7 +235,7 @@ def poner(M, t):
         u = t - s["ini"]
         if not 0 <= u < s["dur"] + (1.2 if s["que"] == "olla" else 0):
             continue
-        p, parada = amb.lugar(s, t)
+        p, parada = amb.lugar(s, t, plan)
         if s["que"] == "mosca":
             o, C = R["mosca"], K["gente"]["tepalcate"]
             if C["raiz"].location.z > -30:                     # cerca de la nariz sigue a la nariz de verdad

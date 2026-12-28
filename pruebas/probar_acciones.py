@@ -1,0 +1,87 @@
+"""Las acciones y cómo se acomodan: python pruebas/probar_acciones.py"""
+import copy, json, math, sys, tempfile, unittest
+from pathlib import Path
+RAIZ = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(RAIZ), str(RAIZ / "pruebas")]
+from fabrica import acciones as A, ambiente, comedia, puestas, variedad
+from probar_ambiente import AJ, plan as base
+
+
+def plan(que, puesta="lado", titulo="x"):
+    p = dict(base("parque"), puesta=puesta)
+    g = {"titulo": titulo, "accion": que, "escenas": [{} for _ in range(10)]}
+    if que in A.FUERTES:
+        p["escenas"][6].update(gag=que, t_gag=2.5, fin=p["escenas"][6]["ini"] + 2.5 + A.FUERTES[que][1])
+        for a, b in zip(p["escenas"][6:], p["escenas"][7:]):
+            d = a["fin"] - b["ini"]
+            b.update(ini=b["ini"] + d, fin=b["fin"] + d, palabras=[[x + d, y + d] for x, y in b["palabras"]])
+        p["total"] = p["escenas"][-1]["fin"]
+    ambiente.planear(p, g, AJ)
+    return p
+
+
+class Acciones(unittest.TestCase):
+    def test_nadie_se_teletransporta_ni_se_encima(self):
+        for que in {**A.DE_PASO, **A.FUERTES}:
+            for pu in A.PLANAS if que in A.FUERTES else puestas.PUESTAS:
+                p = plan(que, pu)
+                self.assertEqual(len(p["acciones"]), 1, (que, pu))
+                a = p["acciones"][0]
+                antes = None
+                for n in range(int(p["total"] * 30)):
+                    t = n / 30
+                    q = [A.sitio(p, x, t) for x in ("tepalcate", "terco")]
+                    golpe = que in A.FUERTES and t > a["ini"] + A.CHOCA[que] - A.VUELA      # ahí manda acciones3d
+                    if antes and not golpe:
+                        for i, j in zip(q, antes):
+                            self.assertLess(math.dist(i[:2], j[:2]), 0.22 if que in A.FUERTES else 0.16, (que, pu, t))
+                            self.assertLess(abs((i[2] - j[2] + math.pi) % (2 * math.pi) - math.pi), 0.55, (que, pu, t))
+                    if not golpe:
+                        self.assertGreater(math.dist(q[0][:2], q[1][:2]), 0.85, (que, pu, t))
+                    antes = q
+
+    def test_no_estorban_y_suenan(self):
+        for que in A.DE_PASO:
+            p = plan(que)
+            a = p["acciones"][0]
+            for s in p["ambiente"]["sucesos"]:
+                self.assertTrue(a["ini"] + a["dur"] <= s["ini"] or a["ini"] >= s["ini"] + s["dur"])
+            self.assertIn("paso", [s[1] for s in p["sfx"]])
+        for n in ("paso", "manazo", "vuela", "estampa", "cristal", "rechina", "camara_cae"):
+            self.assertGreater(abs(ambiente.sonido(n)).max(), 0.1)
+
+    def test_solo_en_ciertos_videos_y_combinadas(self):
+        with tempfile.TemporaryDirectory() as d:
+            h = Path(d) / "historial"
+            h.mkdir()
+            salio = []
+            for k in range(60):
+                g = variedad.elegir({}, Path(d))
+                salio.append((g["accion"], g["puesta"], g["sala"], g["cliente"]))
+                if g["accion"] in A.FUERTES:
+                    self.assertIn(g["puesta"], A.PLANAS)
+                (h / f"2027-{k:03d}.json").write_text(json.dumps(g))
+            ac = [x[0] for x in salio]
+            self.assertTrue(12 <= ac.count("ninguna") <= 35, ac.count("ninguna"))
+            self.assertEqual(set(ac), set(A.PESO))
+            self.assertEqual({x[1] for x in salio}, set(puestas.PUESTAS))
+            self.assertFalse(any(a in A.FUERTES and b in A.FUERTES for a, b in zip(ac, ac[1:])))
+            self.assertLess(sum(x[1] in ("banquito", "estrado") for x in salio), 15)
+            self.assertGreater(len(set(salio)), 57)
+
+    def test_se_coloca_en_los_guiones(self):
+        for f in sorted((RAIZ / "guiones/pendientes").glob("*.json")):
+            g0 = json.loads(f.read_text(encoding="utf-8"))
+            for que in A.FUERTES:
+                g = copy.deepcopy(g0)
+                if not any(e.get("gag") in A.FUERTES for e in g["escenas"]):
+                    g["accion"] = que
+                comedia.ordenar(g)
+                esc = g["escenas"]
+                self.assertEqual(sum(e.get("gag") in A.FUERTES for e in esc), 1, f.name)
+                self.assertFalse(any(comedia.silencio(a) and comedia.silencio(b) for a, b in zip(esc, esc[1:])), f.name)
+                self.assertGreaterEqual(len({e["gag"] for e in esc if e.get("gag")}), 2, (f.name, que))
+
+
+if __name__ == "__main__":
+    unittest.main()

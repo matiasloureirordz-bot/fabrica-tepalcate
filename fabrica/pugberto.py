@@ -15,6 +15,8 @@ import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
+from . import acciones3d
+
 T = None                                   # el motor 3D (tresd.py) se pone aquí solo
 CABEZA = {"tepalcate": (0.84, 0.76), "terco": (0.80, 0.86)}      # cuánto sube la cabeza y de qué tamaño queda
 LEON, CREMA, NEGRO = (206, 168, 126), (234, 210, 176), (40, 33, 33)
@@ -382,6 +384,8 @@ class _Piernas:
             lado = self.v[:, 0] * sx > 0
             v[lado, 1] -= C["rodillas"][sx] * self.rodilla[lado]
             v[lado, 0] += sx * 0.25 * C["rodillas"][sx] * self.rodilla[lado]
+            if C.get("paso"):                            # camina: el pie se adelanta y la pierna lo alcanza
+                v[lado] += (1 - self.w[lado]) * np.array(C["paso"][sx])
         _cambia(self.o, v)
 
 
@@ -493,6 +497,7 @@ def articula(C, e, tl, t, expr, espejo):
     tronco.location = (0.045 * vaiven, 0.0, PIERNA - baja + 0.02 * min(1, arriba))
     tronco.rotation_euler = (0.035 * habla + 0.03 * da, 0.040 * vaiven, 0.05 * math.sin(t * 0.9 + fase) + 0.08 * (golpe[1] - golpe[-1]))
     cab.rotation_euler = (0.045 * da + 0.015 * math.sin(t * 1.9 + fase), -0.035 * vaiven + 0.035 * math.sin(t * 1.1 + 2 * fase), 0.05 * math.sin(t * 0.75 + fase) - 0.04 * (golpe[1] - golpe[-1]))
+    acciones3d.pies(C, e.get("ambiente"))
     r = e.get("ambiente")                                    # lo que le hace el ambiente (ver ambiente.py)
     if r:
         for eje in range(3):
