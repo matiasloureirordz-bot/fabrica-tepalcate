@@ -241,10 +241,15 @@ def main():
                 plan["tresd"] = {"fps": int(t3.get("cuadros_por_segundo", 12)), "muestras": int(t3.get("calidad", 8)),
                                  "ancho": int(t3.get("ancho", 540)), "gpu": bool(t3.get("usar_tarjeta_grafica", True)),
                                  **{k: int(v) for k, v in (g.get("tresd") or {}).items() if k in ("fps", "muestras")}}      # un video especial puede pedir más
-                lugar = lugares_reales.escoger({"titulo": g["titulo"], "lugar": g.get("lugar"), "sala": variedad.sala(g)}, ajustes, RAIZ / "historial")
+                fotos_lugar = Path(a.preparar or a.continuar or tmp) / "lugares"      # viajan con el plan a las máquinas que dibujan
+                pide = {"titulo": g["titulo"], "lugar": g.get("lugar"), "sala": variedad.sala(g), "version": g.get("version")}
+                if a.continuar and (Path(a.continuar) / "plan.json").exists():      # el mismo que ya se dibujó
+                    lugar = json.loads((Path(a.continuar) / "plan.json").read_text(encoding="utf-8")).get("lugar")
+                else:
+                    lugar = lugares_reales.del_dia(pide, ajustes, RAIZ / "historial", fotos_lugar)
                 afuera = realista.marcar(plan, ajustes) if lugar else 0
                 if afuera:
-                    plan["lugar"] = lugar
+                    plan["lugar"], plan["fotos_lugar"] = lugar, str(fotos_lugar)
                     print(f"  [calle] {afuera} tomas salen en la calle realista: {plan['lugar']}")
                 plan["boca"] = voz.volumen(audio)               # la boca se abre con el volumen de la voz
                 dir3 = Path(a.cuadros) if a.cuadros else Path(tmp) / "cuadros3d"
