@@ -2,6 +2,8 @@
 
 Todos ocupan el sitio de la sala: por dentro el escenario se sigue llamando "casa", los personajes pisan el mismo piso
 y lo que hay en cada lugar va de y = 3.4 para atrás, para no estorbarles. Cada lugar trae su luz y su banquito."""
+import colorsys
+import contextlib
 import math
 import random
 from . import pugberto as P
@@ -10,7 +12,44 @@ LUZ = {        # (color del cielo, fuerza, luz principal, color de la luz)
     "juzgado": ((0.92, 0.88, 0.84), 0.30, 720, (1, 0.94, 0.84)), "taqueria": ((1, 0.86, 0.66), 0.32, 720, (1, 0.90, 0.74)),
     "playa": ((0.62, 0.84, 1), 0.42, 760, (1, 0.96, 0.86)), "azotea": ((0.20, 0.24, 0.52), 0.42, 560, (1, 0.86, 0.68)),
     "gimnasio": ((0.86, 0.90, 1), 0.34, 760, (1, 0.97, 0.92)),
+    "tienda": ((0.90, 0.95, 1), 0.36, 760, (1, 0.97, 0.92)), "banco": ((0.92, 0.95, 0.90), 0.34, 760, (1, 0.95, 0.86)),
+    "mercado": ((1, 0.90, 0.76), 0.36, 760, (1, 0.93, 0.80)), "hogar": ((1, 0.88, 0.80), 0.32, 720, (1, 0.90, 0.78)),
+    "camion": ((0.76, 0.90, 1), 0.44, 760, (1, 0.96, 0.88)), "parque": ((0.70, 0.88, 1), 0.46, 780, (1, 0.96, 0.84)),
 }
+# Cada lugar sale en tres versiones. Adentro cambian la luz y el color de paredes, telas y alfombras; afuera, la hora del día.
+VERSION = [1]
+AFUERA = ("playa", "azotea", "camion", "parque")
+HORAS = {      # cielo de arriba, cielo de abajo, y (color del cielo, fuerza, luz principal, color de la luz)
+    "tarde": ((104, 92, 190), (255, 176, 112), ((1, 0.74, 0.62), 0.40, 720, (1, 0.80, 0.56))),
+    "noche": ((24, 30, 92), (92, 92, 176), ((0.34, 0.40, 0.80), 0.42, 600, (1, 0.88, 0.72))),
+    "manana": ((112, 178, 236), (255, 226, 204), ((0.92, 0.90, 1), 0.44, 740, (1, 0.93, 0.82))),
+}
+VERSIONES = {"azotea": (None, "tarde", "manana")}                  # la azotea ya es de noche; los demás de afuera ya son de día
+
+
+def _hora(cual):
+    return VERSIONES.get(cual, (None, "tarde", "noche"))[VERSION[0] - 1] if cual in AFUERA else None
+
+
+@contextlib.contextmanager
+def con_version(cual):
+    """Mientras se arma un lugar de adentro, gira el color de paredes, telas y papeles según la versión."""
+    T, giro = P.T, (0.0, 0.36, 0.62)[VERSION[0] - 1]
+    if cual in AFUERA or not giro:
+        yield
+        return
+    de_siempre = T.mat
+
+    def mat(color, tipo="liso", *a, **k):
+        if tipo in ("yeso", "tela") or (cual == "banco" and tipo == "liso" and a == (0.4,)):
+            h, l, s = colorsys.rgb_to_hls(*(c / 255 for c in color))
+            color = tuple(int(255 * c + 0.5) for c in colorsys.hls_to_rgb((h + giro) % 1, l, s * 0.85))
+        return de_siempre(color, tipo, *a, **k)
+    T.mat = mat
+    try:
+        yield
+    finally:
+        T.mat = de_siempre
 
 
 def _letrero(nombre, renglones, w, h, fondo, tinta, orilla=None):
@@ -27,6 +66,8 @@ def _fondo(nombre, arriba, abajo, pinta=None, brillo=0.9, y=24.0):
     """El cielo pintado, muy atrás."""
     from . import sketch3d
     w, h = 1600, 900
+    if _hora(nombre):
+        arriba, abajo, _ = HORAS[_hora(nombre)]
     im, d, _ = P.T._lienzo(w, h, arriba)
     for k in range(h):
         u = k / (h - 1)
@@ -420,22 +461,36 @@ def _gimnasio(s):
 HACER = {"juzgado": _juzgado, "taqueria": _taqueria, "playa": _playa, "azotea": _azotea, "gimnasio": _gimnasio}
 
 
+def existe(cual):
+    from . import lugares_comunes
+    return cual in HACER or cual in lugares_comunes.HACER
+
+
 def armar(S, carpeta, cual):
     """Arma el lugar y su luz. El despacho lo hace pugberto.despacho."""
+    from . import lugares_comunes
     T = P.T
     T._CARPETA[0] = str(carpeta)
     s = {"col": T.coleccion("esc_cobranza"), "papeles": []}
-    HACER[cual](s)
+    with con_version(cual):
+        (HACER.get(cual) or lugares_comunes.HACER[cual])(s)
     for nombre in ("cobranza", "hogar"):
         s[nombre] = T.vacio(nombre)
     T._COL[0] = None
-    T.AMBIENTE["casa"] = LUZ[cual]
+    luz = HORAS[_hora(cual)][2] if _hora(cual) else LUZ[cual]
+    if cual not in AFUERA and VERSION[0] > 1:            # adentro: tarde dorada o mañana fresca
+        c = ((1.0, 0.90, 0.74), (0.88, 0.95, 1.06))[VERSION[0] - 2]
+        luz = (tuple(min(1, a * b) for a, b in zip(luz[0], c)), luz[1], luz[2], tuple(min(1, a * (0.5 + 0.5 * b)) for a, b in zip(luz[3], c)))
+    T.AMBIENTE["casa"] = luz
     S["cobranza"] = s
 
 
 def banquito(cual):
     """Donde se sube el cliente: en cada lugar, otra cosa."""
     T = P.T
+    from . import lugares_comunes
+    if cual in lugares_comunes.HACER:
+        return T._grupo("banco", lambda: lugares_comunes.banquito(cual))["raiz"]
     if cual not in ("taqueria", "playa", "azotea", "gimnasio"):
         return P.tomos()
 

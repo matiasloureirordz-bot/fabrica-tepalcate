@@ -28,7 +28,15 @@ SALAS = {      # cómo se llama el lugar, para el guionista, y cómo se ve, para
     "playa": ("la playa: está de vacaciones y hasta ahí le llegan los clientes", "on a sunny beach with palm trees and the sea"),
     "azotea": ("la azotea de su edificio de noche, entre tinacos, ropa tendida y las luces de la ciudad", "on a rooftop at night with water tanks, hanging laundry and city lights"),
     "gimnasio": ("un gimnasio de barrio, con pesas, costal y espejos", "inside a neighborhood gym with weights and a punching bag"),
+    "tienda": ("una tienda de aparatos a crédito, con teles, lavadoras y un letrero que dice \"Enganche: $0, susto: $15,000\"", "inside a bright appliance store with TVs and washing machines"),
+    "banco": ("un banco con todas las ventanillas cerradas menos una y la fila eterna", "inside a bank with teller windows and rope barriers"),
+    "mercado": ("el mercado, entre puestos de fruta, costales y piñatas", "inside a colorful Mexican market with fruit stands and piñatas"),
+    "hogar": ("la sala de la casa del cliente, con su sillón, su tele y un cuadro que dice \"Hogar dulce hipoteca\"", "inside a cozy living room with a sofa and a TV"),
+    "camion": ("el camión de pasajeros, donde Pugberto da consulta entre parada y parada", "inside a city bus with yellow handrails"),
+    "parque": ("el parque, junto al quiosco y el globero", "in a sunny town park with a bandstand and balloons"),
 }
+# Qué tan seguido sale cada lugar: los de todos los días más, los raros menos.
+PESO = {"despacho": 3, "tienda": 3, "banco": 3, "mercado": 3, "hogar": 3, "taqueria": 2, "camion": 2, "parque": 2, "juzgado": 2, "gimnasio": 1, "azotea": 1, "playa": 1}
 
 
 
@@ -55,17 +63,26 @@ def usados(raiz, campo, omision):
     return lista
 
 
-def _el_que_descansa(opciones, lista):
-    """El que nunca ha salido o el que lleva más videos sin salir."""
-    return max(opciones, key=lambda q: (lista.index(q) if q in lista else len(lista) + 1, -list(opciones).index(q)))
+def version(guion_o_plan):
+    """1, 2 o 3: con qué luz y colores sale el lugar."""
+    v = (guion_o_plan or {}).get("version")
+    return v if v in (1, 2, 3) else 1
+
+
+def _el_que_toca(opciones, lista, peso=None):
+    """El que menos ha salido para lo que le toca según su peso; si empatan, el que lleva más sin salir. Nunca uno de los dos últimos."""
+    libres = [q for q in opciones if q not in lista[:2]] or list(opciones)
+    espera = lambda q: lista.index(q) if q in lista else len(lista) + 1
+    return min(libres, key=lambda q: ((lista.count(q) + 0.5) / (peso or {}).get(q, 1), -espera(q), list(opciones).index(q)))
 
 
 def elegir(guion, raiz):
-    """Le pone cliente y lugar al guion que no los trae. Regresa el mismo guion."""
+    """Le pone cliente, lugar y versión del lugar al guion que no los trae. Regresa el mismo guion."""
     if guion.get("cliente") not in CLIENTES and any("terco" in str(e.get("texto")).lower() for e in guion.get("escenas") or ()):
         guion["cliente"] = "terco"                    # lo llaman por su nombre
-    for campo, opciones, omision in (("cliente", CLIENTES, "terco"), ("sala", SALAS, "despacho")):
+    for campo, opciones, omision, peso in (("cliente", CLIENTES, "terco", None), ("sala", SALAS, "despacho", PESO)):
         if guion.get(campo) not in opciones:
-            guion[campo] = _el_que_descansa(opciones, usados(raiz, campo, omision))
+            guion[campo] = _el_que_toca(opciones, usados(raiz, campo, omision), peso)
+    if guion.get("version") not in (1, 2, 3):         # cada vez que regresa un lugar, sale en su siguiente versión
+        guion["version"] = usados(raiz, "sala", "despacho").count(guion["sala"]) % 3 + 1
     return guion
-

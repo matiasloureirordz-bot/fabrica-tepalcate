@@ -333,9 +333,10 @@ def _solo_cobranza(s):
 def oficina(S, carpeta):
     if T.PROTAGONISTA[0] == "pugberto":                # el licenciado recibe en su despacho
         from . import lugares
-        if T.SALA[0] in lugares.HACER:                 # o en el lugar que toque hoy
+        if lugares.existe(T.SALA[0]):                 # o en el lugar que toque hoy
             return lugares.armar(S, carpeta, T.SALA[0])
-        return T.pugberto.despacho(S, carpeta)
+        with lugares.con_version("despacho"):
+            return T.pugberto.despacho(S, carpeta)
     _sala(S, carpeta)
 
 

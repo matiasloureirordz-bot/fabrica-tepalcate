@@ -11,9 +11,9 @@ import re
 import bpy
 from mathutils import Matrix, Vector
 try:
-    from . import encuadre, pugberto, realista, sketch3d, tomas as tomas_mod, variedad
+    from . import encuadre, lugares, pugberto, realista, sketch3d, tomas as tomas_mod, variedad
 except ImportError:
-    import encuadre, pugberto, realista, sketch3d, tomas as tomas_mod, variedad
+    import encuadre, lugares, pugberto, realista, sketch3d, tomas as tomas_mod, variedad
 sketch3d.T = pugberto.T = sys.modules[__name__]        # el sketch y Pugberto usan los mismos materiales y figuras que este motor
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -2243,7 +2243,7 @@ def construir(plan, carpeta):
     conf = plan.get("tresd", {})
     M = {"plan": plan, "aj": {}}               # aj: ajustes de encuadre de cada toma (los decide ensayar)
     PROTAGONISTA[0] = plan.get("protagonista") or "tepalcate"
-    CLIENTE[0], SALA[0] = variedad.cliente(plan), variedad.sala(plan)
+    CLIENTE[0], SALA[0], lugares.VERSION[0] = variedad.cliente(plan), variedad.sala(plan), variedad.version(plan)
     M["S"] = hacer_escenarios()
     if any(e["escenario"] == "cobranza" for e in plan["escenas"]) or (sketch3d.toca(plan) or plan.get("corta")) and any(e["escenario"] == "casa" for e in plan["escenas"]):
         sketch3d.oficina(M["S"], carpeta)
