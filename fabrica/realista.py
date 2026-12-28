@@ -172,7 +172,7 @@ def construir(M):
     sc, azar = bpy.context.scene, random.Random(4)
     R = {"col": T.coleccion("calle"), "sala": sc.world, "exp": sc.view_settings.exposure, "prendida": False}
     try:
-        T.plano((0, 34, 0), (13.8, 150), _pared("adoquin", 2.9, (.78, .80, .86), 0.55, 0.25))
+        T.plano((0, 34, 0), (13.8, 150), _pared("adoquin", 2.9, (1.0, .86, .72), 0.95, 0.25))
         cemento = _pared("muro", 4.5, (.55, .53, .50))
         for s in (-1, 1):
             T.cubo((s * 9.6, 34, 0.13), (2.75, 75, 0.17), cemento, 0.05)
@@ -187,9 +187,9 @@ def construir(M):
                 k += 1
         R["aire"] = _petalos(R["col"], azar)
         sol = bpy.data.lights.new("sol", "SUN")
-        sol.energy, sol.angle, sol.color = 5.5, 0.03, (1, .80, .58)
+        sol.energy, sol.angle, sol.color = 9, 0.03, (1, .86, .66)
         frente = bpy.data.lights.new("frente", "AREA")
-        frente.energy, frente.size, frente.color = 620, 6, (1, .93, .85)
+        frente.energy, frente.size, frente.color = 520, 6, (1, .93, .85)
         for d, loc, giro in ((sol, (0, 0, 30), (math.radians(50), 0, math.radians(128))),
                              (frente, (-5, -8.8, 5.2), (Vector((0, 0, 1.4)) - Vector((-5, -8.8, 5.2))).to_track_quat("-Z", "Y").to_euler())):
             o = bpy.data.objects.new(d.name, d)
@@ -208,12 +208,26 @@ def construir(M):
     L.new(mp.outputs[0], env.inputs[0])
     L.new(env.outputs[0], n["Background"].inputs[0])
     n["Background"].inputs[1].default_value = 1.0
+    # la luz sale de la foto del cielo, pero lo que ve la cámara es un cielo azul y despejado
+    azul, sube, mira, rayo, junta = (n.new(x) for x in ("ShaderNodeValToRGB", "ShaderNodeSeparateXYZ", "ShaderNodeBackground", "ShaderNodeLightPath", "ShaderNodeMixShader"))
+    e = azul.color_ramp.elements
+    e[0].position, e[0].color, e[1].position, e[1].color = 0.5, (.62, .86, 1.0, 1), 0.72, (.05, .30, .95, 1)
+    L.new(tc.outputs["Generated"], sube.inputs[0])
+    alto = n.new("ShaderNodeMapRange")
+    alto.inputs["From Min"].default_value = -1
+    L.new(sube.outputs["Z"], alto.inputs["Value"])
+    L.new(alto.outputs[0], azul.inputs[0])
+    L.new(azul.outputs[0], mira.inputs[0])
+    L.new(rayo.outputs["Is Camera Ray"], junta.inputs[0])
+    L.new(n["Background"].outputs[0], junta.inputs[1])
+    L.new(mira.outputs[0], junta.inputs[2])
+    L.new(junta.outputs[0], n["World Output"].inputs[0])
     w.mist_settings.start, w.mist_settings.depth, w.mist_settings.falloff = 14, 120, "QUADRATIC"
     sc.view_layers[0].use_pass_mist = True
     g = R["neblina"] = bpy.data.node_groups.new("neblina", "CompositorNodeTree")
     g.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
     capa, sale, mz, ma, bl = (g.nodes.new(x) for x in ("CompositorNodeRLayers", "NodeGroupOutput", "ShaderNodeMix", "ShaderNodeMath", "CompositorNodeBlur"))
-    mz.data_type, ma.operation, ma.inputs[1].default_value = "RGBA", "MULTIPLY", 0.85
+    mz.data_type, ma.operation, ma.inputs[1].default_value = "RGBA", "MULTIPLY", 0.3
     ancho = sc.render.resolution_x
     bl.inputs["Size"].default_value = (ancho / 120, ancho / 120)
     g.links.new(capa.outputs["Mist"], bl.inputs["Image"])
@@ -221,7 +235,7 @@ def construir(M):
     g.links.new(ma.outputs[0], mz.inputs[0])
     colores = [i for i in mz.inputs if i.type == "RGBA"]
     g.links.new(capa.outputs["Image"], colores[0])
-    colores[1].default_value = (1.0, .88, .78, 1)
+    colores[1].default_value = (.95, .93, 1.0, 1)
     g.links.new([o for o in mz.outputs if o.type == "RGBA"][0], sale.inputs[0])
     sc.render.compositor_device = "CPU"
     R["rebotes"] = sc.cycles.max_bounces
@@ -261,8 +275,8 @@ def vestir(M, tk, t):
         R["prendida"], R["col"].hide_render = va, not va
         sc.world = R["mundo"] if va else R["sala"]
         sc.view_settings.view_transform = "AgX" if va else "Standard"
-        sc.view_settings.look = "AgX - Medium High Contrast" if va else "None"
-        sc.view_settings.exposure = 0.45 if va else R["exp"]
+        sc.view_settings.look = "AgX - Punchy" if va else "None"
+        sc.view_settings.exposure = 0.95 if va else R["exp"]
         sc.compositing_node_group = R["neblina"] if va else None
         sc.cycles.max_bounces = max(4, R["rebotes"]) if va else R["rebotes"]
     if va:
