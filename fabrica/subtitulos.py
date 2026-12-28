@@ -46,7 +46,9 @@ def lineas(linea, escenas=None, max_palabras=3, pausa=0.3):
             fin_frase = w["texto"][-1] in ".,:;?!…"
             sig = ws[k + 1]["inicio"] if k + 1 < len(ws) else None
             hueco = (sig - w["fin"]) if sig is not None else 0
-            if len(grupo) >= max_palabras or fin_frase or hueco > pausa or k + 1 == len(ws) or (len(grupo) == 2 and len(w["texto"]) > 7):
+            faltan = next((j for j, x in enumerate(ws[k:]) if x["texto"][-1] in ".,:;?!…"), len(ws) - 1 - k)      # palabras para acabar la frase
+            parejo = max_palabras == 3 and len(grupo) == 2 and faltan == 2      # cuatro palabras van de dos en dos: la última sola casi no se ve
+            if len(grupo) >= max_palabras or parejo or fin_frase or hueco > pausa or k + 1 == len(ws) or (len(grupo) == 2 and len(w["texto"]) > 7):
                 txts = [g["texto"] for g in grupo]
                 if hueco > pausa and not fin_frase:
                     txts[-1] = txts[-1] + "..."
