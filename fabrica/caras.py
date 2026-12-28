@@ -43,7 +43,7 @@ def gesto(C, e, tl, t, expr):
         for q in C[f"luz{sx}"]:
             q.hide_render = bool(C["parpadea"] > 0.6 or g[0] - g[1] < 30)
         if "lentes" in C:
-            baja = 0.6 * (1.25 - C[f"aro{sx}"].location.z)
+            baja = 0.3 * (1.25 - C[f"aro{sx}"].location.z)
             lx, ly, lz = C["lentes"]
             C[f"aro{sx}"].location = (sx * lx, ly - 0.55 * sale, lz - baja)
             C["puente"].location = (0, ly, lz - baja)
@@ -269,7 +269,7 @@ def pug(C):
         _Ceja(C, sx, arbol, 0.40, 1.775, 0.165, 0.046, (92, 62, 48))
     # lentes redondos y delgados
     oro = mat((240, 190, 76), "metal")
-    C["lentes"] = (0.40, -0.925, 1.385)
+    C["lentes"] = (0.40, -0.965, 1.405)
     for sx in (-1, 1):
         r = lambda f, a: math.copysign(abs(f(a)) ** 0.85, f(a))
         aro = C[f"aro{sx}"] = P._trazo([(0.325 * r(math.cos, a), 0.0, 0.315 * r(math.sin, a)) for a in (2 * math.pi * k / 48 for k in range(48))], 0.015, oro, True)
