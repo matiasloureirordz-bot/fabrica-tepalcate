@@ -7,7 +7,7 @@ No están armados por partes. El saco con sus mangas es una sola tela, y la cabe
 con pelo. mover_cochi solo dice dónde van las manos, qué tan alta está cada ceja y cuánto se abre la boca; `peinar` dobla
 las mallas para llegar ahí, justo antes de cada foto.
 
-Las caras viven en caras.py. La cara va colgada de "cabeza", una pieza vacía más arriba y más chica: ahí caben el cuello, el traje y las piernas."""
+Las caras viven en cara_pug.py (Pugberto) y caras.py (don Terco). La cara va colgada de "cabeza", una pieza vacía más arriba y más chica: ahí caben el cuello, el traje y las piernas."""
 import math
 import random
 import bpy
@@ -16,8 +16,8 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 T = None                                   # el motor 3D (tresd.py) se pone aquí solo
-ALTO, CHICO = 0.80, 0.86                   # cuánto sube la cabeza y de qué tamaño queda
-LEON, CREMA, NEGRO, OREJA = (238, 190, 134), (255, 230, 194), (104, 76, 68), (92, 66, 60)
+CABEZA = {"tepalcate": (0.84, 0.76), "terco": (0.80, 0.86)}      # cuánto sube la cabeza y de qué tamaño queda
+LEON, CREMA, NEGRO = (206, 168, 126), (234, 210, 176), (40, 33, 33)
 PELO, CARA = (118, 74, 48), (250, 202, 162)
 VIVOS = []                                 # los personajes armados en esta escena
 
@@ -104,7 +104,7 @@ def _pinta(base, color, u):
     return base + (np.asarray(color, np.float32) - base) * _suave(u)[:, None]
 
 
-def _mechones(v, n, m, tono, cuantos, largo, rumbo, grueso, semilla=1, donde=None, varia=0.25):
+def _mechones(v, n, m, tono, cuantos, largo, rumbo, grueso, semilla=1, donde=None, varia=None):
     """Pelitos: hojitas de dos tramos que nacen de la piel y se acuestan hacia `rumbo`. Regresa puntos, caras, colores y raíces."""
     azar = np.random.default_rng(semilla)
     m.calc_loop_triangles()
@@ -132,9 +132,9 @@ def _mechones(v, n, m, tono, cuantos, largo, rumbo, grueso, semilla=1, donde=Non
     pts = np.stack((p - lado * g - nn * 0.004, p + lado * g - nn * 0.004, medio + lado * g * 0.75, medio - lado * g * 0.75, punta), 1).reshape(-1, 3)
     i = np.arange(cuantos)[:, None] * 5
     caras = [tuple(f) for f in (i + np.array((0, 1, 2, 3))).tolist()] + [tuple(f) for f in (i + np.array((3, 2, 4))).tolist()]
-    luz = azar.uniform(1 - varia, 1 + varia, cuantos)[:, None]
+    luz = (azar.uniform(0.72, 1.3, cuantos) if varia is None else azar.uniform(1 - varia, 1 + varia, cuantos))[:, None]
     col = np.repeat(col * luz, 5, 0)
-    col[4::5] *= 1 + 0.6 * varia
+    col[4::5] *= 1.18 if varia is None else 1 + 0.6 * varia
     return pts.astype(np.float32), caras, col, np.repeat(p, 5, 0)
 
 
@@ -168,9 +168,9 @@ def _hecha(nombre, m, v, tono, material, pelos=(), pelona=None):
     return o, np.concatenate(raiz)
 
 
-def _pelaje(pelito=False):
+def _pelaje(pelito=False, parejo=False):
     """Piel con pelo corto: el color sale de la pieza."""
-    nombre = "pelito" if pelito else "pelaje"
+    nombre = "pelito" if pelito else "pelaje_parejo" if parejo else "pelaje"
     if nombre in bpy.data.materials:
         return bpy.data.materials[nombre]
     m = bpy.data.materials.new(nombre)
@@ -200,7 +200,7 @@ def _pelaje(pelito=False):
         return x.outputs[0]
     for q in (pelo, poro):
         liga(ata.outputs["Vector"], q.inputs["Vector"])
-    for q, f in ((osc, 0.86), (cla, 1.12)):
+    for q, f in ((osc, 0.86 if parejo else 0.6), (cla, 1.12 if parejo else 1.3)):
         q.operation = "SCALE"
         q.inputs["Scale"].default_value = f
         liga(tono.outputs["Color"], q.inputs[0])
@@ -516,7 +516,8 @@ def articula(C, e, tl, t, expr, espejo):
         C["manos"][n] = dict(palma=(palma.x * sx, palma.y, palma.z), dedos=max(0.0, T.lerp(da_, db, u)), signo=1.0,
                              muneca=T.lerp(ma, mb, u) + 0.6 * math.sin(math.pi * T.clamp((desde - 0.05) / 0.4)) * min(1, (b - a).length))
         salen.append(tronco.matrix_basis @ mano)
-    caras.gesto(C, e, tl, t, expr)
+    if "ojera" in C:
+        caras.gesto(C, e, tl, t, expr)
     C.update(expr=expr, sucio=True)
     return salen
 
@@ -652,7 +653,7 @@ def _nuevo(nombre, quien):
     # hombro, cuánto suben las manos, por dónde sale la polilla y a qué altura mira la cámara: los leen mover_cochi y sketch3d
     C = {"raiz": raiz, "quien": quien, "hombro": tuple(HOMBRO), "estira": 1.38, "salida": (0.34, -0.55, 1.0 + PIERNA), "centro": 1.36 + PIERNA, "mallas": [], "expr": "desconfiado"}
     cab = C["cabeza"] = T.vacio("cabeza")
-    cab.location, cab.scale = (0, 0, ALTO), (CHICO,) * 3
+    cab.location, cab.scale = (0, 0, CABEZA[quien][0]), (CABEZA[quien][1],) * 3
     for lado in ("i", "d"):                    # mover_cochi los coloca; quien se dobla es la malla
         for k in ("brazo1", "brazo2", "codo", "mano"):
             C[k + lado] = T.vacio(k)
@@ -681,25 +682,27 @@ def _termina(C, antes, antes_cab, cara):
 # ------------------------------------------------------------------ Lic. Pugberto
 def hacer():
     """El Lic. Pugberto: traje azul marino, corbata dorada, lentes dorados y todas las arrugas de la frente."""
-    from . import caras, sketch3d
+    from . import cara_pug, sketch3d
     mat, esfera, cubo = T.mat, T.esfera, T.cubo
     C, antes, antes_cab = _nuevo("cochi", "tepalcate")
     tinta = mat((20, 15, 15), "liso", 0.35)
-    oro, seda = mat((226, 176, 70), "metal"), mat((250, 176, 52), "liso", 0.32)
-    caras.pug(C)
+    oro, seda = mat((226, 176, 70), "metal"), mat((206, 154, 62), "liso", 0.32)
+    cara_pug.cabeza(C, tinta, oro)
     cara = [o for o in bpy.context.scene.objects if o not in antes_cab]
     # traje
-    azul, sombra, camisa = mat((44, 78, 158), "tela"), mat((34, 60, 126), "tela"), mat((246, 246, 250), "liso", 0.6)
+    azul, sombra, camisa = mat((34, 46, 84), "tela"), mat((26, 36, 68), "tela"), mat((246, 246, 250), "liso", 0.6)
     C["cuerpo"] = _prenda(C, azul, 0.90, 0.175, 0.128)
-    punos_, manos = [], []
+    punos_, manos, colores = [], [], []
     for sx in (-1, 1):
         punos_.append(_tubo_de([_en_brazo(sx, s) for s in (0.80, 0.93, 0.955, 0.96)], [0.108, 0.116, 0.116, 0.104]))
-        manos += _dedos(sx, 0.056, 0.0) + [_tubo_de([_en_brazo(sx, 0.84), _en_brazo(sx, 1.05)], [0.082, 0.086])]
+        p, puntas = cara_pug.dedos(sx, 0.040)
+        manos += p + [_tubo_de([_en_brazo(sx, 0.84), _en_brazo(sx, 1.05)], [0.082, 0.086])]
+        colores += puntas
     m, _ = _une(punos_, 0.018, 2)
     v, n = _puntos(m)
     o, r = _hecha("punos", m, v, None, camisa)
     C["mallas"].append(_Brazos(o, v, r))
-    _mano(C, manos, LEON, CREMA, 5200, 0.022)
+    _mano(C, manos, LEON, (168, 128, 92), 5200, 0.034, unas=(colores, NEGRO))
     antes_piernas = set(bpy.context.scene.objects)
     C["mallas"].append(_Piernas(_piernas(sombra, 0.10, 0.235, 0.215)))
     _zapatos()
@@ -745,16 +748,24 @@ def _todos(o):
     return v.reshape(-1, 3)
 
 
-def _mano(C, partes, color, punta, pelos, largo, desde=0.0):
+def _mano(C, partes, color, punta, pelos, largo, desde=0.0, unas=None):
     """Las dos manos (con antebrazo, si es de pelo) en una sola piel."""
     m, _ = _une(partes, 0.0125, 3)
     v, n = _puntos(m)
     c = np.tile(_lineal(color), (len(v), 1))
     s = np.where(v[:, 0] > 0, (v - HOMBRO) @ RUMBO, (v - HOMBRO * (-1, 1, 1)) @ (RUMBO * (-1, 1, 1))) / LARGO
-    c = _pinta(c, _lineal(punta), (s - 1.02) / 0.12)
+    pelona, varia, con_pelo = _suave((s - 1.02) / 0.12), 0.12, (s < 1.08) * (s > desde)
+    if unas:                                                                # la pata de Pugberto: peluda hasta los dedos y con uñas
+        pelona, varia = None, None
+        una = np.min([np.linalg.norm(v - np.array(p + Vector(RUMBO * (math.copysign(1, p.x), 1, 1)) * 0.040), axis=1) for p in unas[0]], 0) < 0.025
+        con_pelo = ~una * (s < 1.2)
+        c = _pinta(c, _lineal(punta), (s - 1.12) / 0.2)
+        c[una] = _lineal(unas[1])
+    else:
+        c = _pinta(c, _lineal(punta), (s - 1.02) / 0.12)
     eje = lambda p: np.where(p[:, :1] > 0, RUMBO, RUMBO * (-1, 1, 1))
     cuanto = lambda p: largo * (1 - 0.75 * np.clip((np.where(p[:, 0] > 0, (p - HOMBRO) @ RUMBO, (p - HOMBRO * (-1, 1, 1)) @ (RUMBO * (-1, 1, 1))) / LARGO - 0.95) / 0.15, 0, 1))
-    o, r = _hecha("manos", m, v, c, _pelaje(), [_mechones(v, n, m, c, pelos, cuanto, eje, 0.0045, 5, ((s < 1.08) * (s > desde)).astype(np.float32), 0.12)], _suave((s - 1.02) / 0.12))
+    o, r = _hecha("manos", m, v, c, _pelaje(parejo=not unas), [_mechones(v, n, m, c, pelos, cuanto, eje, 0.0045, 5, con_pelo.astype(np.float32), varia)], pelona)
     C["mallas"].append(_Brazos(o, _todos(o), r))
 
 
@@ -843,7 +854,7 @@ def hacer_terco():
     v, n = _puntos(m)
     v[:, 2] = np.maximum(v[:, 2], 0.012)
     c = _pinta(np.tile(_lineal(PELO), (len(v), 1)), _lineal(CARA), (-0.22 - v[:, 1]) / 0.14)
-    o, _ = _hecha("pies", m, v, c, _pelaje(), [_mechones(v, n, m, c, 5000, lambda p: 0.075 + 0 * p[:, 0], lambda p: np.tile((0.0, -0.3, -1.0), (len(p), 1)), 0.0055, 6, (v[:, 1] > -0.24).astype(np.float32))])
+    o, _ = _hecha("pies", m, v, c, _pelaje(parejo=True), [_mechones(v, n, m, c, 5000, lambda p: 0.075 + 0 * p[:, 0], lambda p: np.tile((0.0, -0.3, -1.0), (len(p), 1)), 0.0055, 6, (v[:, 1] > -0.24).astype(np.float32), 0.25)])
     C["mallas"] += [_Piernas(o), _Piernas(_piernas(beige, 0.20, 0.25, 0.245))]
     C["piernas"] = set(bpy.context.scene.objects) - antes_piernas
     v_ = lambda z: 27 * T.clamp((z - 0.84) / 0.45) ** 0.8                         # pecho peludo

@@ -1,4 +1,4 @@
-"""Las caras de Pugberto y don Terco: caricatura tierna, no animal de verdad.
+"""La cara de don Terco: caricatura tierna, no animal de verdad. (La de Pugberto está en cara_pug.py.)
 
 Ojos grandes que giran, párpados que aprietan de risa, cejas gorditas, cachetes con color y una sonrisa dibujada en la misma
 piel. La regla: que caigan bien a simple vista. Nada de arrugas hondas, colmillos, uñas ni ojos hundidos.
@@ -42,11 +42,6 @@ def gesto(C, e, tl, t, expr):
         globo.update_tag()
         for q in C[f"luz{sx}"]:
             q.hide_render = bool(C["parpadea"] > 0.6 or g[0] - g[1] < 30)
-        if "lentes" in C:
-            baja = 0.3 * (1.25 - C[f"aro{sx}"].location.z)
-            lx, ly, lz = C["lentes"]
-            C[f"aro{sx}"].location = (sx * lx, ly - 0.55 * sale, lz - baja)
-            C["puente"].location = (0, ly, lz - baja)
     C["gota"].location.x, C["gota"].location.z = 0.98, C["gota"].location.z + 0.10
 
 
@@ -90,7 +85,7 @@ class _Parpado:
     def __init__(self, C, sx, color, tinta, arriba):
         from . import sketch3d
         self.sx, self.arriba = sx, arriba
-        self.o = sketch3d._malla("parpado", [Vector(p) for p in self._forma(0)], self.A, P._pelaje(), 0.05)
+        self.o = sketch3d._malla("parpado", [Vector(p) for p in self._forma(0)], self.A, P._pelaje(parejo=True), 0.05)
         self.o.modifiers.new("liso", "SUBSURF").render_levels = 1
         self.o["lado"] = sx
         c = np.tile((*P._lineal(color), 0.0), (self.A * self.B, 1)).astype(np.float32)
@@ -216,70 +211,6 @@ def _al_frente(arbol, x, z, sale=0.0):
     return Vector((x, (p.y if p else -0.6) - sale, z))
 
 
-def pug(C):
-    """La cabeza de Pugberto."""
-    from . import sketch3d
-    T, esfera, mat = P.T, P.T.esfera, P.T.mat
-    b, tinta = mat(P.LEON, "liso", 0.8), mat((44, 28, 26), "liso", 0.4)
-    partes = [esfera((0, 0.05, 1.40), (0.93, 0.84, 0.80), b, 48), esfera((0, -0.62, 0.99), (0.40, 0.32, 0.27), b), esfera((0, -0.74, 0.80), (0.23, 0.20, 0.13), b),
-              esfera((0, 0.02, 0.62), (0.52, 0.48, 0.36), b)]
-    for sx in (-1, 1):
-        partes += [esfera((sx * 0.155, -0.79, 0.995), (0.225, 0.21, 0.165), b), esfera((sx * 0.46, -0.20, 1.03), (0.47, 0.50, 0.40), b)]
-    orejas = []
-    for sx in (-1, 1):                                                          # orejas dobladas; nacen de la misma piel
-        filas = (((0.30, -0.20, 2.02), (0.54, -0.04, 2.04), (0.78, 0.22, 1.84)), ((0.46, -0.44, 2.08), (0.76, -0.24, 2.16), (0.99, 0.08, 1.93)),
-                 ((0.64, -0.62, 1.93), (0.94, -0.40, 2.00), (1.12, -0.10, 1.80)), ((0.80, -0.70, 1.74), (1.02, -0.52, 1.77), (1.13, -0.28, 1.65)),
-                 ((0.97, -0.71, 1.54), (1.01, -0.67, 1.51), (1.04, -0.60, 1.54)))
-        o = sketch3d._malla("oreja", [Vector((sx * x, y, z)) for f in filas for x, y, z in f], 3, b, 0.10)
-        o.modifiers.new("lisa", "SUBSURF").levels = 3
-        orejas.append(len(partes))
-        partes.append(o)
-    boca = lambda x: 0.868 + np.where(x < 0.12, 2.6, 1.7) * (x - 0.12) ** 2         # la boquita de perro: una "w" que termina en sonrisa
-    m, arboles = P._une(partes, 0.021, 7, [_rendija(boca, 0.33)])
-    v, n = P._puntos(m)
-    arbol = _arbol(m)
-    x, y, z = np.abs(v[:, 0]), v[:, 1], v[:, 2]
-    dentro = P._lejos_de(arboles[-1], v) < 0.003
-    es_oreja = P._suave((0.035 - np.minimum(*(P._lejos_de(arboles[k], v) for k in orejas))) / 0.03) * P._suave((x - 0.42) / 0.14)
-    frente = P._suave((-0.30 - y) / 0.25)
-    # dos arruguitas de pug en la frente, suaves: lo justo para que se sepa qué perro es
-    h = np.maximum(0.60 * P._campana(z - (1.86 + 0.06 * np.cos(np.minimum(3.1, np.abs(x - 0.26) * 6))), 0.040) * P._suave((0.52 - x) / 0.2),
-                   0.45 * P._campana(z - (1.99 + 0.04 * np.cos(np.minimum(3.1, np.abs(x - 0.18) * 7))), 0.036) * P._suave((0.36 - x) / 0.2)) * (1 - es_oreja) * frente
-    c = P._pinta(np.tile(P._lineal(P.LEON), (len(v), 1)), P._lineal(P.CREMA), (1.02 - z) / 0.45)
-    c = P._pinta(c, P._lineal(P.CREMA), 0.55 * P._campana(x, 0.16) * P._suave((z - 1.35) / 0.2) * P._suave((1.95 - z) / 0.3) * frente)
-    ojo = np.sqrt(((x - 0.40) / 0.36) ** 2 + ((z - 1.41) / 0.39) ** 2)
-    c = P._pinta(c, P._lineal((150, 104, 78)), 0.75 * np.clip((1.10 - ojo) / 0.30, 0, 1) * frente)      # sombrita alrededor del ojo
-    hocico = np.sqrt((x / 0.43) ** 2 + ((z - 0.98) / 0.285) ** 2)
-    c = P._pinta(c, P._lineal(P.NEGRO), frente * np.clip((1.10 - hocico) / 0.20, 0, 1))
-    c = P._pinta(c, P._lineal((250, 150, 130)), 0.75 * P._campana(x - 0.62, 0.13) * P._campana(z - 1.09, 0.10) * frente)      # chapitas
-    c = P._pinta(c, P._lineal(P.OREJA), es_oreja)
-    c = P._pinta(c, P._lineal((48, 30, 30)), 0.9 * P._campana(z - boca(x), 0.014) * P._suave((0.35 - x) / 0.03) * P._suave((-0.6 - y) / 0.1))      # raya de la boca
-    c *= (1 - 0.30 * h)[:, None]
-    c[dentro] = P._lineal((150, 40, 52))
-    v = v - n * (0.030 * h)[:, None]
-    libre = (~dentro) * (ojo > 0.80) * (np.sqrt(x ** 2 + (z - 1.14) ** 2) > 0.13) * (np.abs(z - boca(x)) > 0.02)
-    peina = lambda p: np.stack((np.sign(p[:, 0]) * (0.25 + 0.7 * np.clip(-p[:, 1], 0, 1)), 0.75 + 0 * p[:, 1], -0.55 + 0.75 * np.clip((p[:, 2] - 1.35) / 0.4, 0, 1)), 1)
-    piel, raiz = P._hecha("cabeza", m, v, c, P._pelaje(), [P._mechones(v, n, m, c, 34000, lambda p: 0.026 + 0 * p[:, 0], peina, 0.0040, 3, libre.astype(np.float32), 0.10)])
-    nariz = mat((34, 24, 26), "liso", 0.14)
-    mn, _ = P._une([esfera((0, -1.0, 1.145), (0.140, 0.085, 0.080), nariz, 32)] + [esfera((sx * 0.07, -1.01, 1.125), (0.070, 0.075, 0.062), nariz, 24) for sx in (-1, 1)], 0.013, 5)
-    P._hecha("nariz", mn, P._puntos(mn)[0], None, nariz)
-    P._trazo([_al_frente(arbol, 0, q, 0.002) for q in (1.08, 1.03, 0.98, 0.94, 0.912)], 0.010, tinta)
-    _ojos(C, (0.40, -0.655, 1.41), (0.275, 0.185, 0.305), (150, 84, 36), (236, 188, 136), (58, 38, 34))
-    for sx in (-1, 1):
-        _Ceja(C, sx, arbol, 0.40, 1.775, 0.165, 0.046, (92, 62, 48))
-    # lentes redondos y delgados
-    oro = mat((240, 190, 76), "metal")
-    C["lentes"] = (0.40, -0.965, 1.405)
-    for sx in (-1, 1):
-        r = lambda f, a: math.copysign(abs(f(a)) ** 0.85, f(a))
-        aro = C[f"aro{sx}"] = P._trazo([(0.325 * r(math.cos, a), 0.0, 0.315 * r(math.sin, a)) for a in (2 * math.pi * k / 48 for k in range(48))], 0.015, oro, True)
-        mica, pata = esfera((0, 0, 0), (0.318, 0.006, 0.308), P._mica(), 32), P._trazo([(sx * 0.325, 0, 0.05), (sx * 0.43, 0.10, 0.06), (sx * 0.52, 0.45, 0.07), (sx * 0.55, 0.8, 0.03)], 0.013, oro)
-        mica.parent = pata.parent = aro
-    C["puente"] = P._trazo([(-0.085, 0, 0.09), (-0.04, -0.02, 0.115), (0.04, -0.02, 0.115), (0.085, 0, 0.09)], 0.015, oro)
-    lengua = esfera((0, -0.83, 0.82), (0.135, 0.15, 0.040), mat((255, 128, 138), "liso", 0.3), 24)
-    C["mallas"].append(_Rostro(piel, raiz, boca, 0.33, (0.60, 1.08), [(lengua, 0.835, 0.80)]))
-
-
 def chango(C):
     """La cabeza de don Terco."""
     T, esfera, mat = P.T, P.T.esfera, P.T.mat
@@ -323,7 +254,7 @@ def chango(C):
     con_pelo = (1 - np.clip(cara * 2, 0, 1)) * (1 - adentro) * ~corte
     alto = lambda p: np.clip((p[:, 2] - 1.9) / 0.3, 0, 1)
     peina = lambda p: np.stack((np.sign(p[:, 0]) * 0.45, 0.65 - 0.9 * alto(p), -0.7 + 1.6 * np.clip((p[:, 2] - 1.5) / 0.5, 0, 1)), 1)
-    piel, raiz = P._hecha("cabeza", m, v, c, P._pelaje(), [P._mechones(v, n, m, pelo, 30000, lambda p: 0.045 + 0.02 * alto(p), peina, 0.0046, 3, con_pelo.astype(np.float32), 0.13)],
+    piel, raiz = P._hecha("cabeza", m, v, c, P._pelaje(parejo=True), [P._mechones(v, n, m, pelo, 30000, lambda p: 0.045 + 0.02 * alto(p), peina, 0.0046, 3, con_pelo.astype(np.float32), 0.13)],
                           np.maximum(cara, np.maximum(adentro, corte)))
     _ojos(C, (0.35, -0.625, 1.40), (0.255, 0.185, 0.285), (140, 78, 34), (248, 196, 156), (70, 40, 32))
     for sx in (-1, 1):

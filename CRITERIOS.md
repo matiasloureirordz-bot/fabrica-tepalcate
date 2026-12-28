@@ -99,8 +99,8 @@ y una sola idea de dinero dicha como chiste, y se corta en el remate: sin ticket
 Para volver a los largos: `guion.corta: false`.
 
 **El Lic. Pugberto (desde el 27 de diciembre):** él es el protagonista, en su despacho, con don Terco de cliente. Ya no salen la mamá, la abuela ni la chancla: el supervisor de guion
-regresa el que las traiga. En los guiones su papel se sigue llamando `tepalcate`. Los dos se arman en `fabrica/pugberto.py`. Sus caras y emociones están en `fabrica/caras.py`: caricatura tierna, que caiga bien a simple vista
-(ojos grandes y brillantes, sonrisa, piel lisa, manos gorditas); nada de arrugas hondas, colmillos, uñas ni ojos hundidos. Para que vuelva Tepalcate: `personaje.protagonista: tepalcate`
+regresa el que las traiga. En los guiones su papel se sigue llamando `tepalcate`. Los dos se arman en `fabrica/pugberto.py`. La cara de don Terco está en `fabrica/caras.py`: caricatura tierna
+(ojos grandes y brillantes, sonrisa, piel lisa, manos gorditas). La de Pugberto está en `fabrica/cara_pug.py`: pug con antifaz negro, arrugas y lentes caídos. Así los eligió el dueño: no emparejarlos. Para que vuelva Tepalcate: `personaje.protagonista: tepalcate`
 en `ajustes.yaml` y regresar sus guiones de `guiones/tepalcate/` a `guiones/pendientes/`. Un solo video puede llevar al otro con `"protagonista"` en su guion.
 
 **Transiciones (desde el 26 de diciembre):** en los videos cortos nadie brinca de lugar. Si dos tomas comparten la sala, la cámara viaja de un personaje al otro en medio
