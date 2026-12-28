@@ -163,7 +163,7 @@ def preparar(cruda, sale, d):
     Path(f"{sale}.json").write_text(json.dumps({
         "mira": d["mira"], "sol": [round(sol[0], 3), round(sol[1], 1), energia, color], "frente": frente,
         "ambiente": round(min(1.6, max(0.35, 0.9 / max(.05, medio))), 3), "luz": 0.75, "medio": round(medio, 3), "contraste": round(fuerte, 1),
-        **({"alto": 5.4, "pared": 11.0} if d.get("techo") or d.get("cerca") else {"alto": 3.4}), **({"color": 1.1} if d.get("techo") or d.get("noche") else {}),
+        **({"alto": 5.4, "pared": 11.0} if d.get("techo") or d.get("cerca") else {"alto": 3.4}), **({"color": 1.3} if d.get("techo") or d.get("noche") else {}),
         **{k: d[k] for k in ("frente", "ambiente", "luz", "alto", "pared", "foto_clara", "color") if k in d}}), encoding="utf-8")
 
 
