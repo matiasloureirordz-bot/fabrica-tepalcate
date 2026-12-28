@@ -86,7 +86,7 @@ def _claro(nombre, color, alfa):
 
 
 def _mosca(T):
-    negro, ala = T.mat((22, 22, 30), "liso", 0.25), T.mat((226, 236, 250), "liso", 0.1)
+    negro, ala = T.mat((22, 22, 30), "liso", 0.25), _claro("ala", (0.80, 0.86, 0.95), 0.45)
     T.esfera((0, 0, 0), (0.055, 0.080, 0.052), negro, 20)
     T.esfera((0, -0.085, 0.012), (0.044, 0.040, 0.042), T.mat((30, 26, 34), "liso", 0.3), 18)
     for sx in (-1, 1):
