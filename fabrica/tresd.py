@@ -548,7 +548,8 @@ def mover_cochi(C, e, tl, t, prev_lugar):
     espejo = x > 0.4 and br in ("senalar_arriba", "senalar_abajo", "calculadora", "pensar", "pagar")
     if espejo:
         mi, md = Vector((-md.x, md.y, md.z)), Vector((-mi.x, mi.y, mi.z))
-    doblez = {}
+    if "mallas" in C:                              # un solo cuerpo, con sus articulaciones: la malla se dobla justo antes de la foto
+        mi, md = pugberto.articula(C, e, tl, t, expr, espejo)
     for n, sx, mano in (("i", -1, mi), ("d", 1, md)):
         hx, hy, hz = C.get("hombro", (1.02, -0.3, 0.86))
         hombro = Vector((sx * hx, hy, hz))
@@ -557,9 +558,6 @@ def mover_cochi(C, e, tl, t, prev_lugar):
         tubo(C[f"brazo2{n}"], codo, mano)
         C[f"codo{n}"].location = codo
         C[f"mano{n}"].location = mano
-        doblez[n] = (hombro, codo, mano)
-    if "mallas" in C:                              # un solo cuerpo: la malla se dobla justo antes de la foto
-        C.update(brazos=doblez, expr=expr, sucio=True)
     mano_activa = mi if espejo else md
     return dict(x=x, y=y, z=z, giro=giro, E=E, manos=(mi, md), espejo=espejo, mano=r.matrix_basis @ mano_activa if False else Vector((x, y, z)) + Vector((mano_activa.x * E, mano_activa.y * E, mano_activa.z * E)))
 

@@ -831,6 +831,25 @@ def _volumen(M, t):
     return v[min(len(v) - 1, int(t * 30))] if v else None
 
 
+def _venia(M, tk, quien, yo):
+    """Cómo estaba alguien al acabar la toma anterior, si las dos se ven seguidas en la misma sala."""
+    tomas = M["plan"]["tomas"]
+    k = next((k for k, x in enumerate(tomas) if x["ini"] == tk["ini"]), 0)
+    if not k or not tk.get("fluida"):
+        return dict(brazos=yo["brazos"], expresion=yo["expresion"], palabras=yo["palabras"] if yo.get("habla") == quien else ())
+    tk = tomas[k - 1]
+    e = M["plan"]["escenas"][tk["escena"]]
+    habla, caras, poses = e.get("habla") == quien, tk.get("caras") or {}, tk.get("poses") or {}
+    cerca = not tk.get("teles") and not tk.get("producto") and (tk["plano"] == "primer_plano" or tk["cosa"] not in COSAS and (tk["plano"] == "detalle" or tk["cosa"] == "ojos"))
+    if cerca:                                          # de cerca (ver _cara) el que sale tiene las manos libres y el otro desconfía
+        suya = quien == (tk["cosa"] if tk["cosa"] in BARROS else "tepalcate")
+        cara, pose = caras.get(quien) or (tk.get("emocion") if suya else "desconfiado"), "abajo" if suya or not habla else "mostrar"
+    else:
+        cara = caras.get(quien) or (tk.get("emocion") if habla or quien == "tepalcate" else "satisfecho")
+        pose = poses.get(quien) or ("mostrar" if habla else "abajo")
+    return dict(brazos=pose, expresion="susto" if cara == "shock" else cara, palabras=e["palabras"] if habla else ())
+
+
 def _actuar(M, e, tk, quien, t, tl, sitio, **k):
     """Pone a alguien en su lugar con su cara y su pose, igual que en el motor 2D."""
     habla = e.get("habla") == quien
@@ -843,8 +862,10 @@ def _actuar(M, e, tk, quien, t, tl, sitio, **k):
     yo.update(k)
     if cara == "shock":
         yo["expresion"] = "susto"
+    if "tronco" in M["K"]["gente"][quien]:                                     # la pose sigue de la toma anterior a esta, sin brincar
+        yo.update(desde=t - tk["ini"], antes=_venia(M, tk, quien, yo))
     c = T.mover_cochi(M["K"]["gente"][quien], yo, tl, t, None)
-    if habla and any(a <= t < b for a, b in e["palabras"]):                    # al hablar se mece con la frase
+    if habla and "tronco" not in M["K"]["gente"][quien] and any(a <= t < b for a, b in e["palabras"]):      # al hablar se mece con la frase
         M["K"]["gente"][quien]["raiz"].rotation_euler.x = 0.035 * math.sin(t * 8.5)
     else:
         M["K"]["gente"][quien]["raiz"].rotation_euler.x = 0.0
@@ -1321,7 +1342,7 @@ def cajas(M):
     if v.get("ver"):                                   # los renglones de la cuenta larguísima
         p, largo = M["K"]["cuenta"]["papel"], (124 + 82 * v["ver"]) / 1500 * PAPEL[1]
         textos.append((ve(p, [(x, 0, z) for x in (-PAPEL[0] / 2, PAPEL[0] / 2) for z in (0, -largo)]), False))
-    cuerpos = [ve(r, [(x, y, z) for x in (-1.2, 1.2) for y in (-0.8, 0.6) for z in (0.0, 2.55 if r.name in aparte else 2.2)]) for r in v["cuerpos"]]
+    cuerpos = [ve(r, [(x, y, z) for x in (-1.2, 1.2) for y in (-0.8, 0.6) for z in (0.0, 2.65 if r.name in aparte else 2.2)]) for r in v["cuerpos"]]
     r = v["cuerpos"][0] if v["cuerpos"] else None
     cara = v["modo"] == "cara"
     ojos = ve(rostro(r), [(x, -1.02, z) for x in (-0.81, 0.81) for z in (0.92, 1.6)]) if cara else None

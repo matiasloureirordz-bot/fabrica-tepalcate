@@ -24,6 +24,7 @@ VIVOS = []                                 # los personajes armados en esta esce
 # el brazo en reposo: sale del hombro hacia abajo y hacia afuera
 HOMBRO, RUMBO, LARGO = np.array((0.58, -0.05, 1.08)), np.array((0.88, -0.12, -0.44)), 0.78
 RUMBO = RUMBO / np.linalg.norm(RUMBO)
+HUESO, PIERNA = 0.50, 0.12                 # largo de cada mitad del brazo, y cuánto se estiran las piernas
 
 
 # ------------------------------------------------------------------ mallas de una sola pieza
@@ -316,39 +317,93 @@ def _giros(a, b):
     return np.eye(3) + k + (k @ k) / np.maximum(1 + c, 0.06)[:, None, None]
 
 
-def _curva(hombro, codo, mano, n=48):
-    """El brazo como una curva: hombro, codo redondo y muñeca. Regresa sus puntos y su dirección en cada punto."""
+def _hueso(hombro, codo, mano, eje, n=48):
+    """El brazo: hombro, codo y muñeca. Los dos huesos van derechos y solo se redondea el codo. Regresa los puntos y el giro
+    en cada punto; el giro pasa de uno a otro, así la tela no se tuerce de golpe."""
     h, c, m = (np.array(x, float) for x in (hombro, codo, mano))
-    u = np.linspace(0, 1, n)[:, None]
-    p = (1 - u) ** 2 * h + 2 * u * (1 - u) * (c * 1.35 - (h + m) * 0.175) + u ** 2 * m
+    u, f = np.linspace(0, 1, n), 0.2
+    a, b = c + (h - c) * 2 * f, c + (m - c) * 2 * f
+    w = np.clip((u - 0.5 + f) / (2 * f), 0, 1)[:, None]
+    p = np.where((u < 0.5 - f)[:, None], h + (c - h) * 2 * u[:, None], np.where((u > 0.5 + f)[:, None], c + (m - c) * (2 * u[:, None] - 1),
+                                                                             (1 - w) ** 2 * a + 2 * w * (1 - w) * c + w ** 2 * b))
     d = np.gradient(p, axis=0)
-    return p, d / (np.linalg.norm(d, axis=1)[:, None] + 1e-9)
+    d /= np.linalg.norm(d, axis=1)[:, None] + 1e-9
+    G = [_giros(eje, d[:1])[0]]
+    for k in range(1, n):
+        G.append(_giros(d[k - 1], d[k:k + 1])[0] @ G[-1])
+    return p, np.array(G)
+
+
+def _sobre(eje, a):
+    """Giros alrededor de un eje, uno por cada ángulo."""
+    x, y, z = eje
+    k = np.array(((0, -z, y), (z, 0, -x), (-y, x, 0)))
+    a = np.asarray(a, float)[:, None, None]
+    return np.eye(3) + np.sin(a) * k + (1 - np.cos(a)) * (k @ k)
 
 
 class _Brazos:
-    """Una malla que sigue a los dos brazos: la tela de las mangas, los punos_ o las manos."""
+    """Una malla que sigue a los dos brazos: la tela de las mangas, los puños o las manos. También dobla la muñeca y los dedos."""
+    NUDILLO, DEDO = 0.105, 0.185                         # a qué distancia de la muñeca se doblan los dedos
 
     def __init__(self, o, v, raiz, peso=None):
         self.o, self.v, self.lados = o, v.astype(np.float64), {}
         for n, sx in (("i", -1), ("d", 1)):
             eje, h = RUMBO * (sx, 1, 1), HOMBRO * (sx, 1, 1)
-            s = (raiz - h) @ eje / LARGO
             w = (raiz[:, 0] * sx > 0) * (1.0 if peso is None else peso)
             i = np.flatnonzero(w > 0.001)
             w, s = w[i], (self.v[i] - h) @ eje / LARGO
-            self.lados[n] = (i, w[:, None], s, self.v[i] - h - np.outer(s * LARGO, eje), eje)
+            g = Vector(eje).to_track_quat("Z", "Y")
+            a_lo_ancho, palma = np.array(g @ Vector((1, 0, 0))), np.array(g @ Vector((0, -1, 0)))
+            fuera = self.v[i] - h - np.outer(np.clip(s, 0, 1) * LARGO, eje)      # desde el hueso; pasando la muñeca, desde la muñeca
+            self.lados[n] = (i, w[:, None], s, fuera, eje, a_lo_ancho, palma)
 
     def dobla(self, C):
         v = self.v.copy()
-        for n, (i, w, s, fuera, eje) in self.lados.items():
-            p, d = _curva(*C["brazos"][n])
+        for n, (i, w, s, fuera, eje, ancho, palma) in self.lados.items():
+            if ("hueso", n) not in C:
+                C["hueso", n] = _hueso(*C["brazos"][n], eje)
+            p, G = C["hueso", n]
+            q = C["manos"][n]
+            lejos = (s - 1) * LARGO
+            if lejos.max() > 0.02:                       # muñeca y dedos
+                fuera = fuera.copy()
+                for donde, ang in ((self.DEDO, q["dedos"] * 1.1), (self.NUDILLO, q["dedos"]), (0.0, q["muneca"])):
+                    k = np.flatnonzero(lejos > donde - 0.03)
+                    eje_ = eje * donde
+                    R = _sobre(ancho * q["signo"], ang * _suave((lejos[k] - donde + 0.03) / 0.06))
+                    fuera[k] = eje_ + np.einsum("nij,nj->ni", R, fuera[k] - eje_)
+            final = G[-1]                                # la palma mira a donde debe: se tuerce el antebrazo, no la muñeca
+            quiere, d = np.array(q["palma"], float), final @ eje
+            mira, quiere = final @ palma, quiere - d * (quiere @ d)
+            gira = math.atan2(np.cross(mira, quiere) @ d, mira @ quiere) * min(1.0, np.linalg.norm(quiere) / 0.35)
+            fuera = np.einsum("nij,nj->ni", _sobre(eje, gira * _suave((s - 0.30) / 0.65)), fuera)
             x = np.clip(s, 0, 1) * (len(p) - 1)
             k = np.minimum(x.astype(int), len(p) - 2)
             f = (x - k)[:, None]
-            G = _giros(eje, d)
-            centro = p[k] * (1 - f) + p[k + 1] * f + d[k] * ((s - np.clip(s, 0, 1)) * LARGO)[:, None]
             g = G[k] * (1 - f)[:, :, None] + G[k + 1] * f[:, :, None]
-            v[i] = v[i] * (1 - w) + (centro + np.einsum("nij,nj->ni", g, fuera)) * w
+            atras = np.einsum("nij,j->ni", g, eje) * (np.minimum(s, 0) * LARGO)[:, None]
+            fuera_ = fuera - np.outer(np.minimum(s, 0) * LARGO, eje)
+            v[i] = v[i] * (1 - w) + (p[k] * (1 - f) + p[k + 1] * f + atras + np.einsum("nij,nj->ni", g, fuera_)) * w
+        _cambia(self.o, v)
+
+
+class _Piernas:
+    """El pantalón y las piernas: los pies se quedan plantados, la cadera sigue al tronco y las rodillas se doblan."""
+
+    def __init__(self, o):
+        self.o, self.v = o, _todos(o).astype(np.float64)
+        z = self.v[:, 2]
+        self.w = _suave((z - 0.15) / 0.36)[:, None]
+        self.rodilla = _campana(z - 0.27, 0.11)
+
+    def dobla(self, C):
+        M = np.array(C["tronco"].matrix_basis)
+        v = self.v + self.w * (self.v @ M[:3, :3].T + M[:3, 3] - self.v)
+        for sx in (-1, 1):
+            lado = self.v[:, 0] * sx > 0
+            v[lado, 1] -= C["rodillas"][sx] * self.rodilla[lado]
+            v[lado, 0] += sx * 0.25 * C["rodillas"][sx] * self.rodilla[lado]
         _cambia(self.o, v)
 
 
@@ -428,9 +483,129 @@ def peinar():
     """Dobla las mallas de quien se haya movido desde la última foto. Se llama justo antes de dibujar."""
     for C in VIVOS:
         if C.get("sucio"):
+            for n in ("i", "d"):
+                C.pop(("hueso", n), None)
             for q in C["mallas"]:
                 q.dobla(C)
             C["sucio"] = False
+
+
+# ------------------------------------------------------------------ actuar: nunca se quedan tiesos
+def _resorte(u):
+    """Llega rápido, se pasa tantito y se asienta."""
+    return 0.0 if u <= 0 else 1 - math.exp(-6.2 * u) * math.cos(6.5 * u)
+
+
+# a dónde van las manos cuando no tienen encargo: (lugar, hacia dónde mira la palma, qué tan cerrados los dedos); x hacia afuera
+LIBRES = {"satisfecho": ((0.90, -0.34, 0.45), (-1, 0.1, 0), 0.40), "desconfiado": ((0.89, -0.36, 0.46), (-1, 0.1, 0), 0.45), "sorpresa": ((0.88, -0.62, 0.86), (-0.3, -0.6, 0.6), 0.10),
+          "susto": ((0.66, -0.80, 1.00), (-0.2, -1, 0.1), 0.25), "enojo": ((0.84, -0.42, 0.66), (-0.8, 0, -0.5), 1.15), "risa": ((0.62, -0.80, 0.78), (-0.6, 0.6, 0.2), 0.45)}
+PLATICA = ((0.70, -0.80, 0.86), (-0.55, -0.1, 0.8), 0.22)
+
+
+def _frase(palabras, t):
+    """Qué tanto está hablando (sube y baja suave) y el golpe de voz que le toca a cada mano."""
+    habla, golpe = 0.0, {-1: 0.0, 1: 0.0}
+    for k, (a, b) in enumerate(palabras):
+        habla = max(habla, 1 - float(_suave(max(a - 0.12 - t, t - b, 0) / 0.40)))
+        lado = 1 if (k * 7 // 3) % 3 else -1
+        golpe[lado] = max(golpe[lado], (0.55 + 0.45 * ((k * 37) % 10) / 10) * math.exp(-((t - a - 0.10) / 0.17) ** 2))
+    return habla, golpe
+
+
+def _quiere(pose, cara, palabras, t, fase, espejo):
+    """Dónde irían las manos en este instante con esta pose, esta cara y esta frase."""
+    habla, golpe = _frase(palabras, t)
+    izq, der, modo = T.POSES[pose]
+    lugares = {-1: izq, 1: der}
+    if espejo:
+        lugares = {-1: (900 - der[0], der[1]), 1: (900 - izq[0], izq[1])}
+    manos = {}
+    for sx, p in lugares.items():
+        f, g = fase + 1.9 * sx, golpe[sx]
+        if p[1] == 735:                                      # mano libre
+            L, P, dedos = LIBRES.get(cara, LIBRES["satisfecho"])
+            k = habla * (0.92 if sx > 0 else 0.80)
+            lugar = Vector(L).lerp(Vector(PLATICA[0]), k) + Vector((0.10, -0.06, 0.24)) * g
+            palma, dedos = Vector(P).lerp(Vector(PLATICA[1]), k), T.lerp(dedos, PLATICA[2], k) - 0.2 * g
+            tiembla = 0.018 * math.sin(t * 31 + f) if cara == "susto" else 0.0
+            lugar += Vector((0.5 * tiembla, 0, tiembla))
+            if cara == "risa":
+                lugar.z += 0.05 * math.sin(t * 13 + f) * (1 - k)
+            muneca = 0.12 + 0.22 * math.sin(t * 2.1 + f - 0.7) - 0.5 * g
+        else:
+            q = T._mano3(p, 1.0 if modo == 2 else 0.0)
+            lugar = Vector((q.x * 0.84 * sx, q.y, q.z * 1.38))
+            palma, dedos, muneca = Vector((-0.2, -0.45, 1.0)), 0.15, 0.15 * math.sin(t * 2.3 + f)
+            if pose in ("arriba", "cargar"):
+                if pose == "arriba":                          # brazos al aire: cada uno a su ritmo, con la mano que llega después
+                    lugar += Vector((0.16 * math.sin(t * 6.1 + f), 0.10 * math.sin(t * 4.3 + f), -0.10 + 0.17 * math.sin(t * 8.7 + 1.1 * f)))
+                    muneca = 0.50 * math.sin(t * 8.7 + 1.1 * f - 1.1)
+                palma, dedos = Vector((0, -1, 0.1)), 0.15 + 0.15 * math.sin(t * 8.7 + 1.1 * f - 1.8)
+            elif pose in ("mostrar", "pagar", "calculadora"):
+                lugar.y -= 0.30 + (0.35 if pose != "mostrar" else 0.0)
+                lugar = lugar.lerp(Vector(PLATICA[0]) + Vector((0.16, 0, 0.14)), 0.35 * habla) + Vector((0.08, -0.04, 0.20)) * g
+                muneca -= 0.45 * g
+            elif pose == "cadera":
+                lugar, palma, dedos = Vector((0.80, -0.30, 0.68)), Vector((-0.8, 0.2, -0.5)), 0.95
+            elif pose == "pensar":                            # la mano en la barbilla, que da golpecitos
+                lugar, palma = Vector((0.24, -0.98, 1.13 + 0.025 * math.sin(t * 5))), Vector((-0.2, 0.9, 0.3))
+                dedos = 0.75 + 0.15 * math.sin(t * 5 - 1)
+            elif pose == "tapar_ojos":
+                palma = Vector((0, 1, 0))
+            elif pose.startswith("senalar"):
+                lugar.y -= 0.5 if pose == "senalar_abajo" else 0.15
+                lugar.z += 0.07 * math.sin(t * 7)
+                palma, muneca = Vector((-0.6, 0, -0.6)), 0.25 * math.sin(t * 7 - 1)
+        lugar += Vector((0.022 * math.sin(t * 1.7 + f), 0.026 * math.sin(t * 1.25 + 2 * f), 0.024 * math.sin(t * 2.05 + 1.3 * f)))
+        manos[sx] = (lugar, palma, dedos, muneca)
+    return manos, habla, golpe
+
+
+def articula(C, e, tl, t, expr, espejo):
+    """Hombros, codos, muñecas, dedos, cintura, cabeza y rodillas de este instante. Regresa las dos manos."""
+    fase = 0.0 if C["quien"] == "tepalcate" else 2.4
+    dice = e["palabras"] if e.get("habla") in (None, C["quien"]) else ()
+    ahora, habla, golpe = _quiere(e["brazos"], expr, dice, t, fase, espejo)
+    antes = e.get("antes") or dict(brazos=e["brazos_prev"], expresion=expr, palabras=dice)
+    desde = e.get("desde", tl)
+    previo = _quiere(antes["brazos"], antes["expresion"], antes["palabras"], t, fase, espejo) if desde < 1.1 else (ahora, habla, golpe)
+    k = _resorte(desde)
+    habla = T.lerp(previo[1], habla, min(1, k))
+    golpe = {sx: T.lerp(previo[2][sx], golpe[sx], min(1, k)) for sx in golpe}
+    da = golpe[-1] + golpe[1]
+    # la cintura carga el peso de un pie al otro; la cabeza va por su cuenta
+    vaiven = math.sin(t * 1.45 + fase)
+    tronco, cab = C["tronco"], C["cabeza"]
+    arriba = sum(max(0.0, ahora[sx][0].z - 1.2) for sx in (-1, 1))
+    baja = 0.022 * (1 + math.sin(t * 2.9 + fase)) + 0.035 * da
+    tronco.location = (0.045 * vaiven, 0.0, PIERNA - baja + 0.02 * min(1, arriba))
+    tronco.rotation_euler = (0.035 * habla + 0.03 * da, 0.040 * vaiven, 0.05 * math.sin(t * 0.9 + fase) + 0.08 * (golpe[1] - golpe[-1]))
+    cab.rotation_euler = (0.045 * da + 0.015 * math.sin(t * 1.9 + fase), -0.035 * vaiven + 0.035 * math.sin(t * 1.1 + 2 * fase), 0.05 * math.sin(t * 0.75 + fase) - 0.04 * (golpe[1] - golpe[-1]))
+    C["rodillas"] = {sx: 0.03 + 1.1 * baja + 0.05 * max(0.0, -sx * vaiven) for sx in (-1, 1)}
+    C["brazos"], C["manos"], salen = {}, {}, []
+    for n, sx in (("i", -1), ("d", 1)):
+        ks = _resorte(desde - (0.05 if sx < 0 else 0.0))                     # un brazo arranca antes que el otro
+        (a, pa, da_, ma), (b, pb, db, mb) = previo[0][sx], ahora[sx]
+        mano = a.lerp(b, ks) + Vector((0, -0.22, 0)) * math.sin(math.pi * T.clamp(ks)) * min(1, (b - a).length)      # la mano viaja en arco
+        mano = Vector((mano.x * sx, mano.y, mano.z))
+        hombro = Vector(HOMBRO * (sx, 1, 1))
+        sube = T.clamp((mano.z - 1.0) / 0.9)
+        hombro += Vector((-0.03 * sx * sube, -0.05 * T.clamp((-0.5 - mano.y) / 0.4), 0.07 * sube + 0.012 * math.sin(t * 2.0 + fase)))
+        va = mano - hombro
+        tope = 2 * HUESO * 0.965                                             # el codo nunca se estira del todo
+        va *= tope * math.tanh(va.length / tope * 1.25) / va.length if va.length > 0.62 * tope else 1.0
+        mano, largo = hombro + va, va.length
+        eje, polo = va.normalized(), Vector((sx * 0.80, 0.50, -0.50 + 0.12 * math.sin(t * 1.6 + fase + sx)))
+        polo = (polo - eje * polo.dot(eje)).normalized()
+        codo = hombro + va * 0.5 + polo * math.sqrt(max(0.004, HUESO ** 2 - (largo / 2) ** 2))
+        u = T.clamp(ks)
+        palma = pa.lerp(pb, u)
+        C["brazos"][n] = (hombro, codo, mano)
+        C["manos"][n] = dict(palma=(palma.x * sx, palma.y, palma.z), dedos=max(0.0, T.lerp(da_, db, u)), signo=1.0,
+                             muneca=T.lerp(ma, mb, u) + 0.6 * math.sin(math.pi * T.clamp((desde - 0.05) / 0.4)) * min(1, (b - a).length))
+        salen.append(tronco.matrix_basis @ mano)
+    C.update(expr=expr, sucio=True)
+    return salen
 
 
 # ------------------------------------------------------------------ cuerpo
@@ -590,7 +765,7 @@ def _nuevo(nombre, quien):
     raiz = T.vacio(nombre)
     antes.add(raiz)
     # hombro, cuánto suben las manos, por dónde sale la polilla y a qué altura mira la cámara: los leen mover_cochi y sketch3d
-    C = {"raiz": raiz, "quien": quien, "hombro": tuple(HOMBRO), "estira": 1.38, "salida": (0.34, -0.55, 1.0), "centro": 1.36, "mallas": [], "expr": "desconfiado"}
+    C = {"raiz": raiz, "quien": quien, "hombro": tuple(HOMBRO), "estira": 1.38, "salida": (0.34, -0.55, 1.0 + PIERNA), "centro": 1.36 + PIERNA, "mallas": [], "expr": "desconfiado"}
     cab = C["cabeza"] = T.vacio("cabeza")
     cab.location, cab.scale = (0, 0, ALTO), (CHICO,) * 3
     for lado in ("i", "d"):                    # mover_cochi los coloca; quien se dobla es la malla
@@ -610,6 +785,10 @@ def _termina(C, antes, antes_cab, cara):
             o.parent = C["cabeza"]
     for k in ("ceja-1", "ceja1", "boca", "lengua"):
         C[k].parent = C["cabeza"]
+    tronco = C["tronco"] = T.vacio("tronco")                 # de la cadera para arriba; las piernas y los pies se quedan en la raíz
+    for o in set(bpy.context.scene.objects) - antes - C.pop("piernas") - {tronco}:
+        if o.parent is None:
+            o.parent = tronco
     T.hijos(C["raiz"], antes)
     return C
 
@@ -722,8 +901,10 @@ def hacer():
     o, r = _hecha("punos", m, v, None, camisa)
     C["mallas"].append(_Brazos(o, v, r))
     _mano(C, manos, colores, LEON, (168, 128, 92), NEGRO, 5200, 0.034)
-    _piernas(sombra, 0.10, 0.235, 0.215)
+    antes_piernas = set(bpy.context.scene.objects)
+    C["mallas"].append(_Piernas(_piernas(sombra, 0.10, 0.235, 0.215)))
     _zapatos()
+    C["piernas"] = set(bpy.context.scene.objects) - antes_piernas
     v_ = lambda z: 36 * T.clamp((z - 0.70) / 0.56) ** 0.8                          # abertura del saco
     _tela(lambda z: -v_(z) - 2, v_, _alturas(0.70, 1.36, 18), camisa, 0.012, 16, 0.012)
     for sx in (-1, 1):
@@ -984,7 +1165,7 @@ def hacer_terco():
         puntas += q
     _mano(C, manos, puntas, PELO, (84, 60, 50), (34, 26, 24), 15000, 0.085)
     # piernas de pelo con pies que también agarran, y las bermudas encima
-    pies = []
+    antes_piernas, pies = set(bpy.context.scene.objects), []
     for sx in (-1, 1):
         pies += [_tubo_de([(sx * 0.29, 0, 0.40), (sx * 0.30, 0, 0.12)], [0.15, 0.125]), esfera((sx * 0.31, -0.13, 0.085), (0.155, 0.27, 0.085), b, 32)]
         for k in range(5):
@@ -994,8 +1175,9 @@ def hacer_terco():
     v, n = _puntos(m)
     v[:, 2] = np.maximum(v[:, 2], 0.012)
     c = _pinta(np.tile(_lineal(PELO), (len(v), 1)), _lineal((120, 86, 68)), (-0.22 - v[:, 1]) / 0.14)
-    _hecha("pies", m, v, c, _pelaje(), [_mechones(v, n, m, c, 5000, lambda p: 0.075 + 0 * p[:, 0], lambda p: np.tile((0.0, -0.3, -1.0), (len(p), 1)), 0.0055, 6, (v[:, 1] > -0.24).astype(np.float32))])
-    _piernas(beige, 0.20, 0.25, 0.245)
+    o, _ = _hecha("pies", m, v, c, _pelaje(), [_mechones(v, n, m, c, 5000, lambda p: 0.075 + 0 * p[:, 0], lambda p: np.tile((0.0, -0.3, -1.0), (len(p), 1)), 0.0055, 6, (v[:, 1] > -0.24).astype(np.float32))])
+    C["mallas"] += [_Piernas(o), _Piernas(_piernas(beige, 0.20, 0.25, 0.245))]
+    C["piernas"] = set(bpy.context.scene.objects) - antes_piernas
     v_ = lambda z: 27 * T.clamp((z - 0.84) / 0.45) ** 0.8                         # pecho peludo
     _tela(lambda z: -v_(z), v_, _alturas(0.84, 1.36, 16), mat(PELO, "tela"), 0.010, 14, 0.012)
     _pecho(v_)
