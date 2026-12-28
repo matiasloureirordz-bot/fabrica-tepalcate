@@ -1,0 +1,152 @@
+# Los lugares de foto que se turnan en el gancho y el final. Cada renglón es una foto de 360 grados de Poly Haven (CC0): https://polyhaven.com/a/<foto>
+# mira = qué parte de la foto queda de frente (0 a 1, de izquierda a derecha); techo = es bajo techo; noche = es de noche; cerca = la pared queda atrás de los personajes.
+# Hay más de los tipos de lugar que más se usan en las historias. Para quitar un lugar, borra su renglón; para agregar uno, copia otro y cámbialo.
+
+casa:
+  sala_chimenea: {foto: lythwood_room, mira: 0.80, techo: true}
+  recamara_reloj: {foto: relax_inn_seaview_suite, mira: 0.28, techo: true}
+  sala_abuela: {foto: anniversary_lounge, mira: 0.41, techo: true}
+  casa_vidrio: {foto: glasshouse_interior, mira: 0.55, techo: true}
+  casa_vacia: {foto: lebombo, mira: 0.45, techo: true}
+  casa_amarilla: {foto: small_empty_house, mira: 0.52, techo: true}
+  sala_plantas: {foto: reading_room, mira: 0.67, techo: true}
+  sala_grande: {foto: lythwood_lounge, mira: 0.48, techo: true}
+  cocina: {foto: blinds, mira: 0.68, techo: true}
+  cochera: {foto: garage, mira: 0.32, techo: true}
+  cochera_llantas: {foto: garage, mira: 0.78, techo: true}
+  bodega_casa: {foto: storeroom, mira: 0.55, techo: true}
+  patio_amarillo: {foto: courtyard, mira: 0.75, cerca: true}
+  patio_noche: {foto: courtyard_night, mira: 0.45, noche: true}
+  patio_asador: {foto: qwantani_patio, mira: 0.62, techo: true, cerca: true}
+  palapa: {foto: lapa, mira: 0.80, techo: true}
+  terraza_puerta_azul: {foto: balcony, mira: 0.55, cerca: true}
+  jardin: {foto: suburban_garden, mira: 0.60}
+  jardin_ladrillo: {foto: studio_garden, mira: 0.75}
+  cabana: {foto: wooden_motel, mira: 0.25, cerca: true}
+  atico: {foto: pine_attic, mira: 0.55, techo: true}
+  jardin_grande: {foto: lythwood_terrace, mira: 0.55}
+  privada: {foto: twilight_sunset, mira: 0.25}
+  cuarto_juegos: {foto: empty_play_room, mira: 0.65, techo: true}
+
+calle:
+  banqueta_macetas: {foto: palermo_sidewalk, mira: 0.24}
+  callejon_piedra: {foto: stone_alley, mira: 0.27, cerca: true}
+  callejon_cortinas: {foto: stone_alley_03, mira: 0.32, cerca: true}
+  cortina_grafiti: {foto: urban_alley_01, mira: 0.25, cerca: true}
+  callejon_balcones: {foto: urban_alley_01, mira: 0.72, cerca: true}
+  calle_moderna: {foto: modern_evening_street, mira: 0.72}
+  calle_sombra: {foto: pergola_walkway, mira: 0.30}
+  calle_arbolada: {foto: urban_street_01, mira: 0.62}
+  calle_ladrillo: {foto: urban_street_02, mira: 0.52}
+  calle_blanca: {foto: urban_street_04, mira: 0.38}
+  calle_colores: {foto: braustuble_alley, mira: 0.35, cerca: true}
+  calle_pared_verde: {foto: braustuble_alley, mira: 0.82, cerca: true}
+  calle_iglesia: {foto: cobblestone_parish_road, mira: 0.30, cerca: true}
+  calle_noche: {foto: cobblestone_street_night, mira: 0.33, noche: true}
+  pueblo_rosa: {foto: pretville_street, mira: 0.72}
+  pueblo_cafe: {foto: pretville_street, mira: 0.26}
+  calle_coches: {foto: vatican_road, mira: 0.42}
+  esquina_vieja: {foto: venetian_crossroads, mira: 0.42, cerca: true}
+  esquina_ladrillo: {foto: venetian_crossroads, mira: 0.72, cerca: true}
+  reja_parque: {foto: bethnal_green_entrance, mira: 0.75}
+  colonia: {foto: urban_street_03, mira: 0.75}
+  esquina_escuela: {foto: zawiszy_czarnego, mira: 0.45}
+  colonia_casas: {foto: suburban_parking_area, mira: 0.30}
+  casa_esquina: {foto: suburban_parking_area, mira: 0.66}
+  tunel_grafiti: {foto: birbeck_street_underpass, mira: 0.40, cerca: true}
+  avenida: {foto: wide_street_01, mira: 0.58}
+
+azotea:
+  estacionamiento_azotea: {foto: rooftop_day, mira: 0.38, cerca: true}
+  azotea_ciudad: {foto: homecoming_center_rooftop, mira: 0.50}
+
+negocio:
+  fonda_banderines: {foto: boma, mira: 0.62, techo: true}
+  restaurante_noche: {foto: warm_restaurant_night, mira: 0.42, techo: true}
+  cantina: {foto: cowboy_town_saloon, mira: 0.30, techo: true}
+  bar: {foto: warm_bar, mira: 0.72, techo: true}
+  cafe: {foto: comfy_cafe, mira: 0.60, techo: true}
+  restaurante_ventanas: {foto: bush_restaurant, mira: 0.48, techo: true}
+  salon_vaquero: {foto: cowboy_town_hall, mira: 0.15, techo: true}
+  muebleria: {foto: decor_shop, mira: 0.52, techo: true}
+  tienda_celulares: {foto: phone_shop, mira: 0.78, techo: true}
+  merceria: {foto: witsand_woolshop, mira: 0.52, techo: true}
+  plaza_comercial: {foto: royal_esplanade, mira: 0.55, techo: true}
+  comedor_escuela: {foto: newman_cafeteria, mira: 0.65, techo: true}
+  taller: {foto: small_workshop, mira: 0.42, techo: true}
+  billar: {foto: billiard_hall, mira: 0.30, techo: true}
+  bodega: {foto: industrial_pipe_and_valve_01, mira: 0.40, techo: true}
+  salon_fiestas: {foto: warm_reception_dinner, mira: 0.43, techo: true}
+  estacionamiento: {foto: parking_garage, mira: 0.38, techo: true}
+  sala_tele: {foto: wooden_lounge, mira: 0.60, techo: true}
+
+plaza:
+  plaza_rosa: {foto: piazza_bologni, mira: 0.20}
+  plaza_mesas: {foto: piazza_bologni, mira: 0.70}
+  plaza_palmeras: {foto: teatro_massimo, mira: 0.84}
+  cuatro_esquinas: {foto: quattro_canti, mira: 0.42}
+  plaza_fuente: {foto: quattro_canti, mira: 0.72}
+  fuerte: {foto: old_outdoor_theater, mira: 0.30}
+  plaza_estatua: {foto: urban_courtyard, mira: 0.30}
+  plaza_amarilla: {foto: urban_courtyard, mira: 0.85}
+  iglesia_azul: {foto: small_cathedral_02, mira: 0.46}
+  anfiteatro: {foto: amphitheatre_zanzibar_fort, mira: 0.55}
+  kiosco: {foto: altanka, mira: 0.49}
+  escalinata: {foto: rhodes_memorial, mira: 0.36}
+  alfombra_roja: {foto: konzerthaus, mira: 0.50}
+  plaza_noche_luces: {foto: hansaplatz, mira: 0.50, noche: true}
+  plaza_lluvia: {foto: rathaus, mira: 0.60, noche: true}
+  iglesia_blanca: {foto: afrikaans_church_exterior, mira: 0.88}
+  patio_museo: {foto: evening_museum_courtyard, mira: 0.35}
+
+parque:
+  bancas: {foto: ahornsteig, mira: 0.40}
+  parque_casona: {foto: borghese_gardens, mira: 0.86}
+  parque_raices: {foto: palermo_park, mira: 0.60}
+  sendero_verde: {foto: nagoya_wall_path, mira: 0.42}
+  arbol_grande: {foto: greenwich_park_02, mira: 0.32}
+  parque_hojas: {foto: cloudy_vondelpark, mira: 0.50}
+  fuente_pinos: {foto: piazza_martin_lutero, mira: 0.30}
+  jardin_flores: {foto: killesberg_park, mira: 0.32}
+  invernadero: {foto: roof_garden, mira: 0.50}
+  pergola: {foto: symmetrical_garden_02, mira: 0.50}
+  hojas_naranjas: {foto: autumn_hockey, mira: 0.50}
+  parque_noche: {foto: blaubeuren_night, mira: 0.55, noche: true}
+  cancha: {foto: netball_court, mira: 0.55}
+
+oficina:
+  salon_morado: {foto: vestibule, mira: 0.34, techo: true}
+  salon_cuadros: {foto: ballroom, mira: 0.22, techo: true}
+  recibidor: {foto: entrance_hall, mira: 0.20, techo: true}
+  pasillo_rosa: {foto: large_corridor, mira: 0.60, techo: true}
+  sala_espera: {foto: music_hall_02, mira: 0.45, techo: true}
+  salon_social: {foto: country_club, mira: 0.20, techo: true}
+  sala_juntas: {foto: church_meeting_room, mira: 0.28, techo: true}
+  lobby_plantas: {foto: cinema_lobby, mira: 0.22, techo: true}
+  sala_verde: {foto: st_fagans_interior, mira: 0.10, techo: true}
+  hospital: {foto: hospital_room_2, mira: 0.35, techo: true}
+  aeropuerto: {foto: rostock_laage_airport, mira: 0.50, techo: true}
+  estacion_tren: {foto: hamburg_hbf, mira: 0.72, techo: true}
+  metro: {foto: subway_entrance, mira: 0.50, techo: true}
+  museo: {foto: hall_of_finfish, mira: 0.27, techo: true}
+
+gimnasio:
+  gimnasio_azul: {foto: wrestling_gym, mira: 0.20, techo: true}
+  gimnasio_cajas: {foto: crossfit_gym, mira: 0.30, techo: true}
+  gimnasio_rojo: {foto: gym_01, mira: 0.47, techo: true}
+  gimnasio_escalar: {foto: climbing_gym, mira: 0.32, techo: true}
+
+playa:
+  playa_palmeras: {foto: alkantstrand_radio_station, mira: 0.12}
+  playa_casita: {foto: alkantstrand_radio_station, mira: 0.34}
+  playa_cerro: {foto: hole_in_the_wall, mira: 0.25}
+  faro: {foto: cape_recife_lighthouse, mira: 0.47}
+  playa_restaurante: {foto: zula_beach, mira: 0.55}
+  playa_amanecer: {foto: umhlanga_sunrise, mira: 0.60}
+  playa_hotel: {foto: santos_beach_pavillion, mira: 0.07}
+
+campo:
+  camino_flores: {foto: flower_road, mira: 0.62}
+  camino_arboles: {foto: sunny_country_road, mira: 0.40}
+  carretera: {foto: nowhere_road, mira: 0.79}
+  carretera_cerro: {foto: red_hill_curve, mira: 0.30}

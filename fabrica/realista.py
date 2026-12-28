@@ -172,9 +172,9 @@ def construir(M):
     sc, azar = bpy.context.scene, random.Random(4)
     R = {"col": T.coleccion("calle"), "sala": sc.world, "exp": sc.view_settings.exposure, "prendida": False}
     lugar = M["plan"].get("lugar") or "jacarandas"
-    if lugares.LUGARES.get(lugar):                       # un lugar de foto: trae su propio piso, fondo y luz
+    if lugar != "jacarandas":                       # un lugar de foto: trae su propio piso, fondo y luz
         try:
-            R["mundo"], d = lugares.construir(T, R["col"], lugar)
+            R["mundo"], d = lugares.construir(T, R["col"], lugar, M["plan"].get("fotos_lugar") or "trabajo/lugares")
         finally:
             T._COL[0] = None
             R["col"].hide_render = True

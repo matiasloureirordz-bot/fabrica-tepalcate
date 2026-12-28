@@ -33,3 +33,5 @@ Los lugares que se turnan (carpeta `lugares/`, fabrica/lugares_reales.py) son fo
 | lugares/callejon.jpg, callejon.hdr | https://polyhaven.com/a/red_wall |
 | lugares/casona.jpg, casona.hdr | https://polyhaven.com/a/venice_sunset |
 | lugares/parque.jpg, parque.hdr | https://polyhaven.com/a/viale_giuseppe_garibaldi |
+
+Los demás lugares están en `lugares.yaml`: cada renglón dice qué foto es, y su página es https://polyhaven.com/a/ seguido del nombre de la foto. Todas son de Poly Haven, CC0. No se guardan aquí; se bajan el día que se usan.

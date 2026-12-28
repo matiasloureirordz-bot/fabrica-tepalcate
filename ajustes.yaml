@@ -67,7 +67,7 @@ imagen:
     activo: true               # false = todo el video en la sala, como antes
     segundos_gancho: 3.0       # cuánto dura al principio; 0 = nada
     segundos_final: 3.5        # cuánto dura al final; 0 = nada
-    lugares: [jacarandas, plaza, paraguas, noche, playa, desierto, callejon, casona, parque]   # se van turnando; borra el que no te guste
+    sin_lugares: []            # la lista está en lugares.yaml y se van turnando; pon aquí el nombre de los que no quieras, ejemplo: [metro, bar]
 
 motor_ia:                      # LTX-2.5 anima a los personajes; Blender hace cifras, letreros y gags (necesita la llave de Modal)
   activo: true                 # true = todos los días; false = todo en Blender, como siempre
