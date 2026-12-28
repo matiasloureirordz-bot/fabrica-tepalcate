@@ -98,6 +98,7 @@ sonido:
   cama: true                   # música suave y ambiente siempre debajo de la voz (nunca silencio total)
   volumen_musica: 0.5          # 0 = sin música de fondo; en la pausa baja a la mitad
   volumen_ambiente: 0.05
+  volumen_clima: 0.16          # viento, lluvia, ventilador o motor, según el ambiente del video
 
 cifras:                        # los números que aparecen en pantalla
   posicion: flotando           # flotando = cerca de la pantalla, debajo de los subtítulos (no en el suelo)
@@ -108,6 +109,10 @@ animacion:
   intensidad_camara: 1.0       # cámara del 3D: 0 = quieta, 1 = normal, 1.5 = muy movida
   transiciones: true           # barrido rápido al cambiar de escenario (3D)
   ambiente: true               # camión, nubes, focos, reloj y gente de fondo
+
+ambiente:                      # lo que pasa alrededor y cómo reaccionan los personajes (solo en los videos cortos de Pugberto en 3D)
+  activo: true                 # false = como antes: nadie se entera de lo que hay alrededor
+  sucesos: 1                   # 1 = en cada video pasa algo (una mosca, algo que se cae, un trueno); 0 = solo el clima
 
 efectos_de_sonido:
   activos: true

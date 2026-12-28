@@ -5,6 +5,7 @@
  "protagonista": "pugberto",
  "cliente": "chuy",
  "sala": "taqueria",
+ "clima": "calor",
  "tresd": {
   "fps": 30,
   "muestras": 8
@@ -187,7 +188,8 @@
      "emocion": "susto",
      "luz": "dia"
     }
-   ]
+   ],
+   "suceso": "mosca"
   },
   {
    "bloque": "2",

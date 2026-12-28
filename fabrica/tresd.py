@@ -11,9 +11,9 @@ import re
 import bpy
 from mathutils import Matrix, Vector
 try:
-    from . import encuadre, lugares, pugberto, realista, sketch3d, tomas as tomas_mod, variedad
+    from . import ambiente3d, encuadre, lugares, pugberto, realista, sketch3d, tomas as tomas_mod, variedad
 except ImportError:
-    import encuadre, lugares, pugberto, realista, sketch3d, tomas as tomas_mod, variedad
+    import ambiente3d, encuadre, lugares, pugberto, realista, sketch3d, tomas as tomas_mod, variedad
 sketch3d.T = pugberto.T = sys.modules[__name__]        # el sketch y Pugberto usan los mismos materiales y figuras que este motor
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -2301,6 +2301,7 @@ def construir(plan, carpeta):
     sc.view_settings.view_transform = "Standard"
     if conf.get("gpu"):
         usar_gpu(sc)
+    M["ambiente"] = ambiente3d.construir(M)
     M["calle"] = None
     if any(tk.get("realista") for tk in plan.get("tomas") or []):
         try:
@@ -2504,7 +2505,9 @@ def _poner(M, t):
     realista.vestir(M, tk, t)
     if tk and M["K"] and sketch3d.es_suya(tk, e):      # sketch de familia: otra puesta en escena, otra cámara
         sketch3d.poner(M, e, tk, tl, tlt, t)
-        return realista.camara(M, tk, tlt)
+        ambiente3d.poner(M, t)
+        realista.camara(M, tk, tlt)
+        return ambiente3d.sacudir(M, t)
     prev = esc[i - 1]["posicion"] if (i > 0 and not e["corte"]) else None
     if tk and M["K"] and "cabeza" in M["C"] and tk["cosa"] not in tomas_mod.PARTES_COCHI and e.get("habla") in M["K"]["gente"]:
         M["C"]["raiz"].location = LEJOS                # junto a la cosa se ve a quien está hablando de ella

@@ -117,6 +117,14 @@ segundo, con barrido de verdad. La cosa de la que hablan (la tarjeta, el celular
 
 **Lugares que se turnan (desde el 28 de diciembre):** para que los videos no se parezcan, el gancho y el final salen cada vez en otro de 138 lugares de foto. La lista está en `lugares.yaml`, un renglón por lugar, y la forma de escoger en `fabrica/lugares_reales.py`. Hay más de los tipos que más se usan en las historias (calles, casas, negocios, plazas) y menos de los raros (gimnasio, campo). Ninguno se repite mientras quede uno sin salir, según `historial/`, y dos videos seguidos no salen en el mismo tipo. Combinan con la sala del guion: playa con playa, tienda con negocios o calle, hogar con casas; y si la sala es de noche, afuera también. La foto del día se baja de Poly Haven y su luz se mide sola; si no se puede bajar, sale uno de los nueve que siempre están en `texturas/lugares/`. Un guion puede pedir el suyo con `"lugar": "kiosco"`. Para quitar uno, su nombre va en `sin_lugares`, en `ajustes.yaml`.
 
+**Ambiente y reacciones (desde el 28 de diciembre):** el lugar está vivo y los personajes lo sienten. Cada video tiene un **clima** (calor, frío, viento, lluvia o traqueteo de camión) que se ve, se oye y se nota en el cuerpo, y un **suceso** (mosca, olla que se cae, pelota, frenón, trueno, apagón, humo o ráfaga). La regla para que se vea natural:
+- Primero se mueven los ojos, luego la cabeza y al final el cuerpo. Nadie voltea todo junto ni al mismo tiempo que el otro.
+- Cada quien reacciona según su carácter (`TEMPLE`, en `fabrica/ambiente.py`): Pugberto se hace el digno y se acomoda la corbata; el cliente se asusta, se enoja o ni se inmuta.
+- El suceso pasa a media historia, con los dos a la vista, y nunca encima de un gag, de una cuenta o del remate. Después todos retoman la plática.
+- Las manos solo dejan su pose si están libres, y nunca brincan de un lugar a otro (`pruebas/probar_ambiente.py` lo mide).
+
+Un guion puede pedirlo: `"clima": "lluvia"` arriba, y en una escena `"suceso": "trueno"` con `"suceso_palabra"` (la palabra en que pasa). Con `"suceso": null` arriba no pasa nada. Si no pide, la fábrica escoge lo que le queda al lugar. Se apaga en `ajustes.yaml`, `ambiente`. Lo que se ve está en `fabrica/ambiente3d.py`. Las tomas donde pasa el suceso siempre las dibuja Blender, no la IA.
+
 Los guiones guardados en `guiones/pendientes/` salen primero, uno por día. Cuando se acaban, la fábrica escribe uno nuevo.
 
 Para volver al estilo anterior, en `ajustes.yaml` cambia `formato: comedia` por `formato: abonos`.

@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 import bpy
 from mathutils import Matrix, Vector
+from . import ambiente
 try:
     from . import tomas as tomas_mod
 except ImportError:
@@ -869,6 +870,7 @@ def _actuar(M, e, tk, quien, t, tl, sitio, **k):
         yo["expresion"] = "susto"
     if "tronco" in M["K"]["gente"][quien]:                                     # la pose sigue de la toma anterior a esta, sin brincar
         yo.update(desde=t - tk["ini"], antes=_venia(M, tk, quien, yo))
+    _sentir(M, yo, quien, t, sitio, habla)
     c = T.mover_cochi(M["K"]["gente"][quien], yo, tl, t, None)
     if habla and "tronco" not in M["K"]["gente"][quien] and any(a <= t < b for a, b in e["palabras"]):      # al hablar se mece con la frase
         M["K"]["gente"][quien]["raiz"].rotation_euler.x = 0.035 * math.sin(t * 8.5)
@@ -882,6 +884,22 @@ def _actuar(M, e, tk, quien, t, tl, sitio, **k):
         b.scale = (1.0, 1.0, max(0.3, (mano.z - r.translation.z) / 0.97))
         b.rotation_euler = (0, 0, 0)
     return c
+
+
+def _sentir(M, yo, quien, t, sitio, habla):
+    """Le suma a la actuación lo que le hace el ambiente: a dónde voltea, el brinco, la cara y las manos (ver ambiente.py)."""
+    C = M["K"]["gente"][quien]
+    if not M.get("ambiente") or "tronco" not in C:
+        return
+    x, y, giro = sitio
+    r = ambiente.reaccion(M["plan"], quien, t, (x, y - 0.5, yo.get("sube", 0.0) + 1.72), giro, yo.get("mira", (0, 0)), habla, yo["brazos"])
+    yo.update(ambiente=r, mira=r["mira"], sube=yo.get("sube", 0.0) + r["brinco"])
+    ahora, antes, hace = r["cara"]
+    if (ahora or antes) and not yo.get("gag"):           # cambia de cara por lo que pasó, y luego regresa a la suya
+        if hace < yo["desde"]:
+            yo["antes"] = dict(brazos=yo["brazos"], expresion=antes or yo["expresion"], palabras=yo["antes"]["palabras"])
+            yo["desde"] = hace
+        yo["expresion"] = ahora or yo["expresion"]
 
 
 def _lugares(gente, escritorio):

@@ -2,7 +2,7 @@
 import argparse, datetime, json, os, re, shutil, subprocess, sys, tempfile, time, unicodedata
 from pathlib import Path
 import yaml
-from . import comedia, voz, subtitulos, animacion, supervisores, modelo, encuadre, graficos, lugares_reales, motor_ia, numeros, realista, revisores, variedad
+from . import ambiente, comedia, voz, subtitulos, animacion, supervisores, modelo, encuadre, graficos, lugares_reales, motor_ia, numeros, realista, revisores, variedad
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -251,6 +251,9 @@ def main():
                 if afuera:
                     plan["lugar"], plan["fotos_lugar"] = lugar, str(fotos_lugar)
                     print(f"  [calle] {afuera} tomas salen en la calle realista: {plan['lugar']}")
+                techo = bool((lugares_reales.lista().get(plan.get("lugar")) or {}).get("techo"))
+                if ambiente.planear(plan, g, ajustes, techo):
+                    print(f"  [ambiente] {plan['ambiente']['clima']}; " + (", ".join(f"{s['que']} en el segundo {s['ini']:.1f}" for s in plan["ambiente"]["sucesos"]) or "sin suceso"))
                 plan["boca"] = voz.volumen(audio)               # la boca se abre con el volumen de la voz
                 dir3 = Path(a.cuadros) if a.cuadros else Path(tmp) / "cuadros3d"
                 dir3.mkdir(parents=True, exist_ok=True)

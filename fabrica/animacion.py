@@ -7,7 +7,7 @@ animados, los invitados, la vida de los escenarios, las transiciones y los
 efectos de sonido."""
 import functools
 import math, multiprocessing, subprocess, wave
-from . import comedia, encuadre, sonidos, variedad
+from . import ambiente, comedia, encuadre, sonidos, variedad
 from . import tomas as tomas_mod
 from pathlib import Path
 import numpy as np
@@ -1336,7 +1336,9 @@ def _sonido(nombre, vez=0):
     real = sonidos.efecto(nombre, vez)
     if real is not None:
         return real
-    comico = comedia.sonido(nombre)                          # sin la grabación, se hace por código
+    comico = ambiente.sonido(nombre)
+    if comico is None:
+        comico = comedia.sonido(nombre)                          # sin la grabación, se hace por código
     if comico is not None:
         return comico
     def env(n, caida):
@@ -1505,6 +1507,9 @@ def escribir_cama(plan, destino, ajustes):
         if b > a:
             amb[a:b] += _ambiente_audio(e["escenario"], b - a, rng)[: b - a] * np.hanning(b - a) ** 0.05
     mezcla = musica * float(son.get("volumen_musica", 0.5)) + amb * float(son.get("volumen_ambiente", 0.05))
+    clima = ambiente.cama(plan, n, rng)
+    if clima is not None:
+        mezcla += clima * float(son.get("volumen_clima", 0.16))
     if variedad.sala(plan) == "playa":
         mezcla += olas(n, rng) * float(son.get("volumen_mar", 0.22))
     mezcla = np.clip(sonidos.bajar(mezcla, [(a - 0.12, b + 0.12, f) for a, b, f in _correccion(plan, "baja")], 1 / 4) * 0.6, -1, 1)

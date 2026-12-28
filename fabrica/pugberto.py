@@ -493,12 +493,25 @@ def articula(C, e, tl, t, expr, espejo):
     tronco.location = (0.045 * vaiven, 0.0, PIERNA - baja + 0.02 * min(1, arriba))
     tronco.rotation_euler = (0.035 * habla + 0.03 * da, 0.040 * vaiven, 0.05 * math.sin(t * 0.9 + fase) + 0.08 * (golpe[1] - golpe[-1]))
     cab.rotation_euler = (0.045 * da + 0.015 * math.sin(t * 1.9 + fase), -0.035 * vaiven + 0.035 * math.sin(t * 1.1 + 2 * fase), 0.05 * math.sin(t * 0.75 + fase) - 0.04 * (golpe[1] - golpe[-1]))
+    r = e.get("ambiente")                                    # lo que le hace el ambiente (ver ambiente.py)
+    if r:
+        for eje in range(3):
+            cab.rotation_euler[eje] += r["cab"][eje]
+            tronco.rotation_euler[eje] += r["tronco"][eje]
+        tronco.location.x += r["corre"]
+        for sx in (-1, 1):
+            if r["bizco"]:
+                C[f"pupila{sx}"].location.x -= 0.075 * sx * r["bizco"]
+                C[f"brillo{sx}"].location.x -= 0.075 * sx * r["bizco"]
     C["rodillas"] = {sx: 0.03 + 1.1 * baja + 0.05 * max(0.0, -sx * vaiven) for sx in (-1, 1)}
     C["brazos"], C["manos"], salen = {}, {}, []
     for n, sx in (("i", -1), ("d", 1)):
         ks = _resorte(desde - (0.05 if sx < 0 else 0.0))                     # un brazo arranca antes que el otro
         (a, pa, da_, ma), (b, pb, db, mb) = previo[0][sx], ahora[sx]
         mano = a.lerp(b, ks) + Vector((0, -0.22, 0)) * math.sin(math.pi * T.clamp(ks)) * min(1, (b - a).length)      # la mano viaja en arco
+        suya = r and r["manos"].get(sx)                                      # deja lo que hacía y va a lo que pide el ambiente
+        if suya:
+            mano = mano.lerp(Vector(suya[0]), suya[4])
         mano = Vector((mano.x * sx, mano.y, mano.z))
         hombro = Vector(HOMBRO * (sx, 1, 1))
         sube = T.clamp((mano.z - 1.0) / 0.9)
@@ -511,10 +524,12 @@ def articula(C, e, tl, t, expr, espejo):
         polo = (polo - eje * polo.dot(eje)).normalized()
         codo = hombro + va * 0.5 + polo * math.sqrt(max(0.004, HUESO ** 2 - (largo / 2) ** 2))
         u = T.clamp(ks)
-        palma = pa.lerp(pb, u)
+        palma, dedos, muneca = pa.lerp(pb, u), T.lerp(da_, db, u), T.lerp(ma, mb, u)
+        if suya:
+            palma, dedos, muneca = palma.lerp(Vector(suya[1]), suya[4]), T.lerp(dedos, suya[2], suya[4]), T.lerp(muneca, suya[3], suya[4])
         C["brazos"][n] = (hombro, codo, mano)
-        C["manos"][n] = dict(palma=(palma.x * sx, palma.y, palma.z), dedos=max(0.0, T.lerp(da_, db, u)), signo=1.0,
-                             muneca=T.lerp(ma, mb, u) + 0.6 * math.sin(math.pi * T.clamp((desde - 0.05) / 0.4)) * min(1, (b - a).length))
+        C["manos"][n] = dict(palma=(palma.x * sx, palma.y, palma.z), dedos=max(0.0, dedos), signo=1.0,
+                             muneca=muneca + 0.6 * math.sin(math.pi * T.clamp((desde - 0.05) / 0.4)) * min(1, (b - a).length))
         salen.append(tronco.matrix_basis @ mano)
     if "ojera" in C:
         caras.gesto(C, e, tl, t, expr)
