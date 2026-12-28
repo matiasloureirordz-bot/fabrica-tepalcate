@@ -90,7 +90,7 @@ def _juzgado(s):
     mat, cubo, cilindro, esfera = T.mat, T.cubo, T.cilindro, T.esfera
     nogal, oscura, oro, marmol = mat((150, 88, 50), "madera"), mat((98, 54, 32), "madera"), mat((226, 176, 70), "metal"), mat((236, 230, 220), "liso", 0.35)
     for x in range(-9, 10):                                                 # piso de mármol a cuadros
-        for y in range(-5, 7):
+        for y in range(-10, 7):
             T.plano((x * 1.2, y * 1.2, 0.001), (1.2, 1.2), marmol if (x + y) % 2 else mat((178, 150, 128), "liso", 0.35))
     _muro((206, 178, 142), nogal)
     for k in range(-6, 7):                                                  # tableros de madera
@@ -137,7 +137,7 @@ def _taqueria(s):
     mat, cubo, cilindro, esfera = T.mat, T.cubo, T.cilindro, T.esfera
     acero, rojo, blanco = mat((196, 200, 206), "metal"), mat((214, 52, 44), "liso", 0.4), mat((250, 246, 236), "liso", 0.3)
     for x in range(-13, 14):
-        for y in range(-7, 9):
+        for y in range(-15, 9):
             T.plano((x * 0.8, y * 0.8, 0.001), (0.8, 0.8), mat((240, 228, 206), "liso", 0.4) if (x + y) % 2 else mat((206, 92, 60), "liso", 0.4))
     _muro((255, 196, 70), None)
     azul, crema = mat((38, 104, 172), "liso", 0.25), mat((250, 244, 230), "liso", 0.25)

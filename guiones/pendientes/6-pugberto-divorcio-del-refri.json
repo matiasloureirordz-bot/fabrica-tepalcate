@@ -5,6 +5,7 @@
  "protagonista": "pugberto",
  "cliente": "michi",
  "sala": "juzgado",
+ "lugar": "casona",
  "tresd": {
   "fps": 30,
   "muestras": 8
@@ -121,7 +122,7 @@
   {
    "bloque": "1",
    "habla": "tepalcate",
-   "actua": "[delicate, lowering his voice]",
+   "actua": "[curious, clear voice, slightly embarrassed]",
    "texto": "¿Y en la noche?",
    "escenario": "casa",
    "letrero": "Lic. Pugberto",
