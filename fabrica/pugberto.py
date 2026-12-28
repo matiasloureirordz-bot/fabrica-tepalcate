@@ -137,9 +137,9 @@ def _mechones(v, n, m, tono, cuantos, largo, rumbo, grueso, semilla=1, donde=Non
     return pts.astype(np.float32), caras, col, np.repeat(p, 5, 0)
 
 
-def _hecha(nombre, m, v, tono, material, pelos=()):
+def _hecha(nombre, m, v, tono, material, pelos=(), pelona=None):
     """La pieza final: piel (o tela) y pelo en una sola malla. Cada punto recuerda dónde estaba en reposo, para que la
-    textura no resbale cuando se dobla. Regresa la pieza y la raíz de cada punto."""
+    textura no resbale cuando se dobla. `pelona` = 1 donde la piel no tiene pelo. Regresa la pieza y la raíz de cada punto."""
     caras, raiz, total = [tuple(p.vertices) for p in m.polygons], [v], len(v)
     vs, cs = [v], [tono if tono is not None else np.ones((len(v), 3), np.float32)]
     lisas = len(caras)
@@ -150,10 +150,13 @@ def _hecha(nombre, m, v, tono, material, pelos=()):
         raiz.append(r)
         total += len(p)
     v, c = np.concatenate(vs), np.concatenate(cs)
+    vello = np.ones((total, 1))
+    if pelona is not None:
+        vello[:len(pelona), 0] = 1 - pelona
     q = bpy.data.meshes.new(nombre)
     q.from_pydata(v.tolist(), [], caras)
     q.attributes.new("reposo", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", v.astype(np.float32).ravel())
-    q.color_attributes.new("tono", "FLOAT_COLOR", "POINT").data.foreach_set("color", np.concatenate((np.clip(c, 0, 1), np.ones((total, 1))), 1).astype(np.float32).ravel())
+    q.color_attributes.new("tono", "FLOAT_COLOR", "POINT").data.foreach_set("color", np.concatenate((np.clip(c, 0, 1), vello), 1).astype(np.float32).ravel())
     o = _suelta(nombre, q)
     T._alta(o, material)
     if len(caras) > lisas:
@@ -180,22 +183,44 @@ def _pelaje(pelito=False):
     if pelito:
         liga(tono.outputs["Color"], b.inputs["Base Color"])
         return m
-    ata, pelo, osc, cla, mez, bump = (nuevo("ShaderNode" + x) for x in ("Attribute", "TexNoise", "VectorMath", "VectorMath", "MixRGB", "Bump"))
+    ata, pelo, poro, osc, cla, mez, bump, liso = (nuevo("ShaderNode" + x) for x in ("Attribute", "TexNoise", "TexVoronoi", "VectorMath", "VectorMath", "MixRGB", "Bump", "Bump"))
     ata.attribute_name = "reposo"
-    pelo.inputs["Scale"].default_value, pelo.inputs["Detail"].default_value = 34.0, 4.0
-    liga(ata.outputs["Vector"], pelo.inputs["Vector"])
+    pelo.inputs["Scale"].default_value, pelo.inputs["Detail"].default_value, poro.inputs["Scale"].default_value = 34.0, 4.0, 62.0
+    vello = tono.outputs["Alpha"]                    # 1 = piel con pelo; 0 = piel pelona: pareja, con poros finos y algo de brillo
+
+    def cuenta(que, a, b):
+        x = nuevo("ShaderNodeMath")
+        x.operation = que
+        for k, y in enumerate((a, b)):
+            if isinstance(y, float):
+                x.inputs[k].default_value = y
+            else:
+                liga(y, x.inputs[k])
+        return x.outputs[0]
+    for q in (pelo, poro):
+        liga(ata.outputs["Vector"], q.inputs["Vector"])
     for q, f in ((osc, 0.6), (cla, 1.3)):
         q.operation = "SCALE"
         q.inputs["Scale"].default_value = f
         liga(tono.outputs["Color"], q.inputs[0])
-    liga(osc.outputs[0], mez.inputs["Color1"])
-    liga(cla.outputs[0], mez.inputs["Color2"])
-    liga(pelo.outputs["Fac"], mez.inputs["Fac"])
+        liga(q.outputs[0], mez.inputs["Color1" if q == osc else "Color2"])
+    liga(cuenta("ADD", 0.5, cuenta("MULTIPLY", cuenta("SUBTRACT", pelo.outputs["Fac"], 0.5), cuenta("ADD", 0.22, cuenta("MULTIPLY", vello, 0.78)))), mez.inputs["Fac"])
     liga(mez.outputs["Color"], b.inputs["Base Color"])
-    bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = 0.4, 0.012
+    liga(cuenta("ADD", 0.52, cuenta("MULTIPLY", vello, 0.28)), b.inputs["Roughness"])
+    bump.inputs["Distance"].default_value, liso.inputs["Distance"].default_value = 0.012, 0.006
+    liga(cuenta("MULTIPLY", vello, 0.4), bump.inputs["Strength"])
+    liga(cuenta("SUBTRACT", 0.32, cuenta("MULTIPLY", vello, 0.32)), liso.inputs["Strength"])
     liga(pelo.outputs["Fac"], bump.inputs["Height"])
+    liga(poro.outputs["Distance"], liso.inputs["Height"])
+    liga(liso.outputs["Normal"], bump.inputs["Normal"])
     liga(bump.outputs["Normal"], b.inputs["Normal"])
     return m
+
+
+def _de_lado(o):
+    """De qué lado de la cara está una pieza del ojo."""
+    x = o.location.x or (sum(p.co.x for p in o.data.splines[0].points) if o.type == "CURVE" else 0) or o.get("lado", 0)
+    return 1 if x > 0 else -1 if x < 0 else 0
 
 
 def _piel(c):
@@ -207,7 +232,7 @@ def _piel(c):
     ruido.inputs["Scale"].default_value, ruido.inputs["Detail"].default_value = 9.0, 6.0
     base = np.array(T.rgb(c))
     mez.inputs["Color1"].default_value, mez.inputs["Color2"].default_value = (*(base * 0.62), 1), (*np.minimum(base * 1.25, 1), 1)
-    bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = 0.5, 0.02
+    bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = 0.22, 0.02
     for a, d in ((co.outputs["Object"], ruido.inputs["Vector"]), (ruido.outputs["Fac"], mez.inputs["Fac"]), (mez.outputs["Color"], b.inputs["Base Color"]),
                  (ruido.outputs["Fac"], bump.inputs["Height"]), (bump.outputs["Normal"], b.inputs["Normal"])):
         nt.links.new(a, d)
@@ -335,7 +360,7 @@ def _cambia(o, v):
 class _Rostro:
     """La piel de la cabeza: las cejas suben, bajan y se inclinan, y la boca se abre en la misma piel."""
 
-    def __init__(self, o, v, raiz, linea, ancho, cejas=1.60, sigue=()):
+    def __init__(self, o, v, raiz, linea, ancho, cejas=1.60, sigue=(), filo=0.5):
         self.o, self.v, self.sigue = o, v, sigue
         x, y, z = raiz.T
         frente = _suave((-0.42 - y) / 0.25)
@@ -346,7 +371,7 @@ class _Rostro:
         zl = linea(np.abs(x))
         delante = _suave((-0.50 - y) / 0.35)
         abajo = z < zl
-        self.perfil = lambda a: np.sqrt(np.clip(1 - (x / (ancho * a)) ** 2, 0, 1))
+        self.perfil = lambda a: np.clip(1 - (x / (ancho * a)) ** 2, 0, 1) ** filo      # `filo`: qué tan puntiagudas quedan las comisuras
         self.baja = abajo * delante * (1 - 0.45 * _suave((zl - z) / 0.32)) * _suave((0.62 - np.abs(x)) / 0.3)
         self.sube = ~abajo * delante * _suave(1 - (z - zl) / 0.16)
         self.comisura = _campana(np.abs(x) - ancho, 0.12) * _campana(z - zl, 0.13) * delante
@@ -378,6 +403,7 @@ class _Parpado:
         self.sx, self.arriba = sx, arriba
         self.o = sketch3d._malla("parpado", [Vector(p) for p in self._forma(0.5)], self.A, m, 0.05)
         self.o.modifiers.new("liso", "SUBSURF").render_levels = 1
+        self.o["lado"] = sx
 
     def _forma(self, cerrado):
         """Sobre una esfera de radio 1, de la parte de atrás a la orilla."""
@@ -536,17 +562,19 @@ def _piernas(tela, z0, r, abajo):
 
 
 # ------------------------------------------------------------------ cara
-def _ojos(C, ojo_color, parpado, tinta):
+def _ojos(C, ojo_color, parpado, tinta, iris_=1.0, blanco=(250, 244, 234)):
     """Ojos y párpados en los lugares que usa mover_cochi."""
     mat, esfera = T.mat, T.esfera
     for sx in (-1, 1):
-        C[f"ojo{sx}"] = esfera((sx * 0.48, -0.86, 1.27), (0.25, 0.13, 0.25), mat((250, 244, 234), "liso", 0.08))
+        C[f"ojo{sx}"] = esfera((sx * 0.48, -0.86, 1.27), (0.25, 0.13, 0.25), mat(blanco, "liso", 0.08))
         pu = C[f"pupila{sx}"] = esfera((0, 0, 0), (0.1, 0.05, 0.1), mat((10, 7, 6), "liso", 0.05), 24)
         for r, y, c in ((2.0, 0.42, [x * 0.45 for x in ojo_color]), (1.82, 0.34, ojo_color), (1.35, 0.2, [min(255, x * 1.35) for x in ojo_color])):
-            iris = esfera((0, y, 0), (r, 0.8, r), mat(c, "liso", 0.08), 32)
+            iris = esfera((0, y, 0), (r * iris_, 0.8, r * iris_), mat(c, "liso", 0.08), 32)
             iris.parent = pu
         C[f"brillo{sx}"] = esfera((0, 0, 0), 0.036, mat((255, 255, 255), "luz", 0.3, 1.6), 12)
         C[f"parpado{sx}"] = T.vacio("parpado")
+        for k in ("pupila", "brillo", "parpado"):
+            C[f"{k}{sx}"]["lado"] = sx
         C["mallas"] += [_Parpado(sx, parpado, True), _Parpado(sx, parpado, False)]
         pa = []
         for k in range(11):
@@ -775,20 +803,37 @@ def _pañuelo(seda):
 
 
 # ------------------------------------------------------------------ don Terco
-def _surcos_terco(v):
-    """Ceño fruncido, ojeras y las arrugas del hocico."""
+def _surcos_terco(v, boca):
+    """Las arrugas de un chimpancé viejo: ceño, patas de gallo, ojeras, nariz y las rayitas de los labios."""
     x, y, z = np.abs(v[:, 0]), v[:, 1], v[:, 2]
     h = np.zeros(len(v))
-    boca = (x < 0.60) * (y < -0.55)
-    for d, w, donde, fuerza in ((z - (1.73 + 0.03 * np.cos(x * 9)), 0.024, x < 0.62, 0.55), (z - (1.80 + 0.03 * np.cos(x * 8)), 0.022, x < 0.5, 0.35), (x - 0.075, 0.024, (z > 1.48) * (z < 1.74), 0.8),
-                                (x - 0.02, 0.018, (z > 1.55) * (z < 1.70), 0.4), (z - (1.42 - 0.12 * x), 0.02, x < 0.2, 0.5), (z - (1.34 - 0.12 * x), 0.02, x < 0.2, 0.4),
-                                (z - (0.98 - 0.35 * x), 0.022, boca * (x > 0.24), 0.55), (z - (1.06 - 0.3 * x), 0.022, boca * (x > 0.24), 0.5), (z - (0.90 - 0.42 * x), 0.020, boca * (x > 0.3), 0.45),
-                                (np.sin(x * 58), 0.45, boca * (z > 0.80) * (z < 0.92) * (x < 0.34), 0.22), (np.sin(x * 52 + 1), 0.45, boca * (z > 0.60) * (z < 0.70) * (x < 0.32), 0.2)):
-        h = np.maximum(h, fuerza * _campana(d, w) * donde)
-    ojera = np.sqrt(((x - 0.47) / 0.36) ** 2 + ((z - 1.24) / 0.36) ** 2)
-    h = np.maximum(h, 0.6 * _campana(ojera - 1.0, 0.05) * (z < 1.2))
-    h = np.maximum(h, 0.4 * _campana(ojera - 1.17, 0.05) * (z < 1.12))
-    return h * _suave((-0.40 - y) / 0.12)
+
+    def raya(d, ancho, fuerza, *orillas):
+        nonlocal h
+        for o in orillas:
+            fuerza = fuerza * _suave(o)
+        h = np.maximum(h, fuerza * _campana(d, ancho))
+    # ceño: dos rayas hondas entre las cejas y tres arcos que siguen la frente
+    raya(x - 0.055 - 0.05 * np.clip((z - 1.52) / 0.25, 0, 1), 0.018, 0.9, (z - 1.46) / 0.08, (1.80 - z) / 0.08)
+    for k in range(3):
+        raya(z - (1.70 + 0.058 * k + 0.035 * np.cos(x * 6.5) + 0.008 * np.sin(x * 23 + k)), 0.014, 0.62 - 0.13 * k, (0.70 - 0.06 * k - x) / 0.14, (x - 0.06) / 0.05)
+    # raíz de la nariz
+    for k in range(3):
+        raya(z - (1.44 - 0.052 * k - 0.35 * x), 0.012, 0.5, (0.17 - x) / 0.05)
+    # ojeras y patas de gallo: arcos alrededor del ojo
+    ox, oz = (x - 0.41), (z - 1.30)
+    r = np.sqrt((ox / 1.08) ** 2 + oz ** 2)
+    giro = np.arctan2(oz, ox)
+    for k in range(3):
+        raya(r - (0.262 + 0.046 * k), 0.012, 0.75 - 0.17 * k, (-0.05 - oz) / 0.08)
+    raya(np.sin(giro * 11), 0.30, 0.42, (r - 0.24) / 0.05, (0.42 - r) / 0.08, (ox - 0.10) / 0.08)
+    # del lado de la nariz al cachete, y los pliegues del hocico
+    for k in range(3):
+        raya(z - (1.06 - 0.075 * k - 0.62 * (x - 0.16)), 0.014, 0.70 - 0.13 * k, (x - 0.17) / 0.07, (0.60 - x) / 0.12, (z - 0.70) / 0.06)
+    # rayitas de los labios
+    labio = z - boca(x)
+    raya(np.sin(x * 74 + 1.3 * np.sin(x * 21)), 0.34, 0.30, (0.165 - np.abs(labio)) / 0.05, (np.abs(labio) - 0.045) / 0.03, (0.40 - x) / 0.08)
+    return h * _suave((-0.42 - y) / 0.12)
 
 
 def _hawaiana():
@@ -835,11 +880,18 @@ def hacer_terco():
     C, antes, antes_cab = _nuevo("terco", "terco")
     tinta, oro, camisa = mat((26, 16, 12), "liso", 0.4), mat((230, 180, 70), "metal"), _hawaiana()
     b = mat(PELO, "liso", 0.8)
-    partes = [esfera((0, 0.05, 1.46), (0.86, 0.82, 0.80), b, 48), esfera((0, -0.70, 0.84), (0.50, 0.44, 0.36), b), esfera((0, -0.88, 0.64), (0.42, 0.24, 0.15), b),
-              esfera((0, 0.0, 0.74), (0.66, 0.60, 0.36), b), esfera((0, 0.0, 0.50), (0.50, 0.47, 0.36), b), esfera((0, -0.78, 1.14), (0.24, 0.26, 0.2), b), esfera((0, -0.62, 0.54), (0.36, 0.32, 0.15), b)]
+    partes = [esfera((0, 0.05, 1.46), (0.86, 0.82, 0.80), b, 48), esfera((0, -0.68, 0.86), (0.49, 0.44, 0.37), b, 48), esfera((0, -0.84, 0.60), (0.38, 0.24, 0.15), b),
+              esfera((0, 0.0, 0.74), (0.66, 0.60, 0.36), b), esfera((0, 0.0, 0.50), (0.50, 0.47, 0.36), b), esfera((0, -0.62, 0.54), (0.36, 0.32, 0.15), b),
+              esfera((0, -0.80, 1.26), (0.13, 0.20, 0.28), b), esfera((0, -0.94, 1.09), (0.17, 0.15, 0.13), b), esfera((0, -0.76, 1.60), (0.30, 0.25, 0.10), b)]
     for sx in (-1, 1):
-        partes += [esfera((sx * 0.46, -0.48, 1.28), (0.40, 0.37, 0.36), b), esfera((sx * 0.36, -0.66, 1.61), (0.38, 0.25, 0.12), b), esfera((sx * 0.50, -0.12, 0.98), (0.42, 0.5, 0.42), b),
-                   esfera((sx * 0.075, -1.03, 1.10), (0.09, 0.08, 0.07), b)]
+        # cuenca del ojo, arco de la ceja, pómulo, cachete y aletas de la nariz
+        partes += [esfera((sx * 0.41, -0.79, 1.30), (0.262, 0.195, 0.262), b, 40), esfera((sx * 0.38, -0.77, 1.615), (0.37, 0.27, 0.115), b), esfera((sx * 0.42, -0.58, 1.10), (0.32, 0.30, 0.24), b), esfera((sx * 0.42, -0.73, 1.49), (0.29, 0.245, 0.13), b),
+                   esfera((sx * 0.50, -0.12, 0.98), (0.42, 0.5, 0.42), b), esfera((sx * 0.10, -1.03, 1.075), (0.088, 0.082, 0.070), b, 24)]
+    boca = lambda x: 0.752 - 0.075 * np.minimum(np.abs(x) / 0.36, 1.3) ** 2                      # la raya de la boca: trompa de malhumorado
+    frente_de = lambda x, z: -0.68 - 0.44 * math.sqrt(max(0.02, 1 - ((z - 0.86) / 0.37) ** 2 - (x / 0.49) ** 2))
+    for dz, r, hasta in ((0.052, 0.052, 0.33), (-0.056, 0.060, 0.29)):                              # labio de arriba y labio de abajo
+        eje = [hasta * k / 8 for k in range(-8, 9)]
+        partes.append(_tubo_de([(x, frente_de(x, boca(x) + dz) + 0.020, float(boca(x)) + dz) for x in eje], [r * (0.45 + 0.55 * math.sqrt(max(0, 1 - (x / hasta) ** 2))) for x in eje], 16))
     orejas = []
     for sx in (-1, 1):
         orejas += [len(partes)]
@@ -848,41 +900,80 @@ def hacer_terco():
         partes += [esfera((sx * 1.0, 0.04, 1.42), (0.24, 0.05, 0.24), b, 32)]
         orejas += [len(partes)]
         partes += [esfera((sx * 0.92, -0.05, 1.36), (0.09, 0.06, 0.12), b, 24)]
-    cortes = [esfera((0, -1.0, 0.728), (0.34, 0.34, 0.014), b, 48)] + [esfera((sx * 0.075, -1.125, 1.085), (0.035, 0.07, 0.026), b, 20) for sx in (-1, 1)]
-    linea = lambda x: 0.728 + 0 * x
+    raja = [0.355 * k / 14 for k in range(-14, 15)]                                                # la rendija de la boca sigue la misma raya
+    pts = [(x, y, float(boca(x)) + dz * (1 - (x / 0.375) ** 2)) for x in raja for y, dz in ((-1.4, -0.013), (-0.62, -0.013), (-0.62, 0.013), (-1.4, 0.013))]
+    caras = [(4 * k + a, 4 * k + (a + 1) % 4, 4 * k + 4 + (a + 1) % 4, 4 * k + 4 + a) for k in range(28) for a in range(4)] + [(3, 2, 1, 0), (112, 113, 114, 115)]
+    rendija = bpy.data.meshes.new("rendija")
+    rendija.from_pydata(pts, [], caras)
+    cortes = [_suelta("rendija", rendija)]
+    for sx in (-1, 1):                                                                            # hoyos de la nariz y aberturas de los ojos
+        cortes.append(esfera((sx * 0.082, -1.095, 1.060), (0.026, 0.06, 0.042), b, 20))
+        cortes[-1].rotation_euler.y = sx * 0.55
+    for sx in (-1, 1):
+        cortes.append(esfera((sx * 0.41, -1.02, 1.292), (0.196, 0.30, 0.142), b, 40))
+        cortes[-1].rotation_euler.y = sx * 0.10
+    linea = boca
     cuantas = len(partes)
     m, arboles = _une(partes, 0.021, 5, cortes)
     v, n = _puntos(m)
     x, y, z = np.abs(v[:, 0]), v[:, 1], v[:, 2]
-    dentro, hoyos = _lejos_de(arboles[cuantas], v) < 0.003, np.minimum(*(_lejos_de(a, v) for a in arboles[cuantas + 1:])) < 0.003
+    dentro, hoyos = _lejos_de(arboles[cuantas], v) < 0.003, np.minimum(*(_lejos_de(a, v) for a in arboles[cuantas + 1:cuantas + 3])) < 0.003
+    cuenca = np.minimum(*(_lejos_de(a, v) for a in arboles[cuantas + 3:])) < 0.003
+    corte = dentro | hoyos | cuenca
     oreja = np.min([_lejos_de(arboles[k], v) for k in orejas], 0)
     es_oreja = _suave((0.04 - oreja) / 0.03) * _suave((x - 0.80) / 0.06)
-    h = _surcos_terco(v) * ~dentro * ~hoyos
+    h = _surcos_terco(v, boca) * ~corte
     frente = _suave((-0.25 - y) / 0.2)
-    c = np.tile(_lineal(PELO), (len(v), 1))
-    c = _pinta(c, _lineal(CANAS), 0.85 * np.clip((0.64 - z) / 0.14, 0, 1) * np.clip((0.55 - x) / 0.2, 0, 1) * frente * (z > 0.36))
-    d = np.minimum(np.sqrt(((x - 0.36) / 0.46) ** 2 + ((z - 1.36) / 0.40) ** 2), np.sqrt((x / 0.56) ** 2 + ((z - 0.87) / 0.36) ** 2))
-    cara_ = np.maximum(frente * np.clip((1.12 - d) / 0.14, 0, 1), es_oreja)
-    c = _pinta(c, _lineal(CARA), cara_)
+    d = np.minimum(np.sqrt(((x - 0.36) / 0.46) ** 2 + ((z - 1.37) / 0.40) ** 2), np.sqrt((x / 0.54) ** 2 + ((z - 0.88) / 0.36) ** 2))
+    d = d + 0.035 * np.sin(x * 27 + z * 9) * np.sin(z * 31 + 1)                                     # la orilla del pelo no es una línea
+    frente = frente * (1 - _suave((1.02 - z) / 0.12) * _suave((y + 0.56) / 0.12))                      # atrás del hocico ya es patilla
+    cara_ = np.maximum(frente * np.clip((1.12 - d) / 0.12, 0, 1), es_oreja)
+    canas = 0.9 * np.clip((0.66 - z) / 0.12, 0, 1) * np.clip((0.55 - x) / 0.2, 0, 1) * frente * (z > 0.36)
+    pelo = _pinta(np.tile(_lineal(PELO), (len(v), 1)), _lineal(CANAS), canas)                       # el color del pelo
+    c = _pinta(pelo * 0.8, _lineal(CARA), cara_)                                                    # y el de la piel
+    ox = np.sqrt(((x - 0.41) / 0.30) ** 2 + ((z - 1.29) / 0.28) ** 2)
+    c = _pinta(c, _lineal((160, 106, 80)), 0.75 * np.clip((1.18 - ox) / 0.35, 0, 1) * frente)          # ojeras
+    c = _pinta(c, _lineal((218, 164, 128)), 0.65 * _campana(x, 0.30) * _campana(z - 0.92, 0.13) * frente * cara_)      # hocico más claro
+    c = _pinta(c, _lineal((204, 128, 104)), 0.45 * _campana(x - 0.46, 0.14) * _campana(z - 1.00, 0.10) * frente * cara_)      # cachetes
+    c = _pinta(c, _lineal((158, 96, 74)), 0.5 * _campana(x, 0.16) * _campana(z - 1.07, 0.07) * frente)      # nariz
+    labio = z - boca(x)
+    c = _pinta(c, _lineal((176, 104, 90)), 0.85 * _campana(labio + 0.004, 0.062) * _suave((0.40 - x) / 0.08) * frente)      # labios
+    azar = np.random.default_rng(4)
+    for _ in range(46):                                                                             # pecas y manchas de la edad
+        px, pz, pr = azar.uniform(-0.62, 0.62), azar.uniform(0.86, 1.72), azar.uniform(0.008, 0.019)
+        c = _pinta(c, _lineal((132, 84, 62)), 0.55 * _campana(np.hypot(v[:, 0] - px, z - pz), pr) * frente * cara_)
     c = _pinta(c, _lineal((166, 108, 84)), es_oreja * _suave((0.21 - np.sqrt((x - 1.02) ** 2 + (z - 1.42) ** 2)) / 0.05) * 0.8)
-    c = _pinta(c, _lineal((172, 104, 86)), 0.6 * _campana(z - linea(x), 0.075) * (x < 0.42) * frente)
-    c = _pinta(c, _lineal(PELO), 0.9 * _campana(x - 0.42, 0.27) * _campana(z - 1.70, 0.045) * frente)      # cejas
-    c *= (1 - 0.75 * np.clip(h, 0, 1))[:, None]
-    c[dentro], c[hoyos] = _lineal((96, 18, 28)), _lineal((40, 18, 14))
-    v = v - n * (0.042 * h)[:, None]
-    con_pelo = (1 - cara_) * ~dentro * ~hoyos
+    c *= (1 - 0.60 * np.clip(h, 0, 1))[:, None]
+    c[dentro], c[hoyos], c[cuenca] = _lineal((96, 18, 28)), _lineal((36, 16, 13)), _lineal((112, 66, 52))
+    v = v - n * (0.034 * h)[:, None]
+    con_pelo = np.clip(1.25 - 1.5 * cara_, 0, 1) * ~corte
+    lados = _suave((x - 0.42) / 0.2) * _suave((1.35 - z) / 0.3)                                       # patillas largas
     peina = lambda p: np.stack((np.sign(p[:, 0]) * 0.45, 0.65 - 0.9 * np.clip((p[:, 2] - 1.9) / 0.3, 0, 1), -0.7 + 1.5 * np.clip((p[:, 2] - 1.5) / 0.5, 0, 1)), 1)
-    largo = lambda p: 0.10 + 0.11 * np.clip((p[:, 2] - 1.85) / 0.3, 0, 1) + 0.03 * np.clip((0.9 - p[:, 2]) / 0.3, 0, 1)
-    ceja = (_campana(x - 0.42, 0.27) * _campana(z - 1.70, 0.05) * frente > 0.4).astype(np.float32)
-    piel, raiz = _hecha("cabeza", m, v, c, _pelaje(), [_mechones(v, n, m, c, 26000, largo, peina, 0.0060, 3, con_pelo.astype(np.float32)),
-                                                      _mechones(v, n, m, c * 0.6, 1500, lambda p: 0.07 + 0 * p[:, 0], lambda p: np.stack((np.sign(p[:, 0]), 0 * p[:, 0], 0.5 + 0 * p[:, 0]), 1), 0.006, 9, ceja)])
+    largo = lambda p: 0.11 + 0.12 * np.clip((p[:, 2] - 1.85) / 0.3, 0, 1) + 0.05 * np.clip((0.9 - p[:, 2]) / 0.3, 0, 1) + 0.05 * _suave((np.abs(p[:, 0]) - 0.42) / 0.2) * _suave((1.35 - p[:, 2]) / 0.3)
+    ceja = _campana(x - 0.40, 0.24) * _campana(z - 1.665, 0.040) * frente * ~corte
+    pelusa = cara_ * ~corte * frente * (np.abs(labio) > 0.10) * (ox > 1.1) * (1 - es_oreja)
+    piel, raiz = _hecha("cabeza", m, v, c, _pelaje(), [
+        _mechones(v, n, m, pelo, 34000, largo, peina, 0.0052, 3, (con_pelo * (1 + 0.4 * lados)).astype(np.float32)),
+        _mechones(v, n, m, pelo, 1300, lambda p: 0.060 + 0 * p[:, 0], lambda p: np.stack((np.sign(p[:, 0]), 0 * p[:, 0], 0.45 + 0 * p[:, 0]), 1), 0.0040, 9, (ceja * (ceja > 0.3)).astype(np.float32)),
+        _mechones(v, n, m, c * 0.8, 1500, lambda p: 0.022 + 0 * p[:, 0], peina, 0.0016, 11, pelusa.astype(np.float32))],      # pelusa que casi no se ve
+        cara_ * ~corte)
     for sx in (-1, 1):
         C[f"aro{sx}"] = T.vacio("sin_lentes")
-    _ojos(C, (120, 66, 26), _piel((184, 128, 98)), tinta)
+    previas = set(bpy.context.scene.objects)
+    _ojos(C, (112, 60, 24), _piel((164, 108, 82)), tinta, 0.86, (238, 226, 208))
+    for sx in (-1, 1):                                                                              # ojos más chicos y hundidos en su cuenca
+        k, lugar = 0.80, T.vacio("cuenca")
+        lugar.scale, lugar.location = (k,) * 3, (sx * (0.41 - 0.48 * k), -0.785 + 0.86 * k, 1.295 - 1.27 * k)
+        for o in set(bpy.context.scene.objects) - previas:
+            if o.parent is None and o is not lugar and not o.name.startswith(("ceja", "cuenca")) and _de_lado(o) == sx:
+                o.parent = lugar
     C["puente"] = T.vacio("sin_puente")
-    lengua = esfera((0, -0.90, 0.70), (0.20, 0.16, 0.030), mat((222, 100, 108), "liso", 0.25), 24)
-    arriba = [esfera(((k - 2.5) * 0.062, -1.045 + 0.012 * abs(k - 2.5) ** 1.5, 0.748), (0.032, 0.022, 0.036), mat((244, 234, 208), "liso", 0.2), 14) for k in range(6)]
-    C["mallas"].append(_Rostro(piel, _todos(piel), raiz, linea, 0.35, 1.64, sigue=[(lengua, 0.70, 0.75)] + [(q, 0.752, -0.16) for q in arriba]))
+    lengua = esfera((0, -0.88, 0.70), (0.21, 0.17, 0.034), mat((206, 92, 100), "liso", 0.25), 24)
+    marfil, dientes = mat((240, 228, 198), "liso", 0.22), []
+    for k in range(8):                                                                            # la hilera de arriba, pareja y escondida tras el labio
+        a = (k - 3.5) * 0.052
+        dientes.append(esfera((a, frente_de(a, 0.80) + 0.075, float(boca(a)) + 0.052), (0.030, 0.022, 0.046 if k not in (1, 6) else 0.056), marfil, 14))
+    C["mallas"].append(_Rostro(piel, _todos(piel), raiz, linea, 0.35, 1.62, sigue=[(lengua, 0.705, 0.58)], filo=0.85))
     cara = [o for o in bpy.context.scene.objects if o not in antes_cab]
     beige = mat((206, 180, 136), "tela")
     C["cuerpo"] = _prenda(C, camisa, 0.50, 0.20, 0.205, borde=0.34)
