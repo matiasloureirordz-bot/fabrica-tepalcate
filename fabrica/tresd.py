@@ -11,9 +11,9 @@ import re
 import bpy
 from mathutils import Matrix, Vector
 try:
-    from . import encuadre, pugberto, sketch3d, tomas as tomas_mod
+    from . import encuadre, pugberto, realista, sketch3d, tomas as tomas_mod
 except ImportError:
-    import encuadre, pugberto, sketch3d, tomas as tomas_mod
+    import encuadre, pugberto, realista, sketch3d, tomas as tomas_mod
 sketch3d.T = pugberto.T = sys.modules[__name__]        # el sketch y Pugberto usan los mismos materiales y figuras que este motor
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -2300,6 +2300,16 @@ def construir(plan, carpeta):
     sc.view_settings.view_transform = "Standard"
     if conf.get("gpu"):
         usar_gpu(sc)
+    M["calle"] = None
+    if any(tk.get("realista") for tk in plan.get("tomas") or []):
+        try:
+            assert M["K"], "sin la puesta en escena del sketch"
+            M["calle"] = realista.construir(M)
+        except Exception as ex:                # plan B: esas tomas salen en la sala, como siempre
+            print(f"[3D] sin calle realista: {ex}", flush=True)
+            for tk in plan["tomas"]:
+                tk.pop("realista", None)
+        realista.separar(plan)
     return M
 
 
@@ -2382,6 +2392,8 @@ def poner(M, t):
     if not c[1].get("fluida"):
         _poner(M, t)
         cam = M["cam"]
+        if realista.cambia(*c):                              # de la calle a la sala: volteón de cámara
+            return realista.voltear(M, u, t < corte, [M["U"][k] for k in FLOTAN if not _guardado(M["U"][k])])
         d = cam.data.dof.focus_distance
         paso = 0.24 * d * u if t < corte else -0.24 * d * (1 - u)
         avance = cam.rotation_euler.to_matrix() @ Vector((0, 0, -1)) * paso
@@ -2404,13 +2416,13 @@ def poner(M, t):
 def fotografiar(M, t, fps, destino):
     """Dibuja un cuadro. Mientras la cámara viaja, sale barrido como en una cámara de verdad."""
     sc, cam = bpy.context.scene, M["cam"]
-    viaja = cambio_en(M["plan"], t) is not None
+    viaja = cambio_en(M["plan"], t) is not None or bool((toma_en(M["plan"], t)[0] or {}).get("realista"))
     if viaja:
         lados = []
         for k in (-1, 1):
-            corte = cambio_en(M["plan"], t)[1]
+            corte = (cambio_en(M["plan"], t) or (None, None))[1] or toma_en(M["plan"], t)[0]
             tt = max(0.0, t + 0.25 * k / fps)
-            if not corte.get("fluida") and (tt < corte["ini"]) != (t < corte["ini"]):      # del otro lado del corte ya es otra toma
+            if not corte.get("fluida") and (tt < corte["ini"]) != (t < corte["ini"]) or (toma_en(M["plan"], tt)[0] or {}).get("realista") != (toma_en(M["plan"], t)[0] or {}).get("realista"):      # del otro lado del corte ya es otra toma
                 tt = t
             poner(M, tt)
             lados.append((k, cam.location.copy(), cam.rotation_euler.copy(), cam.data.lens, [M["U"][x].matrix_basis.copy() for x in FLOTAN]))
@@ -2488,8 +2500,10 @@ def _poner(M, t):
             d.energy = amb[2] * k
             d.color = amb[3]
     animar_escenario(M["S"], e["escenario"], t)
+    realista.vestir(M, tk, t)
     if tk and M["K"] and sketch3d.es_suya(tk, e):      # sketch de familia: otra puesta en escena, otra cámara
-        return sketch3d.poner(M, e, tk, tl, tlt, t)
+        sketch3d.poner(M, e, tk, tl, tlt, t)
+        return realista.camara(M, tk, tlt)
     prev = esc[i - 1]["posicion"] if (i > 0 and not e["corte"]) else None
     if tk and M["K"] and "cabeza" in M["C"] and tk["cosa"] not in tomas_mod.PARTES_COCHI and e.get("habla") in M["K"]["gente"]:
         M["C"]["raiz"].location = LEJOS                # junto a la cosa se ve a quien está hablando de ella
@@ -2507,6 +2521,7 @@ def _poner(M, t):
         poner_objetos(M["U"], M["C"], e, tl, t, c, plan, M["cam"])
         poner_cosa(M, tk, tlt, t, c, e)
         cargar_tema(M, e, tk, c)
+        realista.camara(M, tk, tlt)
         if tk["cosa"] == "ticket" and tk["plano"] == "detalle":
             M["C"]["raiz"].location = LEJOS      # la cuenta de cerca se lee sola, sin media cara de Tepalcate en la orilla
         if "ticket" in M["U"] and tk["cosa"] != "ticket" and tk["plano"] in ("primer_plano", "detalle"):
@@ -2669,6 +2684,8 @@ def ensayar(M):
 
         def deben(v):
             q = [] if cara else list(v["completas"])
+            if tk.get("realista") and M.get("calle") and not cara:      # afuera la tele y lo que se lee caben junto con la gente
+                q += [c for c, flota in v["textos"] if not flota] + list(v["bocas"])
             return q + ([v["cuerpo"]] if abierto and v["cuerpo"] else [v["ojos"]] if cara and v["ojos"] else [])      # en planos abiertos cabe entero
 
         vistas = ver()
@@ -2676,11 +2693,18 @@ def ensayar(M):
             aj["sin_cosa"] = True                       # en un acercamiento a la cara no sale media cosa
             vistas = ver()
         fija = M["K"] and M["K"]["vista"] and M["K"]["vista"]["modo"] == "cosa"      # ya viene compuesta
+        def centra(v):                                  # en la calle el lente abierto manda a la gente a la orilla
+            for _ in range(2 if tk.get("realista") and M.get("calle") and not cara and not fija else 0):
+                realista.centrar(aj, v, deben)
+                v = ver()
+            return v
+
+        vistas = centra(vistas)
         for _ in range(0 if fija else 9):               # alejarse hasta que quepa
             if all(c[0] >= 0.03 and c[2] <= 0.97 and c[3] - c[1] <= 0.6 for v in vistas for c in deben(v)):
                 break
             aj["f"] *= 1.09
-            vistas = ver()
+            vistas = centra(ver())
         if abierto and aj["f"] == 1.0:                  # y acercarse si sobra piso: lo que se cuenta llena el cuadro
             llena = 0.7 if tk["plano"] == "general" and plan.get("formato") != "comedia" else 0.84
             for _ in range(10):

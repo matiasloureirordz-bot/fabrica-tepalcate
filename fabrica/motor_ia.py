@@ -76,6 +76,8 @@ def por_que_no(plan, tk, cajas, segundos):
     dur = hasta - desde
     if tk.get("motor") == "3d":
         return "el guion la pide en Blender"
+    if tk.get("realista"):
+        return "sale en la calle realista"
     if PERSONAS.get(tk["cosa"], tk["cosa"]) not in QUIEN:
         return "enseña una cosa, no a alguien"
     if any(tk.get(k) for k in ("teles", "cae", "faltan", "entra")):

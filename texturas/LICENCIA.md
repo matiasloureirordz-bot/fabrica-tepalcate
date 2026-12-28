@@ -11,3 +11,12 @@ Las texturas se pasaron a grises de 1024 px: la fábrica les pone su propio colo
 | losa.jpg | https://polyhaven.com/a/concrete_floor_02 |
 | barro.jpg | https://polyhaven.com/a/clay_plaster |
 | estudio.hdr | https://polyhaven.com/a/studio_small_03 |
+
+La calle realista (carpeta `calle/`, fabrica/realista.py) también es de Poly Haven, CC0. Descargado el 27 de diciembre de 2026.
+
+| Archivo | Original |
+| --- | --- |
+| calle/jacaranda.npz, hojas.jpg, ramas.jpg, tronco.jpg | https://polyhaven.com/a/jacaranda_tree (aligerado: de 3.8 millones de caras a medio millón) |
+| calle/adoquin-*.jpg | https://polyhaven.com/a/interlocking_concrete_pavers |
+| calle/muro-*.jpg | https://polyhaven.com/a/painted_plaster_wall |
+| calle/cielo.hdr | https://polyhaven.com/a/kloofendal_28d_misty |

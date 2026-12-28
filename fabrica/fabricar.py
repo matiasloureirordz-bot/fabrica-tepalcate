@@ -2,7 +2,7 @@
 import argparse, datetime, json, os, re, shutil, subprocess, sys, tempfile, time, unicodedata
 from pathlib import Path
 import yaml
-from . import comedia, voz, subtitulos, animacion, supervisores, modelo, encuadre, graficos, motor_ia, numeros, revisores
+from . import comedia, voz, subtitulos, animacion, supervisores, modelo, encuadre, graficos, motor_ia, numeros, realista, revisores
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -237,6 +237,9 @@ def main():
                 plan["tresd"] = {"fps": int(t3.get("cuadros_por_segundo", 12)), "muestras": int(t3.get("calidad", 8)),
                                  "ancho": int(t3.get("ancho", 540)), "gpu": bool(t3.get("usar_tarjeta_grafica", True)),
                                  **{k: int(v) for k, v in (g.get("tresd") or {}).items() if k in ("fps", "muestras")}}      # un video especial puede pedir más
+                afuera = realista.marcar(plan, ajustes)
+                if afuera:
+                    print(f"  [calle] {afuera} tomas salen en la calle realista")
                 plan["boca"] = voz.volumen(audio)               # la boca se abre con el volumen de la voz
                 dir3 = Path(a.cuadros) if a.cuadros else Path(tmp) / "cuadros3d"
                 dir3.mkdir(parents=True, exist_ok=True)

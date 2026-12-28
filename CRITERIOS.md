@@ -106,6 +106,8 @@ en `ajustes.yaml` y regresar sus guiones de `guiones/tepalcate/` a `guiones/pend
 segundo, con barrido de verdad. La cosa de la que hablan (la tarjeta, el celular, el colchón) se queda en la sala con ellos y la cámara se acerca a verla. Si una toma necesita otro lugar (la chancla, las teles), el corte cae a media carrera de la cámara. Quien llega, llega una sola vez. Los tiempos son
 `ANTES` y `DESPUES`, en `fabrica/tresd.py`. El subtítulo de quien habló se quita antes de que hable el otro.
 
+**Calle realista (desde el 27 de diciembre):** el gancho y el final salen en una calle de jacarandas con piso, árboles y cielo fotografiados, neblina, cámara a ras del piso y un giro rápido a media toma. Lo de en medio sigue en la sala, y se pasa de un lugar al otro volteando la cámara de golpe. No sale afuera ninguna toma con cuentas, calendario o acciones armadas (`_puede`, en `fabrica/realista.py`). Si la calle falla, esas tomas salen en la sala. Se apaga o se alarga en `ajustes.yaml`, `imagen: realista`.
+
 Los guiones guardados en `guiones/pendientes/` salen primero, uno por día. Cuando se acaban, la fábrica escribe uno nuevo.
 
 Para volver al estilo anterior, en `ajustes.yaml` cambia `formato: comedia` por `formato: abonos`.
