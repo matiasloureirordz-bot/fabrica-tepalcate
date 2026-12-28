@@ -7,7 +7,7 @@ No están armados por partes. El saco con sus mangas es una sola tela, y la cabe
 con pelo. mover_cochi solo dice dónde van las manos, qué tan alta está cada ceja y cuánto se abre la boca; `peinar` dobla
 las mallas para llegar ahí, justo antes de cada foto.
 
-La cara va colgada de "cabeza", una pieza vacía más arriba y más chica: ahí caben el cuello, el traje y las piernas."""
+Las caras viven en caras.py. La cara va colgada de "cabeza", una pieza vacía más arriba y más chica: ahí caben el cuello, el traje y las piernas."""
 import math
 import random
 import bpy
@@ -16,9 +16,9 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 T = None                                   # el motor 3D (tresd.py) se pone aquí solo
-ALTO, CHICO = 0.84, 0.76                   # cuánto sube la cabeza y de qué tamaño queda
-LEON, CREMA, NEGRO = (206, 168, 126), (234, 210, 176), (40, 33, 33)
-PELO, CARA, CANAS = (62, 42, 32), (196, 142, 108), (206, 196, 184)
+ALTO, CHICO = 0.80, 0.86                   # cuánto sube la cabeza y de qué tamaño queda
+LEON, CREMA, NEGRO, OREJA = (238, 190, 134), (255, 230, 194), (104, 76, 68), (92, 66, 60)
+PELO, CARA = (118, 74, 48), (250, 202, 162)
 VIVOS = []                                 # los personajes armados en esta escena
 
 # el brazo en reposo: sale del hombro hacia abajo y hacia afuera
@@ -104,7 +104,7 @@ def _pinta(base, color, u):
     return base + (np.asarray(color, np.float32) - base) * _suave(u)[:, None]
 
 
-def _mechones(v, n, m, tono, cuantos, largo, rumbo, grueso, semilla=1, donde=None):
+def _mechones(v, n, m, tono, cuantos, largo, rumbo, grueso, semilla=1, donde=None, varia=0.25):
     """Pelitos: hojitas de dos tramos que nacen de la piel y se acuestan hacia `rumbo`. Regresa puntos, caras, colores y raíces."""
     azar = np.random.default_rng(semilla)
     m.calc_loop_triangles()
@@ -132,9 +132,9 @@ def _mechones(v, n, m, tono, cuantos, largo, rumbo, grueso, semilla=1, donde=Non
     pts = np.stack((p - lado * g - nn * 0.004, p + lado * g - nn * 0.004, medio + lado * g * 0.75, medio - lado * g * 0.75, punta), 1).reshape(-1, 3)
     i = np.arange(cuantos)[:, None] * 5
     caras = [tuple(f) for f in (i + np.array((0, 1, 2, 3))).tolist()] + [tuple(f) for f in (i + np.array((3, 2, 4))).tolist()]
-    luz = azar.uniform(0.72, 1.3, cuantos)[:, None]
+    luz = azar.uniform(1 - varia, 1 + varia, cuantos)[:, None]
     col = np.repeat(col * luz, 5, 0)
-    col[4::5] *= 1.18
+    col[4::5] *= 1 + 0.6 * varia
     return pts.astype(np.float32), caras, col, np.repeat(p, 5, 0)
 
 
@@ -200,7 +200,7 @@ def _pelaje(pelito=False):
         return x.outputs[0]
     for q in (pelo, poro):
         liga(ata.outputs["Vector"], q.inputs["Vector"])
-    for q, f in ((osc, 0.6), (cla, 1.3)):
+    for q, f in ((osc, 0.86), (cla, 1.12)):
         q.operation = "SCALE"
         q.inputs["Scale"].default_value = f
         liga(tono.outputs["Color"], q.inputs[0])
@@ -215,28 +215,6 @@ def _pelaje(pelito=False):
     liga(poro.outputs["Distance"], liso.inputs["Height"])
     liga(liso.outputs["Normal"], bump.inputs["Normal"])
     liga(bump.outputs["Normal"], b.inputs["Normal"])
-    return m
-
-
-def _de_lado(o):
-    """De qué lado de la cara está una pieza del ojo."""
-    x = o.location.x or (sum(p.co.x for p in o.data.splines[0].points) if o.type == "CURVE" else 0) or o.get("lado", 0)
-    return 1 if x > 0 else -1 if x < 0 else 0
-
-
-def _piel(c):
-    """Piel sin pelo: poros y manchitas, para los párpados."""
-    m = T.mat(c, "liso", 0.75).copy()
-    nt = m.node_tree
-    b, ruido, mez, bump = nt.nodes["Principled BSDF"], nt.nodes.new("ShaderNodeTexNoise"), nt.nodes.new("ShaderNodeMixRGB"), nt.nodes.new("ShaderNodeBump")
-    co = nt.nodes.new("ShaderNodeTexCoord")
-    ruido.inputs["Scale"].default_value, ruido.inputs["Detail"].default_value = 9.0, 6.0
-    base = np.array(T.rgb(c))
-    mez.inputs["Color1"].default_value, mez.inputs["Color2"].default_value = (*(base * 0.62), 1), (*np.minimum(base * 1.25, 1), 1)
-    bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = 0.22, 0.02
-    for a, d in ((co.outputs["Object"], ruido.inputs["Vector"]), (ruido.outputs["Fac"], mez.inputs["Fac"]), (mez.outputs["Color"], b.inputs["Base Color"]),
-                 (ruido.outputs["Fac"], bump.inputs["Height"]), (bump.outputs["Normal"], b.inputs["Normal"])):
-        nt.links.new(a, d)
     return m
 
 
@@ -412,73 +390,6 @@ def _cambia(o, v):
     o.data.update()
 
 
-class _Rostro:
-    """La piel de la cabeza: las cejas suben, bajan y se inclinan, y la boca se abre en la misma piel."""
-
-    def __init__(self, o, v, raiz, linea, ancho, cejas=1.60, sigue=(), filo=0.5):
-        self.o, self.v, self.sigue = o, v, sigue
-        x, y, z = raiz.T
-        frente = _suave((-0.42 - y) / 0.25)
-        self.ceja = {}
-        for sx in (-1, 1):
-            w = _campana(x - sx * 0.44, 0.25) * _campana(z - cejas, 0.125) * frente
-            self.ceja[sx] = (w, w * (x - sx * 0.46))
-        zl = linea(np.abs(x))
-        delante = _suave((-0.50 - y) / 0.35)
-        abajo = z < zl
-        self.perfil = lambda a: np.clip(1 - (x / (ancho * a)) ** 2, 0, 1) ** filo      # `filo`: qué tan puntiagudas quedan las comisuras
-        self.baja = abajo * delante * (1 - 0.45 * _suave((zl - z) / 0.32)) * _suave((0.62 - np.abs(x)) / 0.3)
-        self.sube = ~abajo * delante * _suave(1 - (z - zl) / 0.16)
-        self.comisura = _campana(np.abs(x) - ancho, 0.12) * _campana(z - zl, 0.13) * delante
-        self.lado = np.sign(x)
-
-    def dobla(self, C):
-        v, b = self.v.copy(), C["boca"].scale
-        abre = max(0.0, b.z - 0.035) * 1.75
-        risa, triste = (C["expr"] in ("risa", "satisfecho")) * 1.0, (C["expr"] in ("susto", "enojo")) * 1.0
-        for sx, (w, inclina) in self.ceja.items():
-            q = C[f"ceja{sx}"]
-            v[:, 2] += w * np.clip((q.location.z - 1.62) * 1.5, -0.08, 0.16) - inclina * math.tan(q.rotation_euler.y - math.pi / 2) * 1.35
-            v[:, 1] -= w * 0.05 * (C["expr"] == "enojo")
-        p = self.perfil(0.92 + 0.14 * risa)
-        v[:, 2] += self.sube * p * abre * 0.22 - self.baja * p * abre
-        v[:, 2] += self.comisura * (0.085 * risa - 0.05 * triste)
-        v[:, 0] += self.comisura * self.lado * 0.045 * risa
-        _cambia(self.o, v)
-        for o, z, cuanto in self.sigue:                # lengua y dientes de abajo
-            o.location.z = z - abre * cuanto
-
-
-class _Parpado:
-    """Un párpado de verdad: una cortina de piel que resbala sobre el ojo."""
-    A, B = 24, 12
-
-    def __init__(self, sx, m, arriba):
-        from . import sketch3d
-        self.sx, self.arriba = sx, arriba
-        self.o = sketch3d._malla("parpado", [Vector(p) for p in self._forma(0.5)], self.A, m, 0.05)
-        self.o.modifiers.new("liso", "SUBSURF").render_levels = 1
-        self.o["lado"] = sx
-
-    def _forma(self, cerrado):
-        """Sobre una esfera de radio 1, de la parte de atrás a la orilla."""
-        ini, fin = (125, T.lerp(64, -42, cerrado)) if self.arriba else (-125, T.lerp(-62, -44, cerrado))
-        puntos = []
-        for k in range(self.B):
-            for j in range(self.A):
-                f = math.pi * (0.02 + 0.96 * j / (self.A - 1))
-                borde = fin + (0 if self.arriba else 10 * math.sin(f))
-                th = math.radians(T.lerp(ini, borde, k / (self.B - 1)))
-                r = 1.045 + 0.02 * (k == self.B - 1)
-                puntos.append((-r * math.cos(f), -r * math.sin(f) * math.cos(th), r * math.sin(f) * math.sin(th)))
-        return puntos
-
-    def dobla(self, C):
-        ojo = C[f"ojo{self.sx}"]
-        self.o.location, self.o.scale = ojo.location, (ojo.scale.x, ojo.scale.y * 1.34, ojo.scale.z)      # libra la pupila
-        _cambia(self.o, np.array(self._forma(1 - T.clamp((C[f"parpado{self.sx}"].location.z - 1.27) / 0.34))))
-
-
 def peinar():
     """Dobla las mallas de quien se haya movido desde la última foto. Se llama justo antes de dibujar."""
     for C in VIVOS:
@@ -563,6 +474,7 @@ def _quiere(pose, cara, palabras, t, fase, espejo):
 
 def articula(C, e, tl, t, expr, espejo):
     """Hombros, codos, muñecas, dedos, cintura, cabeza y rodillas de este instante. Regresa las dos manos."""
+    from . import caras
     fase = 0.0 if C["quien"] == "tepalcate" else 2.4
     dice = e["palabras"] if e.get("habla") in (None, C["quien"]) else ()
     ahora, habla, golpe = _quiere(e["brazos"], expr, dice, t, fase, espejo)
@@ -604,6 +516,7 @@ def articula(C, e, tl, t, expr, espejo):
         C["manos"][n] = dict(palma=(palma.x * sx, palma.y, palma.z), dedos=max(0.0, T.lerp(da_, db, u)), signo=1.0,
                              muneca=T.lerp(ma, mb, u) + 0.6 * math.sin(math.pi * T.clamp((desde - 0.05) / 0.4)) * min(1, (b - a).length))
         salen.append(tronco.matrix_basis @ mano)
+    caras.gesto(C, e, tl, t, expr)
     C.update(expr=expr, sucio=True)
     return salen
 
@@ -706,23 +619,18 @@ def _prenda(C, tela, hasta, r0, r1, s0=0.0, borde=0.35):
 
 def _dedos(sx, chico, largo, pulgar=True):
     """Palma y dedos de una mano en reposo, al final del brazo."""
-    chico, largo = chico * 0.98, largo + 0.08
+    
     p = [T.esfera(_en_brazo(sx, 1.10), 1.0, T.mat(LEON, "liso"), 24)]
     p[0].data.transform(Vector(RUMBO * (sx, 1, 1)).to_track_quat("Z", "Y").to_matrix().to_4x4() @ Matrix.Diagonal((0.145, 0.095, 0.145, 1)))
-    puntas = []
-    for k in range(4):
-        x = (k - 1.5) * 0.080
-        fin = 1.24 + largo - 0.03 * abs(k - 1.4)
-        ejes = [_en_brazo(sx, 1.08, x * 0.8), _en_brazo(sx, 1.20, x * 1.1, 0.012), _en_brazo(sx, fin, x * 1.25)]
-        p.append(_tubo_de(ejes, [chico, chico * 1.05, chico * 0.72], 14))
-        p.append(T.esfera(ejes[-1], chico * 0.80, T.mat(LEON, "liso"), 14))
-        p.append(T.esfera(ejes[-1] + Vector(RUMBO * (sx, 1, 1)) * chico * 0.75, chico * 0.42, T.mat(LEON, "liso"), 12))      # uña
-        puntas.append(ejes[-1])
+    for k in range(3):                                      # tres dedos gorditos, lisos y sin uñas
+        x = (k - 1) * 0.098
+        ejes = [_en_brazo(sx, 1.08, x * 0.8), _en_brazo(sx, 1.21, x * 1.05, 0.012), _en_brazo(sx, 1.33 + largo - 0.03 * abs(k - 1), x * 1.18)]
+        p.append(_tubo_de(ejes, [chico, chico * 1.04, chico * 0.92], 16))
+        p.append(T.esfera(ejes[-1], chico * 0.94, T.mat(LEON, "liso"), 16))
     if pulgar:
         ejes = [_en_brazo(sx, 1.02, -0.06 * sx, -0.02), _en_brazo(sx, 1.13, -0.16 * sx, -0.05), _en_brazo(sx, 1.23, -0.19 * sx, -0.065)]
         p += [_tubo_de(ejes, [chico, chico, chico * 0.8], 14), T.esfera(ejes[-1], chico * 0.85, T.mat(LEON, "liso"), 14)]
-        puntas.append(ejes[-1])
-    return p, puntas
+    return p
 
 
 def _piernas(tela, z0, r, abajo):
@@ -737,29 +645,6 @@ def _piernas(tela, z0, r, abajo):
 
 
 # ------------------------------------------------------------------ cara
-def _ojos(C, ojo_color, parpado, tinta, iris_=1.0, blanco=(250, 244, 234)):
-    """Ojos y párpados en los lugares que usa mover_cochi."""
-    mat, esfera = T.mat, T.esfera
-    for sx in (-1, 1):
-        C[f"ojo{sx}"] = esfera((sx * 0.48, -0.86, 1.27), (0.25, 0.13, 0.25), mat(blanco, "liso", 0.08))
-        pu = C[f"pupila{sx}"] = esfera((0, 0, 0), (0.1, 0.05, 0.1), mat((10, 7, 6), "liso", 0.05), 24)
-        for r, y, c in ((2.0, 0.42, [x * 0.45 for x in ojo_color]), (1.82, 0.34, ojo_color), (1.35, 0.2, [min(255, x * 1.35) for x in ojo_color])):
-            iris = esfera((0, y, 0), (r * iris_, 0.8, r * iris_), mat(c, "liso", 0.08), 32)
-            iris.parent = pu
-        C[f"brillo{sx}"] = esfera((0, 0, 0), 0.036, mat((255, 255, 255), "luz", 0.3, 1.6), 12)
-        C[f"parpado{sx}"] = T.vacio("parpado")
-        for k in ("pupila", "brillo", "parpado"):
-            C[f"{k}{sx}"]["lado"] = sx
-        C["mallas"] += [_Parpado(sx, parpado, True), _Parpado(sx, parpado, False)]
-        pa = []
-        for k in range(11):
-            a = math.radians(20 + 140 * k / 10)
-            dx, dz = 0.19 * math.cos(a), 0.13 * math.sin(a) - 0.06
-            pa.append((sx * 0.48 + dx, -0.905 - 0.15 * math.sqrt(max(0, 1 - (dx / 0.275) ** 2 - (dz / 0.28) ** 2)), 1.27 + dz))
-        C[f"arco{sx}"] = [_trazo(pa, 0.02, tinta)]
-        C[f"ceja{sx}"] = T.vacio("ceja")
-
-
 def _nuevo(nombre, quien):
     antes = set(bpy.context.scene.objects)
     raiz = T.vacio(nombre)
@@ -794,113 +679,27 @@ def _termina(C, antes, antes_cab, cara):
 
 
 # ------------------------------------------------------------------ Lic. Pugberto
-def _surcos_pug(v):
-    """Las arrugas del pug: arcos sobre las cejas, el rombo del centro, el pliegue de la nariz y el del cachete."""
-    x, y, z = np.abs(v[:, 0]), v[:, 1], v[:, 2]
-    h = np.zeros(len(v))
-    arco = lambda c, k: np.cos(np.minimum(3.1, np.abs(x - c) * k))
-    lineas = ((z - (1.71 + 0.12 * arco(0.42, 4.6)), 0.0, 0.80, 1.0), (z - (1.84 + 0.11 * arco(0.36, 4.2)), 0.04, 0.70, 0.8),
-              (z - (1.98 + 0.07 * arco(0.26, 4.5)), 0.06, 0.5, 0.5))
-    for d, x0, x1, fuerza in lineas:
-        h = np.maximum(h, fuerza * _campana(d, 0.030) * _suave((x1 - x) / 0.16) * _suave((x - x0) / 0.08 + 0.35) * (z > 1.5))
-    h = np.maximum(h, 0.9 * _campana(x - 0.07 - 0.13 * np.clip((z - 1.46) / 0.3, 0, 1), 0.028) * _suave((z - 1.42) / 0.06) * _suave((1.80 - z) / 0.1))
-    h = np.maximum(h, 0.6 * _campana(x, 0.024) * _suave((z - 1.74) / 0.05) * _suave((2.02 - z) / 0.1))
-    h = np.maximum(h, 0.75 * _campana(np.sqrt((x / 0.60) ** 2 + ((z - 0.90) / 0.44) ** 2) - 1.02, 0.045) * _suave((z - 0.55) / 0.2) * _suave((1.2 - z) / 0.12) * (x > 0.3))
-    h *= _suave((-0.22 - y) / 0.2)
-    return np.maximum(h, 0.5 * _campana(z - 0.50 - 0.05 * np.cos(x * 5), 0.03) * _suave((-0.2 - y) / 0.2))      # papada
-
-
 def hacer():
     """El Lic. Pugberto: traje azul marino, corbata dorada, lentes dorados y todas las arrugas de la frente."""
-    from . import sketch3d
+    from . import caras, sketch3d
     mat, esfera, cubo = T.mat, T.esfera, T.cubo
     C, antes, antes_cab = _nuevo("cochi", "tepalcate")
     tinta = mat((20, 15, 15), "liso", 0.35)
-    oro, seda = mat((226, 176, 70), "metal"), mat((206, 154, 62), "liso", 0.32)
-    b = mat(LEON, "liso", 0.8)
-    partes = [esfera((0, 0.05, 1.44), (0.90, 0.84, 0.72), b, 48), esfera((0, -0.72, 0.95), (0.47, 0.42, 0.32), b), esfera((0, -0.76, 0.66), (0.28, 0.27, 0.18), b),
-              esfera((0, 0.02, 0.80), (0.72, 0.62, 0.34), b), esfera((0, 0.0, 0.52), (0.50, 0.47, 0.36), b), esfera((0, -0.82, 1.40), (0.23, 0.18, 0.09), b)]
-    for sx in (-1, 1):
-        partes += [esfera((sx * 0.48, -0.47, 1.30), (0.38, 0.37, 0.36), b), esfera((sx * 0.25, -0.85, 0.87), (0.29, 0.29, 0.29), b),
-                   esfera((sx * 0.52, -0.22, 1.02), (0.43, 0.50, 0.42), b), esfera((sx * 0.42, -0.62, 1.61), (0.30, 0.25, 0.10), b)]
-    orejas = []
-    for sx in (-1, 1):                                                          # orejas dobladas; nacen de la misma piel
-        filas = (((0.30, -0.22, 1.98), (0.54, -0.04, 2.02), (0.76, 0.22, 1.84)),
-                 ((0.46, -0.44, 2.03), (0.74, -0.24, 2.13), (0.96, 0.08, 1.92)),
-                 ((0.62, -0.60, 1.88), (0.90, -0.40, 1.97), (1.08, -0.10, 1.78)),
-                 ((0.75, -0.68, 1.68), (0.98, -0.52, 1.72), (1.09, -0.28, 1.60)),
-                 ((0.95, -0.71, 1.42), (0.98, -0.69, 1.40), (1.00, -0.66, 1.42)))
-        o = sketch3d._malla("oreja", [Vector((sx * x, y, z)) for f in filas for x, y, z in f], 3, b, 0.085)
-        o.modifiers.new("lisa", "SUBSURF").levels = 3
-        orejas.append(len(partes))
-        partes.append(o)
-    linea = lambda x: 0.766 - 0.255 * x
-    cortes = [esfera((sx * 0.13, -0.98, 0.733), (0.165, 0.34, 0.013), b, 48) for sx in (-1, 1)]
-    for q, sx in zip(cortes, (-1, 1)):
-        q.rotation_euler.y = sx * 0.25
-    cuantas = len(partes)
-    m, arboles = _une(partes, 0.021, 5, cortes)
-    v, n = _puntos(m)
-    x, y, z = np.abs(v[:, 0]), v[:, 1], v[:, 2]
-    dentro = np.minimum(*(_lejos_de(a, v) for a in arboles[cuantas:])) < 0.003
-    oreja = np.minimum(*(_lejos_de(arboles[k], v) for k in orejas))
-    es_oreja = _suave((0.035 - oreja) / 0.03) * _suave((x - 0.42) / 0.14)
-    h = _surcos_pug(v) * (1 - es_oreja) * ~dentro
-    # color: león, crema abajo, antifaz negro y orejas negras
-    c = _pinta(np.tile(_lineal(LEON), (len(v), 1)), _lineal(CREMA), (0.86 - z) / 0.4)
-    c = _pinta(c, _lineal((168, 128, 90)), 0.55 * _suave((z - 1.75) / 0.4))
-    frente = _suave((-0.30 - y) / 0.25)
-    d = np.minimum(np.sqrt((x / 0.60) ** 2 + ((z - 0.90) / 0.42) ** 2), np.sqrt(((x - 0.46) / 0.36) ** 2 + ((z - 1.25) / 0.32) ** 2))
-    d = d + 0.05 * np.sin(x * 31 + z * 17) * np.sin(z * 43)
-    c = _pinta(c, _lineal(NEGRO), frente * np.clip((1.14 - d) / 0.24, 0, 1))
-    c = _pinta(c, _lineal((84, 60, 46)), 0.85 * _campana(x - 0.44, 0.24) * _campana(z - 1.625, 0.055) * frente)      # cejas pintadas en el pelo
-    c = _pinta(c, _lineal((36, 29, 30)), es_oreja)
-    c *= (1 - 0.62 * np.clip(h, 0, 1))[:, None]
-    c[dentro] = _lineal((96, 18, 28))
-    v = v - n * (0.05 * h)[:, None]
-    libre = (~dentro) * (np.sqrt((x - 0.48) ** 2 + ((y + 0.86) / 0.9) ** 2 + (z - 1.27) ** 2) > 0.27) * (np.sqrt(x ** 2 + (y + 1.12) ** 2 + (z - 1.17) ** 2) > 0.16)
-    peina = lambda p: np.stack((np.sign(p[:, 0]) * (0.25 + 0.7 * np.clip(-p[:, 1], 0, 1)), 0.75 + 0 * p[:, 1], -0.55 + 0.75 * np.clip((p[:, 2] - 1.35) / 0.4, 0, 1)), 1)
-    largo = lambda p: 0.040 + 0.045 * np.clip((0.95 - p[:, 2]) / 0.4, 0, 1) * (p[:, 1] > -0.7)
-    piel, raiz = _hecha("cabeza", m, v, c, _pelaje(), [_mechones(v, n, m, c, 30000, largo, peina, 0.0052, 3, libre.astype(np.float32))])
-    # nariz mojada, con sus hoyitos y la línea que baja a la boca
-    nariz = mat((16, 13, 14), "liso", 0.16)
-    np_ = [esfera((0, -1.12, 1.17), (0.155, 0.10, 0.10), nariz, 32)] + [esfera((sx * 0.085, -1.15, 1.15), (0.078, 0.082, 0.078), nariz, 24) for sx in (-1, 1)]
-    cor = [esfera((sx * 0.088, -1.235, 1.135), (0.030, 0.05, 0.020), nariz, 20) for sx in (-1, 1)]
-    mn, _ = _une(np_, 0.013, 3, cor)
-    vn, nn = _puntos(mn)
-    _hecha("nariz", mn, vn, None, nariz)
-    _trazo([(0, -1.15, 1.08), (0, -1.168, 0.98), (0, -1.165, 0.86), (0, -1.14, 0.78)], 0.010, tinta)
-    for sx in (-1, 1):
-        for k in range(7):                                                      # bigotes
-            q = Vector((sx * (0.22 + 0.05 * (k % 3)), -1.12 + 0.02 * (k % 3), 0.98 - 0.055 * (k // 3) - 0.01 * k))
-            esfera(q, 0.011, tinta, 8)
-            f = Vector((sx * (0.30 + 0.04 * (k % 2)), -0.16, 0.05 - 0.05 * (k // 2)))
-            _trazo([q, q + f * 0.5 + Vector((0, 0, 0.02)), q + f + Vector((0, 0, -0.03))], 0.0032, tinta)
-        aro = [(0.30 * math.copysign(abs(math.cos(a)) ** 0.62, math.cos(a)), -0.09, 0.205 * math.copysign(abs(math.sin(a)) ** 0.62, math.sin(a)) - 0.03) for a in (2 * math.pi * k / 48 for k in range(48))]
-        C[f"aro{sx}"] = _trazo(aro, 0.015, oro, True)
-        mica = esfera((0, -0.09, -0.03), (0.29, 0.006, 0.195), _mica(), 32)
-        pata = _trazo([(sx * 0.30, -0.09, 0.03), (sx * 0.40, -0.04, 0.04), (sx * 0.47, 0.45, 0.06), (sx * 0.46, 0.8, 0.02)], 0.013, oro)
-        mica.parent = pata.parent = C[f"aro{sx}"]
-    _ojos(C, (92, 52, 26), _piel((74, 54, 44)), tinta)
-    C["puente"] = _trazo([(-0.18, -0.09, 0.0), (-0.09, -0.12, 0.05), (0, -0.135, 0.065), (0.09, -0.12, 0.05), (0.18, -0.09, 0.0)], 0.015, oro)
-    lengua = esfera((0, -0.99, 0.725), (0.15, 0.15, 0.030), mat((226, 104, 112), "liso", 0.25), 24)
-    dientes = [esfera((sx * 0.085, -1.095, 0.735), (0.020, 0.018, 0.034), mat((250, 244, 226), "liso", 0.2), 14) for sx in (-1, 1)]      # los de abajo se le asoman
-    C["mallas"].append(_Rostro(piel, _todos(piel), raiz, linea, 0.27, sigue=[(lengua, 0.700, 0.75)] + [(q, 0.722, 0.93) for q in dientes]))
+    oro, seda = mat((226, 176, 70), "metal"), mat((250, 176, 52), "liso", 0.32)
+    caras.pug(C)
     cara = [o for o in bpy.context.scene.objects if o not in antes_cab]
     # traje
-    azul, sombra, camisa = mat((34, 46, 84), "tela"), mat((26, 36, 68), "tela"), mat((246, 246, 250), "liso", 0.6)
+    azul, sombra, camisa = mat((44, 78, 158), "tela"), mat((34, 60, 126), "tela"), mat((246, 246, 250), "liso", 0.6)
     C["cuerpo"] = _prenda(C, azul, 0.90, 0.175, 0.128)
-    punos_, manos, colores = [], [], []
+    punos_, manos = [], []
     for sx in (-1, 1):
         punos_.append(_tubo_de([_en_brazo(sx, s) for s in (0.80, 0.93, 0.955, 0.96)], [0.108, 0.116, 0.116, 0.104]))
-        p, puntas = _dedos(sx, 0.040, 0.0)
-        manos += p + [_tubo_de([_en_brazo(sx, 0.84), _en_brazo(sx, 1.05)], [0.082, 0.086])]
-        colores += puntas
+        manos += _dedos(sx, 0.056, 0.0) + [_tubo_de([_en_brazo(sx, 0.84), _en_brazo(sx, 1.05)], [0.082, 0.086])]
     m, _ = _une(punos_, 0.018, 2)
     v, n = _puntos(m)
     o, r = _hecha("punos", m, v, None, camisa)
     C["mallas"].append(_Brazos(o, v, r))
-    _mano(C, manos, colores, LEON, (168, 128, 92), NEGRO, 5200, 0.034)
+    _mano(C, manos, LEON, CREMA, 5200, 0.022)
     antes_piernas = set(bpy.context.scene.objects)
     C["mallas"].append(_Piernas(_piernas(sombra, 0.10, 0.235, 0.215)))
     _zapatos()
@@ -946,19 +745,16 @@ def _todos(o):
     return v.reshape(-1, 3)
 
 
-def _mano(C, partes, puntas, color, sombra, unas, pelos, largo, desde=0.0):
+def _mano(C, partes, color, punta, pelos, largo, desde=0.0):
     """Las dos manos (con antebrazo, si es de pelo) en una sola piel."""
     m, _ = _une(partes, 0.0125, 3)
     v, n = _puntos(m)
     c = np.tile(_lineal(color), (len(v), 1))
     s = np.where(v[:, 0] > 0, (v - HOMBRO) @ RUMBO, (v - HOMBRO * (-1, 1, 1)) @ (RUMBO * (-1, 1, 1))) / LARGO
-    c = _pinta(c, _lineal(sombra), (s - 1.12) / 0.2)
-    d = np.min([np.linalg.norm(v - np.array(p + Vector(RUMBO * (math.copysign(1, p.x), 1, 1)) * 0.040), axis=1) for p in puntas], 0)
-    una = d < 0.025
-    c[una] = _lineal(unas)
+    c = _pinta(c, _lineal(punta), (s - 1.02) / 0.12)
     eje = lambda p: np.where(p[:, :1] > 0, RUMBO, RUMBO * (-1, 1, 1))
     cuanto = lambda p: largo * (1 - 0.75 * np.clip((np.where(p[:, 0] > 0, (p - HOMBRO) @ RUMBO, (p - HOMBRO * (-1, 1, 1)) @ (RUMBO * (-1, 1, 1))) / LARGO - 0.95) / 0.15, 0, 1))
-    o, r = _hecha("manos", m, v, c, _pelaje(), [_mechones(v, n, m, c, pelos, cuanto, eje, 0.0045, 5, ((~una) * (s < 1.2) * (s > desde)).astype(np.float32))])
+    o, r = _hecha("manos", m, v, c, _pelaje(), [_mechones(v, n, m, c, pelos, cuanto, eje, 0.0045, 5, ((s < 1.08) * (s > desde)).astype(np.float32), 0.12)], _suave((s - 1.02) / 0.12))
     C["mallas"].append(_Brazos(o, _todos(o), r))
 
 
@@ -984,42 +780,9 @@ def _pañuelo(seda):
 
 
 # ------------------------------------------------------------------ don Terco
-def _surcos_terco(v, boca):
-    """Las arrugas de un chimpancé viejo: ceño, patas de gallo, ojeras, nariz y las rayitas de los labios."""
-    x, y, z = np.abs(v[:, 0]), v[:, 1], v[:, 2]
-    h = np.zeros(len(v))
-
-    def raya(d, ancho, fuerza, *orillas):
-        nonlocal h
-        for o in orillas:
-            fuerza = fuerza * _suave(o)
-        h = np.maximum(h, fuerza * _campana(d, ancho))
-    # ceño: dos rayas hondas entre las cejas y tres arcos que siguen la frente
-    raya(x - 0.055 - 0.05 * np.clip((z - 1.52) / 0.25, 0, 1), 0.018, 0.9, (z - 1.46) / 0.08, (1.80 - z) / 0.08)
-    for k in range(3):
-        raya(z - (1.70 + 0.058 * k + 0.035 * np.cos(x * 6.5) + 0.008 * np.sin(x * 23 + k)), 0.014, 0.62 - 0.13 * k, (0.70 - 0.06 * k - x) / 0.14, (x - 0.06) / 0.05)
-    # raíz de la nariz
-    for k in range(3):
-        raya(z - (1.44 - 0.052 * k - 0.35 * x), 0.012, 0.5, (0.17 - x) / 0.05)
-    # ojeras y patas de gallo: arcos alrededor del ojo
-    ox, oz = (x - 0.41), (z - 1.30)
-    r = np.sqrt((ox / 1.08) ** 2 + oz ** 2)
-    giro = np.arctan2(oz, ox)
-    for k in range(3):
-        raya(r - (0.262 + 0.046 * k), 0.012, 0.75 - 0.17 * k, (-0.05 - oz) / 0.08)
-    raya(np.sin(giro * 11), 0.30, 0.42, (r - 0.24) / 0.05, (0.42 - r) / 0.08, (ox - 0.10) / 0.08)
-    # del lado de la nariz al cachete, y los pliegues del hocico
-    for k in range(3):
-        raya(z - (1.06 - 0.075 * k - 0.62 * (x - 0.16)), 0.014, 0.70 - 0.13 * k, (x - 0.17) / 0.07, (0.60 - x) / 0.12, (z - 0.70) / 0.06)
-    # rayitas de los labios
-    labio = z - boca(x)
-    raya(np.sin(x * 74 + 1.3 * np.sin(x * 21)), 0.34, 0.30, (0.165 - np.abs(labio)) / 0.05, (np.abs(labio) - 0.045) / 0.03, (0.40 - x) / 0.08)
-    return h * _suave((-0.42 - y) / 0.12)
-
-
 def _hawaiana():
     """La camisa: roja con flores amarillas y hojas."""
-    im, d, _ = T._lienzo(1024, 1024, (206, 24, 34))
+    im, d, _ = T._lienzo(1024, 1024, (232, 48, 50))
     azar = random.Random(5)
     for k in range(18):
         x, y, r, g = 341 * (k % 3) + 170 * (k // 3 % 2) + azar.uniform(-30, 30), 171 * (k // 3) + azar.uniform(-20, 20), azar.uniform(58, 80), azar.uniform(0, 6)
@@ -1031,11 +794,11 @@ def _hawaiana():
                 for j in range(4):
                     a = g + j * 1.57 + 0.5
                     d.polygon([(cx + r * 0.7 * math.cos(a - 0.3), cy + r * 0.7 * math.sin(a - 0.3)), (cx + r * 1.75 * math.cos(a), cy + r * 1.75 * math.sin(a)),
-                               (cx + r * 0.7 * math.cos(a + 0.3), cy + r * 0.7 * math.sin(a + 0.3))], fill=(58, 128, 62))
+                               (cx + r * 0.7 * math.cos(a + 0.3), cy + r * 0.7 * math.sin(a + 0.3))], fill=(70, 168, 84))
                 for j in range(5):
                     a = g + j * 1.2566
                     px, py, q = cx + r * 0.58 * math.cos(a), cy + r * 0.58 * math.sin(a), r * 0.46
-                    d.ellipse((px - q, py - q, px + q, py + q), fill=(250, 196, 38), outline=(226, 140, 24), width=5)
+                    d.ellipse((px - q, py - q, px + q, py + q), fill=(255, 212, 60), outline=(246, 160, 40), width=5)
                 d.ellipse((cx - r * 0.24, cy - r * 0.24, cx + r * 0.24, cy + r * 0.24), fill=(214, 70, 30))
                 d.line((cx, cy, cx + r * 0.6 * math.cos(g + 0.6), cy + r * 0.6 * math.sin(g + 0.6)), fill=(255, 236, 130), width=11)
     ruta = T.Path(T._CARPETA[0]) / "sk_hawaiana.png"
@@ -1056,114 +819,19 @@ def _hawaiana():
 
 def hacer_terco():
     """Don Terco: chimpancé, camisa hawaiana, cadena de oro y bermudas."""
-    from . import sketch3d
+    from . import caras, sketch3d
     mat, esfera = T.mat, T.esfera
     C, antes, antes_cab = _nuevo("terco", "terco")
     tinta, oro, camisa = mat((26, 16, 12), "liso", 0.4), mat((230, 180, 70), "metal"), _hawaiana()
     b = mat(PELO, "liso", 0.8)
-    partes = [esfera((0, 0.05, 1.46), (0.86, 0.82, 0.80), b, 48), esfera((0, -0.68, 0.86), (0.49, 0.44, 0.37), b, 48), esfera((0, -0.84, 0.60), (0.38, 0.24, 0.15), b),
-              esfera((0, 0.0, 0.74), (0.66, 0.60, 0.36), b), esfera((0, 0.0, 0.50), (0.50, 0.47, 0.36), b), esfera((0, -0.62, 0.54), (0.36, 0.32, 0.15), b),
-              esfera((0, -0.80, 1.26), (0.13, 0.20, 0.28), b), esfera((0, -0.94, 1.09), (0.17, 0.15, 0.13), b), esfera((0, -0.76, 1.60), (0.30, 0.25, 0.10), b)]
-    for sx in (-1, 1):
-        # cuenca del ojo, arco de la ceja, pómulo, cachete y aletas de la nariz
-        partes += [esfera((sx * 0.41, -0.79, 1.30), (0.262, 0.195, 0.262), b, 40), esfera((sx * 0.38, -0.77, 1.615), (0.37, 0.27, 0.115), b), esfera((sx * 0.42, -0.58, 1.10), (0.32, 0.30, 0.24), b), esfera((sx * 0.42, -0.73, 1.49), (0.29, 0.245, 0.13), b),
-                   esfera((sx * 0.50, -0.12, 0.98), (0.42, 0.5, 0.42), b), esfera((sx * 0.10, -1.03, 1.075), (0.088, 0.082, 0.070), b, 24)]
-    boca = lambda x: 0.752 - 0.075 * np.minimum(np.abs(x) / 0.36, 1.3) ** 2                      # la raya de la boca: trompa de malhumorado
-    frente_de = lambda x, z: -0.68 - 0.44 * math.sqrt(max(0.02, 1 - ((z - 0.86) / 0.37) ** 2 - (x / 0.49) ** 2))
-    for dz, r, hasta in ((0.052, 0.052, 0.33), (-0.056, 0.060, 0.29)):                              # labio de arriba y labio de abajo
-        eje = [hasta * k / 8 for k in range(-8, 9)]
-        partes.append(_tubo_de([(x, frente_de(x, boca(x) + dz) + 0.020, float(boca(x)) + dz) for x in eje], [r * (0.45 + 0.55 * math.sqrt(max(0, 1 - (x / hasta) ** 2))) for x in eje], 16))
-    orejas = []
-    for sx in (-1, 1):
-        orejas += [len(partes)]
-        partes += [T.toro((sx * 1.02, 0.0, 1.42), 0.23, 0.055, b, (math.pi / 2, 0, sx * 0.25)), ]
-        orejas += [len(partes)]
-        partes += [esfera((sx * 1.0, 0.04, 1.42), (0.24, 0.05, 0.24), b, 32)]
-        orejas += [len(partes)]
-        partes += [esfera((sx * 0.92, -0.05, 1.36), (0.09, 0.06, 0.12), b, 24)]
-    raja = [0.355 * k / 14 for k in range(-14, 15)]                                                # la rendija de la boca sigue la misma raya
-    pts = [(x, y, float(boca(x)) + dz * (1 - (x / 0.375) ** 2)) for x in raja for y, dz in ((-1.4, -0.013), (-0.62, -0.013), (-0.62, 0.013), (-1.4, 0.013))]
-    caras = [(4 * k + a, 4 * k + (a + 1) % 4, 4 * k + 4 + (a + 1) % 4, 4 * k + 4 + a) for k in range(28) for a in range(4)] + [(3, 2, 1, 0), (112, 113, 114, 115)]
-    rendija = bpy.data.meshes.new("rendija")
-    rendija.from_pydata(pts, [], caras)
-    cortes = [_suelta("rendija", rendija)]
-    for sx in (-1, 1):                                                                            # hoyos de la nariz y aberturas de los ojos
-        cortes.append(esfera((sx * 0.082, -1.095, 1.060), (0.026, 0.06, 0.042), b, 20))
-        cortes[-1].rotation_euler.y = sx * 0.55
-    for sx in (-1, 1):
-        cortes.append(esfera((sx * 0.41, -1.02, 1.292), (0.196, 0.30, 0.142), b, 40))
-        cortes[-1].rotation_euler.y = sx * 0.10
-    linea = boca
-    cuantas = len(partes)
-    m, arboles = _une(partes, 0.021, 5, cortes)
-    v, n = _puntos(m)
-    x, y, z = np.abs(v[:, 0]), v[:, 1], v[:, 2]
-    dentro, hoyos = _lejos_de(arboles[cuantas], v) < 0.003, np.minimum(*(_lejos_de(a, v) for a in arboles[cuantas + 1:cuantas + 3])) < 0.003
-    cuenca = np.minimum(*(_lejos_de(a, v) for a in arboles[cuantas + 3:])) < 0.003
-    corte = dentro | hoyos | cuenca
-    oreja = np.min([_lejos_de(arboles[k], v) for k in orejas], 0)
-    es_oreja = _suave((0.04 - oreja) / 0.03) * _suave((x - 0.80) / 0.06)
-    h = _surcos_terco(v, boca) * ~corte
-    frente = _suave((-0.25 - y) / 0.2)
-    d = np.minimum(np.sqrt(((x - 0.36) / 0.46) ** 2 + ((z - 1.37) / 0.40) ** 2), np.sqrt((x / 0.54) ** 2 + ((z - 0.88) / 0.36) ** 2))
-    d = d + 0.035 * np.sin(x * 27 + z * 9) * np.sin(z * 31 + 1)                                     # la orilla del pelo no es una línea
-    frente = frente * (1 - _suave((1.02 - z) / 0.12) * _suave((y + 0.56) / 0.12))                      # atrás del hocico ya es patilla
-    cara_ = np.maximum(frente * np.clip((1.12 - d) / 0.12, 0, 1), es_oreja)
-    canas = 0.9 * np.clip((0.66 - z) / 0.12, 0, 1) * np.clip((0.55 - x) / 0.2, 0, 1) * frente * (z > 0.36)
-    pelo = _pinta(np.tile(_lineal(PELO), (len(v), 1)), _lineal(CANAS), canas)                       # el color del pelo
-    c = _pinta(pelo * 0.8, _lineal(CARA), cara_)                                                    # y el de la piel
-    ox = np.sqrt(((x - 0.41) / 0.30) ** 2 + ((z - 1.29) / 0.28) ** 2)
-    c = _pinta(c, _lineal((160, 106, 80)), 0.75 * np.clip((1.18 - ox) / 0.35, 0, 1) * frente)          # ojeras
-    c = _pinta(c, _lineal((218, 164, 128)), 0.65 * _campana(x, 0.30) * _campana(z - 0.92, 0.13) * frente * cara_)      # hocico más claro
-    c = _pinta(c, _lineal((204, 128, 104)), 0.45 * _campana(x - 0.46, 0.14) * _campana(z - 1.00, 0.10) * frente * cara_)      # cachetes
-    c = _pinta(c, _lineal((158, 96, 74)), 0.5 * _campana(x, 0.16) * _campana(z - 1.07, 0.07) * frente)      # nariz
-    labio = z - boca(x)
-    c = _pinta(c, _lineal((176, 104, 90)), 0.85 * _campana(labio + 0.004, 0.062) * _suave((0.40 - x) / 0.08) * frente)      # labios
-    azar = np.random.default_rng(4)
-    for _ in range(46):                                                                             # pecas y manchas de la edad
-        px, pz, pr = azar.uniform(-0.62, 0.62), azar.uniform(0.86, 1.72), azar.uniform(0.008, 0.019)
-        c = _pinta(c, _lineal((132, 84, 62)), 0.55 * _campana(np.hypot(v[:, 0] - px, z - pz), pr) * frente * cara_)
-    c = _pinta(c, _lineal((166, 108, 84)), es_oreja * _suave((0.21 - np.sqrt((x - 1.02) ** 2 + (z - 1.42) ** 2)) / 0.05) * 0.8)
-    c *= (1 - 0.60 * np.clip(h, 0, 1))[:, None]
-    c[dentro], c[hoyos], c[cuenca] = _lineal((96, 18, 28)), _lineal((36, 16, 13)), _lineal((112, 66, 52))
-    v = v - n * (0.034 * h)[:, None]
-    con_pelo = np.clip(1.25 - 1.5 * cara_, 0, 1) * ~corte
-    lados = _suave((x - 0.42) / 0.2) * _suave((1.35 - z) / 0.3)                                       # patillas largas
-    peina = lambda p: np.stack((np.sign(p[:, 0]) * 0.45, 0.65 - 0.9 * np.clip((p[:, 2] - 1.9) / 0.3, 0, 1), -0.7 + 1.5 * np.clip((p[:, 2] - 1.5) / 0.5, 0, 1)), 1)
-    largo = lambda p: 0.11 + 0.12 * np.clip((p[:, 2] - 1.85) / 0.3, 0, 1) + 0.05 * np.clip((0.9 - p[:, 2]) / 0.3, 0, 1) + 0.05 * _suave((np.abs(p[:, 0]) - 0.42) / 0.2) * _suave((1.35 - p[:, 2]) / 0.3)
-    ceja = _campana(x - 0.40, 0.24) * _campana(z - 1.665, 0.040) * frente * ~corte
-    pelusa = cara_ * ~corte * frente * (np.abs(labio) > 0.10) * (ox > 1.1) * (1 - es_oreja)
-    piel, raiz = _hecha("cabeza", m, v, c, _pelaje(), [
-        _mechones(v, n, m, pelo, 34000, largo, peina, 0.0052, 3, (con_pelo * (1 + 0.4 * lados)).astype(np.float32)),
-        _mechones(v, n, m, pelo, 1300, lambda p: 0.060 + 0 * p[:, 0], lambda p: np.stack((np.sign(p[:, 0]), 0 * p[:, 0], 0.45 + 0 * p[:, 0]), 1), 0.0040, 9, (ceja * (ceja > 0.3)).astype(np.float32)),
-        _mechones(v, n, m, c * 0.8, 1500, lambda p: 0.022 + 0 * p[:, 0], peina, 0.0016, 11, pelusa.astype(np.float32))],      # pelusa que casi no se ve
-        cara_ * ~corte)
-    for sx in (-1, 1):
-        C[f"aro{sx}"] = T.vacio("sin_lentes")
-    previas = set(bpy.context.scene.objects)
-    _ojos(C, (112, 60, 24), _piel((164, 108, 82)), tinta, 0.86, (238, 226, 208))
-    for sx in (-1, 1):                                                                              # ojos más chicos y hundidos en su cuenca
-        k, lugar = 0.80, T.vacio("cuenca")
-        lugar.scale, lugar.location = (k,) * 3, (sx * (0.41 - 0.48 * k), -0.785 + 0.86 * k, 1.295 - 1.27 * k)
-        for o in set(bpy.context.scene.objects) - previas:
-            if o.parent is None and o is not lugar and not o.name.startswith(("ceja", "cuenca")) and _de_lado(o) == sx:
-                o.parent = lugar
-    C["puente"] = T.vacio("sin_puente")
-    lengua = esfera((0, -0.88, 0.70), (0.21, 0.17, 0.034), mat((206, 92, 100), "liso", 0.25), 24)
-    marfil, dientes = mat((240, 228, 198), "liso", 0.22), []
-    for k in range(8):                                                                            # la hilera de arriba, pareja y escondida tras el labio
-        a = (k - 3.5) * 0.052
-        dientes.append(esfera((a, frente_de(a, 0.80) + 0.075, float(boca(a)) + 0.052), (0.030, 0.022, 0.046 if k not in (1, 6) else 0.056), marfil, 14))
-    C["mallas"].append(_Rostro(piel, _todos(piel), raiz, linea, 0.35, 1.62, sigue=[(lengua, 0.705, 0.58)], filo=0.85))
+    caras.chango(C)
     cara = [o for o in bpy.context.scene.objects if o not in antes_cab]
     beige = mat((206, 180, 136), "tela")
     C["cuerpo"] = _prenda(C, camisa, 0.50, 0.20, 0.205, borde=0.34)
-    manos, puntas = [], []
+    manos = []
     for sx in (-1, 1):
-        p, q = _dedos(sx, 0.044, 0.05)
-        manos += p + [_tubo_de([_en_brazo(sx, s) for s in (0.12, 0.4, 0.62, 0.8, 1.05)], [0.13, 0.13, 0.135, 0.118, 0.092])]
-        puntas += q
-    _mano(C, manos, puntas, PELO, (84, 60, 50), (34, 26, 24), 13000, 0.085, 0.36)      # bajo la manga no hace falta pelo: se asomaría por la axila
+        manos += _dedos(sx, 0.058, 0.03) + [_tubo_de([_en_brazo(sx, s) for s in (0.12, 0.4, 0.62, 0.8, 1.05)], [0.13, 0.13, 0.135, 0.118, 0.092])]
+    _mano(C, manos, PELO, CARA, 13000, 0.045, 0.36)      # bajo la manga no hace falta pelo: se asomaría por la axila
     # piernas de pelo con pies que también agarran, y las bermudas encima
     antes_piernas, pies = set(bpy.context.scene.objects), []
     for sx in (-1, 1):
@@ -1174,7 +842,7 @@ def hacer_terco():
     m, _ = _une(pies, 0.018, 3)
     v, n = _puntos(m)
     v[:, 2] = np.maximum(v[:, 2], 0.012)
-    c = _pinta(np.tile(_lineal(PELO), (len(v), 1)), _lineal((120, 86, 68)), (-0.22 - v[:, 1]) / 0.14)
+    c = _pinta(np.tile(_lineal(PELO), (len(v), 1)), _lineal(CARA), (-0.22 - v[:, 1]) / 0.14)
     o, _ = _hecha("pies", m, v, c, _pelaje(), [_mechones(v, n, m, c, 5000, lambda p: 0.075 + 0 * p[:, 0], lambda p: np.tile((0.0, -0.3, -1.0), (len(p), 1)), 0.0055, 6, (v[:, 1] > -0.24).astype(np.float32))])
     C["mallas"] += [_Piernas(o), _Piernas(_piernas(beige, 0.20, 0.25, 0.245))]
     C["piernas"] = set(bpy.context.scene.objects) - antes_piernas
@@ -1207,7 +875,7 @@ def _pecho(v_):
         caras.append((i, i + 1, i + 2))
     m = bpy.data.meshes.new("pecho")
     m.from_pydata([tuple(p) for p in pts], [], caras)
-    T._alta(_suelta("pecho", m), T.mat((70, 48, 37), "liso", 0.6))
+    T._alta(_suelta("pecho", m), T.mat(PELO, "liso", 0.7))
 
 
 # ------------------------------------------------------------------ el despacho
