@@ -2,7 +2,7 @@
 import argparse, datetime, json, os, re, shutil, subprocess, sys, tempfile, time, unicodedata
 from pathlib import Path
 import yaml
-from . import comedia, voz, subtitulos, animacion, supervisores, modelo, encuadre, graficos, motor_ia, numeros, realista, revisores
+from . import comedia, voz, subtitulos, animacion, supervisores, modelo, encuadre, graficos, motor_ia, numeros, realista, revisores, variedad
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -72,6 +72,8 @@ def guion_con_jefe(tema, formato, ajustes, estandares, etapa, resultados, bitaco
                 g["formato"] = formato
             if corta:
                 g.update(corta=True, final="seco")
+            if ajustes["personaje"].get("protagonista") == "pugberto" and corta:      # el cliente y el lugar que tocaban, aunque el modelo ponga otros
+                g.update(variedad.elegir({}, RAIZ))
             notas = preparar(g)
             res = supervisores.guion(g, ajustes, estandares)
         except Exception as ex:                    # sin una versión buena no hay video; con una, seguimos con esa
@@ -163,6 +165,8 @@ def main():
     elif origen == "modelo":
         g, jefe, vueltas_jefe, notas_numeros, aprobado = guion_con_jefe(a.tema, a.formato, ajustes, estandares, etapa, resultados, bitacora, corta)
     else:
+        if comedia.protagonista(g, ajustes) == "pugberto" and not a.voz:
+            variedad.elegir(g, RAIZ)
         notas_numeros = preparar(g, textos=not a.voz)
         aprobado = etapa("Guion", "Supervisor de guion", supervisores.guion(g, ajustes, estandares))
         jefe = calificar(g, ajustes) if aprobado and not a.voz else None      # con la voz ya grabada no hay nada que reescribir
@@ -189,7 +193,7 @@ def main():
                 linea, modo_voz = json.loads((Path(a.voz) / "tiempos.json").read_text(encoding="utf-8")), previo["voz"] if previo else "google"
                 print("  [voz] uso la voz ya grabada")
             else:
-                audio, linea, modo_voz = voz.narrar(g["escenas"], {**ajustes, "voz": {**ajustes["voz"], "protagonista": comedia.protagonista(g, ajustes)}}, tmp, simulada=a.simular_voz, dialogo=comedia.es(g))
+                audio, linea, modo_voz = voz.narrar(g["escenas"], {**ajustes, "voz": {**ajustes["voz"], "protagonista": comedia.protagonista(g, ajustes), "cliente": variedad.cliente(g)}}, tmp, simulada=a.simular_voz, dialogo=comedia.es(g))
                 if modo_voz.startswith("google") or a.preparar:      # se guarda para poder rehacer la imagen sin volver a pedir la voz
                     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(audio), str(carpeta / "voz.flac")], check=True)
                     (carpeta / "tiempos.json").write_text(json.dumps(linea, ensure_ascii=False), encoding="utf-8")
@@ -237,7 +241,7 @@ def main():
                 plan["tresd"] = {"fps": int(t3.get("cuadros_por_segundo", 12)), "muestras": int(t3.get("calidad", 8)),
                                  "ancho": int(t3.get("ancho", 540)), "gpu": bool(t3.get("usar_tarjeta_grafica", True)),
                                  **{k: int(v) for k, v in (g.get("tresd") or {}).items() if k in ("fps", "muestras")}}      # un video especial puede pedir más
-                afuera = realista.marcar(plan, ajustes)
+                afuera = 0 if variedad.sala(g) in variedad.SIN_CALLE and not g.get("lugar") else realista.marcar(plan, ajustes)
                 if afuera:
                     print(f"  [calle] {afuera} tomas salen en la calle realista")
                 plan["boca"] = voz.volumen(audio)               # la boca se abre con el volumen de la voz
@@ -335,7 +339,7 @@ def main():
     informe += ["## Bitácora", ""]
     informe += [f"- {b['etapa']}: {'aprobado' if b['aprobado'] else 'rechazado'} por {b['supervisor']}" for b in bitacora]
     (carpeta / "informe.md").write_text("\n".join(informe) + "\n", encoding="utf-8")
-    registro = {"fecha": hoy, "titulo": g["titulo"], "estado": estado, "duracion": round(duracion, 1), "voz": modo_voz,
+    registro = {"fecha": hoy, "titulo": g["titulo"], "protagonista": comedia.protagonista(g, ajustes), "cliente": g.get("cliente"), "sala": g.get("sala"), "estado": estado, "duracion": round(duracion, 1), "voz": modo_voz,
                 "origen_guion": origen, "estandares": resultados, "jefe": jefe, "vueltas_jefe": vueltas_jefe, "notas_numeros": notas_numeros, "notas_tomas": notas_tomas,
                 "motor_ia": motor_ia.resumen(ia), "minutos_render": round(minutos_render, 1), "bitacora": bitacora, "avisos": avisos,
                 "calificaciones": (revision or {}).get("notas", []), "corregido": (revision or {}).get("corregido", []), "ajustes": ajustes, "carpeta": carpeta.name}

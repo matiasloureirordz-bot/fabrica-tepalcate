@@ -14,6 +14,8 @@ Para rehacer un video sin volver a pagar: `usar` acepta los clips de una Entrega
 import base64, datetime, hashlib, json, re, subprocess, sys, time
 from pathlib import Path
 
+from . import variedad
+
 RAIZ = Path(__file__).resolve().parent.parent
 PRECIO = 0.000942                         # dólares por segundo de la tarjeta gráfica (modal.com/pricing, diciembre 2026)
 COLA = 25                                 # segundos que se cobran y no se ven: prender y apagar la máquina
@@ -121,13 +123,13 @@ def describir(plan, tk):
     e = plan["escenas"][tk["escena"]]
     gente, habla = visibles(tk, e), e.get("habla") or "tepalcate"
     lic = plan.get("protagonista") == "pugberto"
-    como = {**QUIEN, "tepalcate": QUIEN["pugberto"]} if lic else QUIEN
+    como = {**QUIEN, "tepalcate": QUIEN["pugberto"], "terco": variedad.CLIENTES[variedad.cliente(plan)]["ve"]} if lic else QUIEN
     frase = _dicho(plan, tk)
     if not frase:                                     # en esta toma ya nadie habla
         habla = None
     otros = [q for q in gente if q != habla]
     animo = {q: ANIMO.get((tk.get("caras") or {}).get(q) or tk.get("emocion"), ANIMO["desconfiado"]) for q in gente}
-    partes = ["Stylized 3D animated comedy film, soft-fur animal characters in tailored clothes inside a cozy law office with bookshelves, warm studio light." if lic else "Stylized 3D animated comedy film, glossy hand-painted clay characters in a colorful Mexican living room, soft studio light."
+    partes = [f"Stylized 3D animated comedy film, soft-fur animal characters in tailored clothes {variedad.SALAS[variedad.sala(plan)][1]}, warm studio light." if lic else "Stylized 3D animated comedy film, glossy hand-painted clay characters in a colorful Mexican living room, soft studio light."
               if e.get("escenario") == "casa" else "Stylized 3D animated comedy film, glossy hand-painted clay characters, soft studio light."]
     if habla in gente:
         partes.append(f"{como[habla][0].upper()}{como[habla][1:]} talks in Mexican Spanish, saying: \"{frase}\" The mouth opens and closes with every syllable and rests closed in the pauses. "

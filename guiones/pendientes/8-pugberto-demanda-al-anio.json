@@ -3,6 +3,8 @@
  "corta": true,
  "final": "seco",
  "protagonista": "pugberto",
+ "cliente": "panda",
+ "sala": "azotea",
  "tresd": {
   "fps": 30,
   "muestras": 8
@@ -13,7 +15,7 @@
   "absurdo"
  ],
  "titulo": "Quiero demandar al año viejo",
- "premisa": "Don Terco demanda al año por dejarlo sin dinero y Pugberto confiesa qué le hizo el año a él.",
+ "premisa": "Pancho demanda al año por dejarlo sin dinero y Pugberto confiesa qué le hizo el año a él.",
  "tema": "Una moto en abonos",
  "cartel": {
   "grande": "DEMANDO AL AÑO",
@@ -48,7 +50,7 @@
     {
      "palabra": "Licenciado,",
      "cosa": "terco",
-     "muestra": "don Terco habla",
+     "muestra": "Pancho habla",
      "plano": "general",
      "camara": "acercar",
      "emocion": "enojo",
@@ -108,7 +110,7 @@
     {
      "palabra": "A",
      "cosa": "terco",
-     "muestra": "don Terco habla",
+     "muestra": "Pancho habla",
      "plano": "detalle",
      "camara": "acercar",
      "emocion": "enojo",
@@ -254,7 +256,7 @@
    "bloque": "3",
    "habla": "terco",
    "actua": "[prodding, friendly]",
-   "texto": "¿Y a usted qué le hizo el año, mijo?",
+   "texto": "¿Y a usted qué le hizo el año, lic?",
    "escenario": "casa",
    "letrero": "Lic. Pugberto",
    "expresion": "desconfiado",
@@ -267,7 +269,7 @@
     {
      "palabra": "¿Y",
      "cosa": "terco",
-     "muestra": "don Terco habla",
+     "muestra": "Pancho habla",
      "plano": "medio",
      "camara": "acercar",
      "emocion": "desconfiado",
@@ -327,7 +329,7 @@
     {
      "palabra": "¡Ah,",
      "cosa": "terco",
-     "muestra": "don Terco habla",
+     "muestra": "Pancho habla",
      "plano": "primer_plano",
      "camara": "acercar",
      "emocion": "risa",
@@ -384,7 +386,7 @@
     {
      "palabra": "¿Y",
      "cosa": "terco",
-     "muestra": "don Terco habla",
+     "muestra": "Pancho habla",
      "plano": "general",
      "camara": "acercar",
      "emocion": "sorpresa",

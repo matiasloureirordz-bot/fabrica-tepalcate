@@ -332,6 +332,9 @@ def _solo_cobranza(s):
 
 def oficina(S, carpeta):
     if T.PROTAGONISTA[0] == "pugberto":                # el licenciado recibe en su despacho
+        from . import lugares
+        if T.SALA[0] in lugares.HACER:                 # o en el lugar que toque hoy
+            return lugares.armar(S, carpeta, T.SALA[0])
         return T.pugberto.despacho(S, carpeta)
     _sala(S, carpeta)
 
@@ -776,7 +779,8 @@ def construir(plan, carpeta, M):
     if any(e["escenario"] == "cobranza" for e in plan["escenas"]):
         K["escritorio"] = _escritorio()
     if any(e["escenario"] != "cobranza" for e in plan["escenas"]):
-        K["banco"] = T.pugberto.tomos() if T.PROTAGONISTA[0] == "pugberto" else _banco()
+        from . import lugares
+        K["banco"] = lugares.banquito(T.SALA[0]) if T.PROTAGONISTA[0] == "pugberto" else _banco()
     if any(t.get("teles") for t in plan.get("tomas") or []):
         K["teles"] = _teles()
     if "abuela" in K["gente"]:

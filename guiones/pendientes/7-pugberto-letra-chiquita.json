@@ -3,6 +3,8 @@
  "corta": true,
  "final": "seco",
  "protagonista": "pugberto",
+ "cliente": "chuy",
+ "sala": "taqueria",
  "tresd": {
   "fps": 30,
   "muestras": 8
@@ -13,7 +15,7 @@
   "humillacion"
  ],
  "titulo": "Firmé sin leer",
- "premisa": "Don Terco firmó un celular en abonos sin leer; la letra chiquita la escribió el mismo Pugberto, y a él le pagaron igual.",
+ "premisa": "Chuy firmó un celular en abonos sin leer; la letra chiquita la escribió el mismo Pugberto, y a él le pagaron igual.",
  "tema": "Un celular en abonos",
  "cartel": {
   "grande": "FIRMÉ SIN LEER",
@@ -48,7 +50,7 @@
     {
      "palabra": "Licenciado,",
      "cosa": "terco",
-     "muestra": "don Terco habla",
+     "muestra": "Chuy habla",
      "plano": "general",
      "camara": "acercar",
      "emocion": "susto",
@@ -70,7 +72,7 @@
    "bloque": "1",
    "habla": "tepalcate",
    "actua": "[cold, controlled anger]",
-   "texto": "Don Terco… ¿qué firmó?",
+   "texto": "Chuy… ¿qué firmó?",
    "escenario": "casa",
    "letrero": "Lic. Pugberto",
    "expresion": "enojo",
@@ -81,7 +83,7 @@
    },
    "tomas": [
     {
-     "palabra": "Don",
+     "palabra": "Chuy…",
      "cosa": "cochi",
      "muestra": "Pugberto habla",
      "plano": "primer_plano",
@@ -179,7 +181,7 @@
     {
      "palabra": "¿Y",
      "cosa": "terco",
-     "muestra": "don Terco habla",
+     "muestra": "Chuy habla",
      "plano": "detalle",
      "camara": "acercar",
      "emocion": "susto",
@@ -229,7 +231,7 @@
     {
      "palabra": "¿Y",
      "cosa": "terco",
-     "muestra": "don Terco habla",
+     "muestra": "Chuy habla",
      "plano": "primer_plano",
      "camara": "acercar",
      "emocion": "shock",
@@ -304,7 +306,7 @@
     {
      "palabra": "¿¡Qué",
      "cosa": "terco",
-     "muestra": "don Terco habla",
+     "muestra": "Chuy habla",
      "plano": "detalle",
      "camara": "acercar",
      "emocion": "enojo",
@@ -354,7 +356,7 @@
     {
      "palabra": "¿¡Usted!?",
      "cosa": "terco",
-     "muestra": "don Terco habla",
+     "muestra": "Chuy habla",
      "plano": "al_ras",
      "camara": "acercar",
      "emocion": "enojo",

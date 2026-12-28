@@ -3,6 +3,8 @@
  "corta": true,
  "final": "seco",
  "protagonista": "pugberto",
+ "cliente": "michi",
+ "sala": "juzgado",
  "tresd": {
   "fps": 30,
   "muestras": 8
@@ -13,7 +15,7 @@
   "humillacion"
  ],
  "titulo": "Me quiero divorciar del refri",
- "premisa": "Don Terco quiere divorciarse de un refri en abonos; Pugberto lo atiende como divorcio de verdad y confiesa que es viudo de una lavadora.",
+ "premisa": "Doña Michi quiere divorciarse de un refri en abonos; Pugberto lo atiende como divorcio de verdad y confiesa que es viudo de una lavadora.",
  "tema": "Un refrigerador en abonos",
  "cartel": {
   "grande": "ME DIVORCIO",
@@ -108,7 +110,7 @@
     {
      "palabra": "Dos…",
      "cosa": "terco",
-     "muestra": "don Terco habla",
+     "muestra": "doña Michi habla",
      "plano": "detalle",
      "camara": "acercar",
      "emocion": "desconfiado",
@@ -240,7 +242,7 @@
     {
      "palabra": "¿¡Y",
      "cosa": "terco",
-     "muestra": "don Terco habla",
+     "muestra": "doña Michi habla",
      "plano": "detalle",
      "camara": "acercar",
      "emocion": "enojo",
@@ -292,7 +294,7 @@
     {
      "palabra": "¿Y",
      "cosa": "terco",
-     "muestra": "don Terco habla",
+     "muestra": "doña Michi habla",
      "plano": "al_ras",
      "camara": "acercar",
      "emocion": "desconfiado",
@@ -359,7 +361,7 @@
     {
      "palabra": "No",
      "cosa": "terco",
-     "muestra": "don Terco habla",
+     "muestra": "doña Michi habla",
      "plano": "primer_plano",
      "camara": "acercar",
      "emocion": "susto",

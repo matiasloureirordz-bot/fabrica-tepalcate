@@ -264,3 +264,125 @@ def chango(C):
     dientes = P._tubo_de([_al_frente(arbol, q, float(boca(abs(q))) + 0.055, -0.060) for q in curva], [(0.018, 0.048 * math.sqrt(max(0.05, 1 - (q / 0.262) ** 2))) for q in curva], 14)
     P.T._alta(dientes, mat((255, 252, 244), "liso", 0.25))
     C["mallas"].append(_Rostro(piel, raiz, boca, 0.36, (0.50, 1.06), [(lengua, 0.815, 0.80)]))
+
+
+# ------------------------------------------------------------------ los demás clientes
+ANIMALES = {   # colores: pelo, claro (hocico y barbilla), sombra del ojo, iris, párpado, ceja
+    "michi": dict(pelo=(242, 152, 72), claro=(255, 242, 224), sombra=(206, 112, 46), iris=(112, 176, 52), parpado=(196, 140, 206), ceja=(150, 72, 30), hocico=(0.38, 0.33, 0.25), w=True),
+    "chuy": dict(pelo=(176, 182, 198), claro=(248, 248, 252), sombra=(140, 146, 166), iris=(64, 122, 196), parpado=(196, 200, 214), ceja=(92, 96, 116), hocico=(0.36, 0.32, 0.24), w=True),
+    "toro": dict(pelo=(134, 82, 54), claro=(250, 194, 178), sombra=(100, 58, 38), iris=(128, 76, 36), parpado=(150, 96, 66), ceja=(66, 36, 26), hocico=(0.50, 0.37, 0.29), w=False),
+    "panda": dict(pelo=(250, 247, 240), claro=(255, 253, 248), sombra=(54, 50, 58), iris=(126, 78, 38), parpado=(84, 78, 90), ceja=(54, 50, 58), hocico=(0.37, 0.33, 0.25), w=False),
+}
+
+
+def _orejas(quien, b):
+    """Las orejas de cada quien; nacen de la misma piel."""
+    T, sal = P.T, []
+    for sx in (-1, 1):
+        if quien == "michi":
+            sal.append(P._tubo_de([(sx * 0.46, 0.02, 1.86), (sx * 0.56, 0.0, 2.14), (sx * 0.64, -0.02, 2.36), (sx * 0.68, -0.03, 2.48)], [(0.15, 0.36), (0.12, 0.27), (0.08, 0.15), (0.04, 0.05)], 24))
+        elif quien == "chuy":                                       # largas y dobladas hacia afuera
+            sal.append(P._tubo_de([(sx * 0.32, 0.05, 1.98), (sx * 0.42, 0.04, 2.30), (sx * 0.60, 0.0, 2.48), (sx * 0.86, -0.06, 2.42), (sx * 1.04, -0.12, 2.16), (sx * 1.12, -0.15, 1.92)],
+                                  [0.12, 0.135, 0.15, 0.17, 0.155, 0.07], 24))
+        elif quien == "toro":
+            sal.append(P._tubo_de([(sx * 0.74, 0.02, 1.58), (sx * 1.00, 0.0, 1.62), (sx * 1.22, -0.04, 1.55), (sx * 1.38, -0.08, 1.40)], [0.10, 0.145, 0.13, 0.05], 24))
+        else:
+            sal.append(T.esfera((sx * 0.68, 0.04, 2.00), (0.27, 0.15, 0.27), b, 32))
+    return sal
+
+
+def animal(C, quien):
+    """La cabeza de un cliente: la misma familia de caricatura que don Terco, con otras orejas, hocico y colores."""
+    T, esfera, mat, f = P.T, P.T.esfera, P.T.mat, ANIMALES[quien]
+    b, tinta = mat(f["pelo"], "liso", 0.8), mat((58, 34, 32), "liso", 0.4)
+    hx, hy, hz = f["hocico"]
+    partes = [esfera((0, 0.05, 1.42), (0.90, 0.82, 0.79), b, 48), esfera((0, -0.62, 0.95), (hx, hy, hz), b, 48), esfera((0, -0.70, 0.79), (hx * 0.66, 0.22, 0.14), b), esfera((0, 0.02, 0.62), (0.52, 0.48, 0.36), b)]
+    for sx in (-1, 1):
+        partes.append(esfera((sx * 0.44, -0.20, 1.02), (0.46, 0.48, 0.40), b))
+        if f["w"]:
+            partes.append(esfera((sx * 0.14, -0.79, 0.985), (0.20, 0.19, 0.145), b))
+    if quien == "toro":                                                      # el remolino de la frente
+        for a, largo in ((-0.6, 0.10), (0.0, 0.17), (0.6, 0.10)):
+            partes.append(P._tubo_de([(0.26 * a, -0.40, 2.04), (0.34 * a, -0.62, 2.08 + largo * 0.4), (0.42 * a, -0.80, 1.98)], [0.12, 0.10, 0.03], 16))
+    cuantas = len(partes)
+    partes += _orejas(quien, b)
+    if f["w"]:
+        boca, ancho = (lambda x: 0.872 + np.where(x < 0.11, 2.6, 1.8) * (x - 0.11) ** 2), 0.30
+    elif quien == "toro":
+        boca, ancho = (lambda x: 0.832 + 0.52 * x ** 2), 0.37
+    else:
+        boca, ancho = (lambda x: 0.862 + 0.75 * x ** 2), 0.29
+    cortes = [_rendija(boca, ancho)]
+    if quien == "toro":
+        for sx in (-1, 1):
+            cortes.append(esfera((sx * 0.17, -1.02, 1.045), (0.050, 0.09, 0.036), b, 24))
+            cortes[-1].rotation_euler.y = sx * 0.5
+    m, arboles = P._une(partes, 0.021, 7, cortes)
+    v, n = P._puntos(m)
+    arbol = _arbol(m)
+    x, y, z = np.abs(v[:, 0]), v[:, 1], v[:, 2]
+    dentro = P._lejos_de(arboles[len(partes)], v) < 0.003
+    hoyos = np.minimum(*(P._lejos_de(a, v) for a in arboles[-2:])) < 0.003 if quien == "toro" else np.zeros(len(v), bool)
+    corte = dentro | hoyos
+    es_oreja = P._suave((0.035 - np.minimum(*(P._lejos_de(arboles[k], v) for k in (cuantas, cuantas + 1)))) / 0.03) * P._suave((np.sqrt(x ** 2 + (z - 1.42) ** 2) - 0.74) / 0.10)
+    frente = P._suave((-0.28 - y) / 0.22)
+    c = np.tile(P._lineal(f["pelo"]), (len(v), 1))
+    ojo = np.sqrt(((x - 0.35) / 0.34) ** 2 + ((z - 1.40) / 0.37) ** 2)
+    claro = P._lineal(f["claro"])
+    if quien == "toro":
+        c = P._pinta(c, P._lineal((236, 210, 176)), 0.9 * np.clip((1.10 - np.sqrt((x / 0.17) ** 2 + ((z - 1.72) / 0.26) ** 2)) / 0.2, 0, 1) * frente)      # lucero
+        c = P._pinta(c, claro, frente * np.clip((1.08 - np.sqrt((x / 0.53) ** 2 + ((z - 0.94) / 0.30) ** 2)) / 0.12, 0, 1))
+    else:
+        c = P._pinta(c, claro, frente * np.clip((1.12 - np.sqrt((x / (hx + 0.10)) ** 2 + ((z - 0.92) / 0.33) ** 2)) / 0.22, 0, 1))
+        c = P._pinta(c, claro, 0.9 * np.clip((0.90 - z) / 0.25, 0, 1) * frente)
+    if quien == "michi":                                                      # rayitas en la frente y en los cachetes
+        raya = np.maximum(P._campana(x, 0.045) * P._suave((z - 1.72) / 0.1), P._campana(x - 0.17 - 0.16 * (z - 1.8), 0.042) * P._suave((z - 1.80) / 0.08))
+        for zz in (1.02, 1.16):
+            raya = np.maximum(raya, P._campana(z - zz - 0.14 * (x - 0.6), 0.032) * P._suave((x - 0.66) / 0.08))
+        c = P._pinta(c, P._lineal((204, 100, 38)), 1.1 * raya * (1 - es_oreja))
+    if quien == "panda":
+        a, d = (x - 0.38), (z - 1.36)                                         # los antifaces, tantito caídos hacia afuera
+        parche = np.sqrt(((a * 0.88 + d * 0.47) / 0.37) ** 2 + ((-a * 0.47 + d * 0.88) / 0.43) ** 2)
+        c = P._pinta(c, P._lineal(f["sombra"]), np.clip((1.05 - parche) / 0.10, 0, 1) * frente)
+        c = P._pinta(c, P._lineal(f["sombra"]), es_oreja)
+    else:
+        c = P._pinta(c, P._lineal(f["sombra"]), 0.55 * np.clip((1.12 - ojo) / 0.30, 0, 1) * frente)
+        adentro = es_oreja * P._suave(((0.62 if quien == "michi" else 0.70) * -1 - n[:, 1]) / 0.20)
+        if quien == "chuy":
+            adentro = adentro * P._suave((z - 2.02) / 0.1)
+        c = P._pinta(c, P._lineal((250, 176, 166)), 1.2 * adentro)
+    c = P._pinta(c, P._lineal((250, 140, 132)), (0.5 if quien == "panda" else 0.65) * P._campana(x - 0.60, 0.11) * P._campana(z - 1.05, 0.085) * frente)      # chapitas
+    c = P._pinta(c, P._lineal((84, 40, 38)), 0.9 * P._campana(z - boca(x), 0.013) * P._suave((ancho + 0.02 - x) / 0.03) * P._suave((-0.55 - y) / 0.1))
+    c[dentro], c[hoyos] = P._lineal((150, 40, 52)), P._lineal((122, 58, 54))
+    con_pelo = ~corte * (ojo > 0.80) * (np.abs(z - boca(x)) > 0.02)
+    lisa = np.zeros(len(v))
+    if quien == "toro":                                                       # el hocico es de piel, sin pelo
+        lisa = frente * (np.sqrt((x / 0.53) ** 2 + ((z - 0.94) / 0.30) ** 2) < 1.04)
+        con_pelo = con_pelo * (lisa < 0.4)
+    peina = lambda p: np.stack((np.sign(p[:, 0]) * (0.25 + 0.6 * np.clip(-p[:, 1], 0, 1)), 0.7 + 0 * p[:, 1], -0.6 + 1.3 * np.clip((p[:, 2] - 1.4) / 0.5, 0, 1)), 1)
+    piel, raiz = P._hecha("cabeza", m, v, c, P._pelaje(parejo=True), [P._mechones(v, n, m, c, 32000, lambda p: 0.036 + 0 * p[:, 0], peina, 0.0043, 3, con_pelo.astype(np.float32), 0.08)], np.maximum(lisa, corte))
+    if quien != "toro":
+        color, tam = ((48, 40, 46), (0.115, 0.070, 0.072)) if quien == "panda" else ((244, 128, 136), (0.085, 0.055, 0.055))
+        q = _al_frente(arbol, 0, 1.105)
+        esfera((0, q.y - 0.005, 1.105), tam, mat(color, "liso", 0.2), 32)
+        P._trazo([_al_frente(arbol, 0, k, 0.002) for k in np.linspace(1.06, float(boca(0.0)) + 0.012, 5)], 0.009, tinta)
+    if quien == "michi":
+        blanco = mat((255, 250, 240), "liso", 0.5)
+        for sx in (-1, 1):
+            for k in range(3):
+                q, d = _al_frente(arbol, sx * 0.24, 1.02 - 0.045 * k, 0.0), Vector((sx * 0.46, -0.10, 0.10 - 0.09 * k))
+                P._trazo([q, q + d * 0.55 + Vector((0, 0, 0.015)), q + d], 0.0055, blanco)
+    if quien == "chuy":
+        for sx in (-1, 1):
+            q = _al_frente(arbol, sx * 0.042, 0.90, 0.0)
+            T.cubo((q.x, q.y + 0.015, 0.852), (0.039, 0.016, 0.062), mat((255, 253, 246), "liso", 0.25), 0.014)
+    if quien == "toro":
+        for sx in (-1, 1):
+            q = P._tubo_de([(sx * 0.46, 0.02, 1.96), (sx * 0.70, 0.0, 2.10), (sx * 0.84, -0.04, 2.28), (sx * 0.84, -0.08, 2.48)], [0.14, 0.12, 0.085, 0.022], 24)
+            T._alta(q, mat((250, 232, 200), "liso", 0.35))
+        T.toro((0, -1.075, 0.985), 0.085, 0.018, mat((240, 190, 76), "metal"), (math.pi / 2 - 0.3, 0, 0))
+    _ojos(C, (0.35, -0.625, 1.40), (0.255, 0.185, 0.285), f["iris"], f["parpado"], (62, 40, 42))
+    for sx in (-1, 1):
+        _Ceja(C, sx, arbol, 0.36, 1.765, 0.155 if quien == "michi" else 0.165, {"michi": 0.030, "toro": 0.062}.get(quien, 0.046), f["ceja"])
+    lengua = esfera((0, -0.76 if quien == "chuy" else -0.81, float(boca(0.1)) - 0.045), (ancho * 0.45, 0.16, 0.042), mat((255, 128, 138), "liso", 0.3), 24)
+    C["mallas"].append(_Rostro(piel, raiz, boca, ancho, (0.58, 1.05), [(lengua, float(boca(0.1)) - 0.035, 0.80)]))

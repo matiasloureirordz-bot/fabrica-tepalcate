@@ -1,0 +1,471 @@
+{
+ "formato": "comedia",
+ "corta": true,
+ "final": "seco",
+ "protagonista": "pugberto",
+ "cliente": "toro",
+ "sala": "playa",
+ "tresd": {
+  "fps": 30,
+  "muestras": 8
+ },
+ "aviso": "Los precios son un ejemplo.",
+ "humor": [
+  "humillacion",
+  "absurdo"
+ ],
+ "titulo": "Mi abogado está en pleno juicio",
+ "premisa": "Pugberto jura por teléfono que está en un juicio, pero está en la playa con el anticipo de don Toribio, que lo escucha parado atrás de él.",
+ "tema": "Un celular en abonos",
+ "cartel": {
+  "grande": "EN PLENO JUICIO",
+  "chico": "CON VISTA AL MAR"
+ },
+ "fuentes": [
+  "250 x 52 = 13,000 (precios de ejemplo)"
+ ],
+ "descripcion": "Etiqueta al que nunca contesta 😂 Los precios son un ejemplo.",
+ "hashtags": [
+  "#humormexicano",
+  "#pug",
+  "#abogado",
+  "#comedia",
+  "#celular"
+ ],
+ "escenas": [
+  {
+   "bloque": "gancho",
+   "habla": "tepalcate",
+   "actua": "[whispering into the phone, very important]",
+   "texto": "No puedo hablar, estoy en pleno juicio.",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "satisfecho",
+   "invitado": "terco",
+   "brazos": "mostrar",
+   "claves": {
+    "juicio.": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "No",
+     "cosa": "celular",
+     "muestra": "el celular nuevo de Pugberto",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia",
+     "caras": {
+      "terco": "enojo"
+     }
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "terco",
+   "actua": "[calm, suspicious]",
+   "texto": "¿Y ese ruido de olas?",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "desconfiado",
+   "invitado": "terco",
+   "brazos": "abajo",
+   "claves": {
+    "olas?": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Y",
+     "cosa": "terco",
+     "muestra": "don Toribio lo descubre",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "terco"
+     ],
+     "caras": {
+      "tepalcate": "satisfecho"
+     },
+     "poses": {
+      "terco": "cadera",
+      "tepalcate": "mostrar"
+     }
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "tepalcate",
+   "actua": "[whispering, confident liar]",
+   "texto": "Es el juez. Ronca.",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "satisfecho",
+   "invitado": "terco",
+   "brazos": "pensar",
+   "claves": {
+    "Ronca.": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "Es",
+     "cosa": "cochi",
+     "muestra": "Pugberto habla",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "1",
+   "habla": "terco",
+   "actua": "[deadpan]",
+   "texto": "Voltee, licenciado.",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "enojo",
+   "invitado": "terco",
+   "brazos": "cadera",
+   "claves": {
+    "Voltee,": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Voltee,",
+     "cosa": "terco",
+     "muestra": "los dos en la playa",
+     "plano": "al_ras",
+     "camara": "acercar",
+     "emocion": "enojo",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "terco"
+     ],
+     "caras": {
+      "tepalcate": "satisfecho"
+     },
+     "poses": {
+      "terco": "cadera",
+      "tepalcate": "pensar"
+     }
+    }
+   ],
+   "gag": "grillos",
+   "gag_toma": {
+    "cosa": "terco",
+    "reparto": [
+     "tepalcate",
+     "terco"
+    ],
+    "caras": {
+     "tepalcate": "sorpresa",
+     "terco": "enojo"
+    },
+    "poses": {
+     "terco": "cadera"
+    }
+   }
+  },
+  {
+   "bloque": "1",
+   "habla": "tepalcate",
+   "actua": "[caught, fake joy, nervous]",
+   "texto": "¡Don Toribio! Qué gusto… verlo tan cerca.",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "susto",
+   "invitado": "terco",
+   "brazos": "arriba",
+   "claves": {
+    "cerca.": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Don",
+     "cosa": "cochi",
+     "muestra": "Pugberto habla",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "terco",
+   "actua": "[suspicious, pointing]",
+   "texto": "¿Y ese celular nuevo?",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "desconfiado",
+   "invitado": "terco",
+   "brazos": "mostrar",
+   "claves": {
+    "celular": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Y",
+     "cosa": "celular",
+     "muestra": "el celular nuevo",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "desconfiado",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "2",
+   "habla": "tepalcate",
+   "actua": "[proud, showing off]",
+   "texto": "Doscientos cincuenta por semana, un año.",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "satisfecho",
+   "invitado": "terco",
+   "brazos": "mostrar",
+   "claves": {
+    "cincuenta": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "Doscientos",
+     "cosa": "cochi",
+     "muestra": "Pugberto habla",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia"
+    }
+   ],
+   "cifra": "250 x 52"
+  },
+  {
+   "bloque": "2",
+   "habla": "terco",
+   "actua": "[shocked, voice rising]",
+   "texto": "¡Son trece mil! ¿Y de dónde saca?",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "sorpresa",
+   "invitado": "terco",
+   "brazos": "arriba",
+   "claves": {
+    "trece": "rojo",
+    "mil!": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Son",
+     "cosa": "terco",
+     "muestra": "don Toribio habla",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "sorpresa",
+     "luz": "dia"
+    },
+    {
+     "palabra": "¿Y",
+     "cosa": "terco",
+     "muestra": "los dos en la playa",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "enojo",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "terco"
+     ],
+     "caras": {
+      "tepalcate": "desconfiado"
+     },
+     "poses": {
+      "terco": "arriba"
+     }
+    }
+   ],
+   "cifra": "$13,000"
+  },
+  {
+   "bloque": "3",
+   "habla": "tepalcate",
+   "actua": "[tiny voice, looking away]",
+   "texto": "De su anticipo.",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "susto",
+   "invitado": "terco",
+   "brazos": "abajo",
+   "claves": {
+    "anticipo.": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "De",
+     "cosa": "cochi",
+     "muestra": "Pugberto habla",
+     "plano": "primer_plano",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia"
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "terco",
+   "actua": "[hurt, about to cry]",
+   "texto": "¡Ah, cómo friega! ¿Y cuándo gano mi caso?",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "susto",
+   "invitado": "terco",
+   "brazos": "arriba",
+   "claves": {
+    "friega!": "rojo",
+    "gano": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¡Ah,",
+     "cosa": "terco",
+     "muestra": "don Toribio habla",
+     "plano": "detalle",
+     "camara": "acercar",
+     "emocion": "enojo",
+     "luz": "dia"
+    },
+    {
+     "palabra": "¿Y",
+     "cosa": "terco",
+     "muestra": "don Toribio llora",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "terco"
+     ],
+     "caras": {
+      "tepalcate": "susto"
+     },
+     "poses": {
+      "terco": "abajo"
+     }
+    }
+   ]
+  },
+  {
+   "bloque": "3",
+   "habla": "tepalcate",
+   "actua": "[honest, matter of fact]",
+   "texto": "En cuanto acabe de pagarlo.",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "satisfecho",
+   "invitado": "terco",
+   "brazos": "mostrar",
+   "claves": {
+    "pagarlo.": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "En",
+     "cosa": "celular",
+     "muestra": "el celular que nunca se acaba de pagar",
+     "plano": "general",
+     "camara": "acercar",
+     "emocion": "satisfecho",
+     "luz": "dia",
+     "caras": {
+      "terco": "sorpresa"
+     }
+    }
+   ],
+   "gag": "telenovela",
+   "gag_toma": {
+    "cosa": "terco",
+    "caras": {
+     "terco": "shock"
+    }
+   }
+  },
+  {
+   "bloque": "remate",
+   "habla": "terco",
+   "actua": "[cold, final]",
+   "texto": "Pues ya no le doy ni un peso.",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "enojo",
+   "invitado": "terco",
+   "brazos": "cadera",
+   "claves": {
+    "ni": "rojo",
+    "un": "rojo",
+    "peso.": "rojo"
+   },
+   "tomas": [
+    {
+     "palabra": "Pues",
+     "cosa": "terco",
+     "muestra": "don Toribio habla",
+     "plano": "al_ras",
+     "camara": "acercar",
+     "emocion": "enojo",
+     "luz": "dia",
+     "reparto": [
+      "tepalcate",
+      "terco"
+     ],
+     "caras": {
+      "tepalcate": "susto"
+     },
+     "poses": {
+      "terco": "cadera"
+     }
+    }
+   ]
+  },
+  {
+   "bloque": "remate",
+   "habla": "tepalcate",
+   "actua": "[voice breaking, begging softly]",
+   "texto": "¿Ni para el camión… carnal?",
+   "escenario": "casa",
+   "letrero": "Lic. Pugberto",
+   "expresion": "susto",
+   "invitado": "terco",
+   "brazos": "pensar",
+   "claves": {
+    "carnal?": "amarillo"
+   },
+   "tomas": [
+    {
+     "palabra": "¿Ni",
+     "cosa": "cochi",
+     "muestra": "Pugberto sin un peso",
+     "plano": "medio",
+     "camara": "acercar",
+     "emocion": "susto",
+     "luz": "dia",
+     "caras": {
+      "terco": "enojo"
+     }
+    }
+   ],
+   "gag": "polilla",
+   "gag_palabra": "carnal?"
+  }
+ ]
+}

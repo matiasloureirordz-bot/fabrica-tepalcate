@@ -1,7 +1,7 @@
 """Obrero de voz: convierte cada escena en audio y anota cuándo suena cada palabra."""
 import asyncio, base64, difflib, json, os, re, subprocess, unicodedata, urllib.error, urllib.request
 from pathlib import Path
-from . import comedia
+from . import comedia, variedad
 
 
 def _duracion(archivo):
@@ -262,6 +262,8 @@ def _narrar_dialogo(escenas, v, carpeta):
     for quien in dict.fromkeys(comedia.quien(e) for e in escenas):
         suyas = [i for i, e in enumerate(escenas) if comedia.quien(e) == quien]
         nombre, estilo = comedia.VOCES[v.get("protagonista", quien) if quien == "tepalcate" else quien]
+        if quien == "terco":                                 # el cliente de hoy trae su propia voz
+            nombre = variedad.CLIENTES[variedad.cliente(v)]["voz"]
         nombre, estilo = (v.get("voces") or {}).get(quien, nombre), estilo
         audio = carpeta / f"voz_{quien}.wav"
         _google([(escenas[i]["texto"], ", ".join(x for x in (estilo, str(escenas[i].get("actua") or "").strip("[] ")) if x)) for i in suyas],

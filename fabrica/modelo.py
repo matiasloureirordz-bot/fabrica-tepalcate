@@ -1,6 +1,6 @@
 """Obreros que usan modelo (guionista). Solo trabajan si existe la llave GEMINI_API_KEY."""
 import datetime, json, os, time, urllib.error, urllib.request
-from . import comedia, tomas as tomas_mod
+from . import comedia, tomas as tomas_mod, variedad
 
 BASE = "https://generativelanguage.googleapis.com/v1beta"
 
@@ -88,7 +88,7 @@ def lecciones(raiz, dia=None):
         return ""
 
 
-def _elenco(ajustes):
+def _elenco(ajustes, raiz):
     """Quiénes salen en los videos cortos. Lo que se repite en todos cansa: la chancla y la abuela son la excepción, no la regla."""
     minimo = ajustes['corta']['tomas'][0] + 2
     if ajustes["personaje"].get("protagonista") != "pugberto":
@@ -97,10 +97,13 @@ def _elenco(ajustes):
 - De {minimo} a 24 tomas. En las tomas donde se ven varios de la familia agrega "reparto": ["tepalcate", "mama"] y, si ayuda, "caras": {{"mama": "satisfecho"}} y "poses": {{"mama": "cadera", "tepalcate": "arriba"}} (poses: abajo, arriba, cadera, mostrar, pensar). "entra": "abuela" la hace llegar caminando.
   "cosa": "chancla" es el chanclazo de la mamá a Tepalcate. Con "television": "teles": 1 es la tele nueva y "teles": 3 una torre de tres.
 - VARIEDAD: la chancla y la abuela cansan si salen en todos los videos. Úsalas solo si son el chiste, y nunca si salieron en alguno de los videos ya hechos más recientes."""
+    hoy = variedad.elegir({}, raiz)
+    c = variedad.CLIENTES[hoy["cliente"]]
     return f"""- EL PROTAGONISTA CAMBIÓ: ya no es el cochinito Tepalcate. Es el LIC. PUGBERTO, un pug abogado de traje azul, corbata dorada y lentes, muy fino, que habla de usted y presume su título de la Universidad Patito. En el JSON su papel se sigue llamando "tepalcate" y su cara "cochi", pero en "texto" NUNCA se dice Tepalcate.
   Pierde la compostura cuando va perdiendo: ahí se le sale una grosería leve o se le quiebra la voz. Lo más chistoso es ver caer su dignidad (es un perro, y a veces se le nota).
-- El invitado principal es "terco": don Terco, un chimpancé cincuentón de camisa hawaiana y cadena de oro, su cliente. Directo, confianzudo, le dice "licenciado" o "mijo", y es más listo de lo que parece: él remata. No es un necio que no entienda.
-  Todo pasa en el despacho: "escenario" es "casa" en todas las escenas y "letrero" es "Lic. Pugberto". Cada video es un asunto distinto que don Terco le lleva; la idea de dinero sale de ese asunto y Pugberto termina igual de endeudado o de humillado.
+- CLIENTE DE HOY: {c['nombre']}, {c['es']}. Es más {"lista" if c['mujer'] else "listo"} de lo que parece: remata al licenciado. En el JSON su papel siempre se escribe "terco" ("habla", "invitado", "cosa", "reparto"), pero en "texto" se llama {c['nombre']}: nunca escribas "Terco" en "texto" si no es su nombre. Agrega al JSON "cliente": "{hoy['cliente']}".
+  LUGAR DE HOY: {variedad.SALAS[hoy['sala']][0]}. Aprovéchalo: que el asunto o un chiste salga del lugar. En el JSON "escenario" es "casa" en todas las escenas, "letrero" es "Lic. Pugberto" y agrega "sala": "{hoy['sala']}".
+  Cada video es OTRO asunto y otra forma de chiste: no copies la situación, las frases ni el remate del ejemplo ni de los videos ya hechos. La idea de dinero sale del asunto y Pugberto termina igual de endeudado o de humillado.
 - PROHIBIDO en estos videos: "mama", "abuela", "tia", la "chancla", la "ranura", las monedas de alcancía, el barro y los "cuernos". No repitas los remates ya usados: hacerse pasar por perro, viudo de una lavadora, la letra chiquita que él escribió, perder un concurso contra un gato.
 - De 2 a 4 gags distintos, y como máximo 2 de los que pasan en silencio. "polilla" sale del saco de Pugberto, porque no trae ni un peso.
 - De {minimo} a 24 tomas. En las tomas donde se ven los dos agrega "reparto": ["tepalcate", "terco"] y, si ayuda, "caras": {{"terco": "enojo"}} y "poses": {{"terco": "arriba", "tepalcate": "cadera"}} (poses: abajo, arriba, cadera, mostrar, pensar)."""
@@ -208,7 +211,7 @@ VERSIÓN CORTA (manda sobre TODO lo anterior donde choque). El video dura unos 3
 - Cada réplica empeora el problema. La penúltima parece el final; la última lo voltea contra quien iba ganando, en 7 palabras o menos, y ahí SE CORTA.
 - Sin "ticket", sin firma, sin moraleja y sin despedida. Los "bloque" son "gancho", "1", "2", "3" y "remate"; no pongas la clave "ticket" ni una escena "ticket" o "firma".
 - Máximo dos cifras en todo el video, con operación exacta. Una escena lleva "cuenta" ("100 x 120 = 12,000") y la voz dice el resultado.
-{_elenco(ajustes)}
+{_elenco(ajustes, raiz)}
 - Agrega al JSON "corta": true y "final": "seco".
 El ejemplo de abajo YA SE USÓ: copia su ritmo y su forma, nunca su situación, su comparación ni su remate. PROHIBIDO: "pagaste tres en uno", preguntar "¿cuántas semanas?" para llegar a la cuenta, y que la abuela cierre con algo que la mamá sigue pagando.
 """

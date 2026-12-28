@@ -98,7 +98,12 @@ Desde el 25 de diciembre el video diario es un **sketch**: Tepalcate platica con
 y una sola idea de dinero dicha como chiste, y se corta en el remate: sin ticket, sin firma y sin moraleja. Las medidas están en `ajustes.yaml`, en `corta`.
 Para volver a los largos: `guion.corta: false`.
 
-**El Lic. Pugberto (desde el 27 de diciembre):** él es el protagonista, en su despacho, con don Terco de cliente. Ya no salen la mamá, la abuela ni la chancla: el supervisor de guion
+**Cada video es distinto (desde el 28 de diciembre):** lo único fijo es Pugberto. Cambian el cliente (`"cliente"`: terco, michi, chuy, toro o panda) y el lugar
+(`"sala"`: despacho, juzgado, taqueria, playa, azotea o gimnasio). Si el guion no los trae, la fábrica pone los que llevan más tiempo sin salir, según `historial/`.
+En el guion el papel del cliente se sigue escribiendo `terco` y el lugar `casa`; en lo que se dice va el nombre del cliente de hoy. La lista, con la voz de cada uno, está en
+`fabrica/variedad.py`; los cuerpos y la ropa en `fabrica/clientes.py`, las caras en `fabrica/caras.py` y los lugares en `fabrica/lugares.py`. La historia y el tipo de chiste también cambian.
+
+**El Lic. Pugberto (desde el 27 de diciembre):** él es el protagonista. Ya no salen la mamá, la abuela ni la chancla: el supervisor de guion
 regresa el que las traiga. En los guiones su papel se sigue llamando `tepalcate`. Los dos se arman en `fabrica/pugberto.py`. La cara de don Terco está en `fabrica/caras.py`: caricatura tierna
 (ojos grandes y brillantes, sonrisa, piel lisa, manos gorditas). La de Pugberto está en `fabrica/cara_pug.py`: pug con antifaz negro, arrugas y lentes caídos. Así los eligió el dueño: no emparejarlos. Para que vuelva Tepalcate: `personaje.protagonista: tepalcate`
 en `ajustes.yaml` y regresar sus guiones de `guiones/tepalcate/` a `guiones/pendientes/`. Un solo video puede llevar al otro con `"protagonista"` en su guion.

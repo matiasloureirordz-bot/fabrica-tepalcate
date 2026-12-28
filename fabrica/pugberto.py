@@ -226,7 +226,7 @@ def _fija(m):
     q = m.copy()
     q.name = nombre
     nt = q.node_tree
-    if m.name == "hawaiana":                       # el estampado se corta en la costura de la manga
+    if m.name.startswith("estampada"):                       # el estampado se corta en la costura de la manga
         base, dibujos = nt.nodes["Principled BSDF"].inputs["Base Color"], []
         foto = next(n for n in nt.nodes if n.type == "TEX_IMAGE").image
         for nombre in ("corte", "manga"):
@@ -769,8 +769,8 @@ def _mano(C, partes, color, punta, pelos, largo, desde=0.0, unas=None):
     C["mallas"].append(_Brazos(o, _todos(o), r))
 
 
-def _zapatos():
-    cuero, suela = T.mat((26, 18, 16), "liso", 0.18), T.mat((14, 11, 11), "liso", 0.7)
+def _zapatos(color=(26, 18, 16), abajo=(14, 11, 11)):
+    cuero, suela = T.mat(color, "liso", 0.18), T.mat(abajo, "liso", 0.7)
     for sx in (-1, 1):
         m, _ = _une([T.esfera((sx * 0.31, -0.24, 0.115), (0.17, 0.25, 0.095), cuero, 32), T.esfera((sx * 0.305, 0.0, 0.12), (0.155, 0.19, 0.11), cuero, 32),
                      _tubo_de([(sx * 0.30, 0, 0.1), (sx * 0.30, -0.02, 0.24)], [0.15, 0.165])], 0.02, 4)
@@ -790,13 +790,12 @@ def _pañuelo(seda):
         _tela(lambda z: 45, lambda z: 60, _alturas(0.94, 0.965 + alto, 5), seda, s, 10, 0.012)
 
 
-# ------------------------------------------------------------------ don Terco
-def _hawaiana():
-    """La camisa: roja con flores amarillas y hojas."""
-    im, d, _ = T._lienzo(1024, 1024, (232, 48, 50))
+# ------------------------------------------------------------------ telas estampadas de los clientes (ver clientes.py)
+def _flores(d, c, tam):
+    """Flores de colores con hojas: `c` = (pétalo, orilla, centro, hoja)."""
     azar = random.Random(5)
     for k in range(18):
-        x, y, r, g = 341 * (k % 3) + 170 * (k // 3 % 2) + azar.uniform(-30, 30), 171 * (k // 3) + azar.uniform(-20, 20), azar.uniform(58, 80), azar.uniform(0, 6)
+        x, y, r, g = 341 * (k % 3) + 170 * (k // 3 % 2) + azar.uniform(-30, 30), 171 * (k // 3) + azar.uniform(-20, 20), azar.uniform(58, 80) * tam, azar.uniform(0, 6)
         for ox in (-1024, 0, 1024):
             for oy in (-1024, 0, 1024):
                 cx, cy = x + ox, y + oy
@@ -805,16 +804,36 @@ def _hawaiana():
                 for j in range(4):
                     a = g + j * 1.57 + 0.5
                     d.polygon([(cx + r * 0.7 * math.cos(a - 0.3), cy + r * 0.7 * math.sin(a - 0.3)), (cx + r * 1.75 * math.cos(a), cy + r * 1.75 * math.sin(a)),
-                               (cx + r * 0.7 * math.cos(a + 0.3), cy + r * 0.7 * math.sin(a + 0.3))], fill=(70, 168, 84))
+                               (cx + r * 0.7 * math.cos(a + 0.3), cy + r * 0.7 * math.sin(a + 0.3))], fill=c[3])
                 for j in range(5):
                     a = g + j * 1.2566
                     px, py, q = cx + r * 0.58 * math.cos(a), cy + r * 0.58 * math.sin(a), r * 0.46
-                    d.ellipse((px - q, py - q, px + q, py + q), fill=(255, 212, 60), outline=(246, 160, 40), width=5)
-                d.ellipse((cx - r * 0.24, cy - r * 0.24, cx + r * 0.24, cy + r * 0.24), fill=(214, 70, 30))
-                d.line((cx, cy, cx + r * 0.6 * math.cos(g + 0.6), cy + r * 0.6 * math.sin(g + 0.6)), fill=(255, 236, 130), width=11)
-    ruta = T.Path(T._CARPETA[0]) / "sk_hawaiana.png"
+                    d.ellipse((px - q, py - q, px + q, py + q), fill=c[0], outline=c[1], width=5)
+                d.ellipse((cx - r * 0.24, cy - r * 0.24, cx + r * 0.24, cy + r * 0.24), fill=c[2])
+
+
+def _rayas(d, c, tam):
+    for k in range(8):
+        d.rectangle((0, k * 128, 1024, k * 128 + 64 * tam), fill=c[k % len(c)])
+
+
+def _cuadros(d, c, tam):
+    for a, b, tono in ((0, 96, c[0]), (150, 176, c[1])):
+        for k in range(4):
+            d.rectangle((k * 256 + a, 0, k * 256 + b, 1024), fill=tono)
+            d.rectangle((0, k * 256 + a, 1024, k * 256 + b), fill=tono)
+    for k in range(4):
+        for j in range(4):
+            d.rectangle((k * 256, j * 256, k * 256 + 96, j * 256 + 96), fill=c[2])
+
+
+def _estampada(quien, fondo, dibujo, colores, tam=1.0):
+    """La tela de la camisa, dibujada por código."""
+    im, d, _ = T._lienzo(1024, 1024, fondo)
+    dibujo(d, colores, tam)
+    ruta = T.Path(T._CARPETA[0]) / f"sk_camisa_{quien}.png"
     im.save(ruta)
-    m = bpy.data.materials.new("hawaiana")
+    m = bpy.data.materials.new("estampada")
     m.use_nodes = True  # noqa
     nt = m.node_tree
     n, co, mp = (nt.nodes.new("ShaderNode" + x) for x in ("TexImage", "TexCoord", "Mapping"))
@@ -826,52 +845,6 @@ def _hawaiana():
     nt.links.new(n.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
     nt.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.7
     return m
-
-
-def hacer_terco():
-    """Don Terco: chimpancé, camisa hawaiana, cadena de oro y bermudas."""
-    from . import caras, sketch3d
-    mat, esfera = T.mat, T.esfera
-    C, antes, antes_cab = _nuevo("terco", "terco")
-    tinta, oro, camisa = mat((26, 16, 12), "liso", 0.4), mat((230, 180, 70), "metal"), _hawaiana()
-    b = mat(PELO, "liso", 0.8)
-    caras.chango(C)
-    cara = [o for o in bpy.context.scene.objects if o not in antes_cab]
-    beige = mat((206, 180, 136), "tela")
-    C["cuerpo"] = _prenda(C, camisa, 0.50, 0.20, 0.205, borde=0.34)
-    manos = []
-    for sx in (-1, 1):
-        manos += _dedos(sx, 0.058, 0.03) + [_tubo_de([_en_brazo(sx, s) for s in (0.12, 0.4, 0.62, 0.8, 1.05)], [0.13, 0.13, 0.135, 0.118, 0.092])]
-    _mano(C, manos, PELO, CARA, 13000, 0.045, 0.36)      # bajo la manga no hace falta pelo: se asomaría por la axila
-    # piernas de pelo con pies que también agarran, y las bermudas encima
-    antes_piernas, pies = set(bpy.context.scene.objects), []
-    for sx in (-1, 1):
-        pies += [_tubo_de([(sx * 0.29, 0, 0.40), (sx * 0.30, 0, 0.12)], [0.15, 0.125]), esfera((sx * 0.31, -0.13, 0.085), (0.155, 0.27, 0.085), b, 32)]
-        for k in range(5):
-            pies.append(_tubo_de([(sx * 0.31 + (k - 2) * 0.055, -0.30, 0.08), (sx * 0.31 + (k - 2) * 0.068, -0.44 + 0.012 * abs(k - 2), 0.062)], [0.042, 0.034], 12))
-            pies.append(esfera((sx * 0.31 + (k - 2) * 0.068, -0.44 + 0.012 * abs(k - 2), 0.062), 0.036, b, 12))
-    m, _ = _une(pies, 0.018, 3)
-    v, n = _puntos(m)
-    v[:, 2] = np.maximum(v[:, 2], 0.012)
-    c = _pinta(np.tile(_lineal(PELO), (len(v), 1)), _lineal(CARA), (-0.22 - v[:, 1]) / 0.14)
-    o, _ = _hecha("pies", m, v, c, _pelaje(parejo=True), [_mechones(v, n, m, c, 5000, lambda p: 0.075 + 0 * p[:, 0], lambda p: np.tile((0.0, -0.3, -1.0), (len(p), 1)), 0.0055, 6, (v[:, 1] > -0.24).astype(np.float32), 0.25)])
-    C["mallas"] += [_Piernas(o), _Piernas(_piernas(beige, 0.20, 0.25, 0.245))]
-    C["piernas"] = set(bpy.context.scene.objects) - antes_piernas
-    v_ = lambda z: 27 * T.clamp((z - 0.84) / 0.45) ** 0.8                         # pecho peludo
-    _tela(lambda z: -v_(z), v_, _alturas(0.84, 1.36, 16), mat(PELO, "tela"), 0.010, 14, 0.012)
-    _pecho(v_)
-    for sx in (-1, 1):
-        cuello = [Vector((sx * x_, y_, z_)) for x_, y_, z_ in ((0.18, -0.38, 1.41), (0.30, -0.28, 1.47), (0.42, -0.06, 1.48), (0.44, 0.10, 1.46),
-                                                               (0.25, -0.53, 1.10), (0.43, -0.47, 1.15), (0.55, -0.24, 1.28), (0.54, 0.08, 1.33))]
-        o = sketch3d._malla("cuello", cuello, 4, camisa, 0.035)
-        o.modifiers.new("liso", "SUBSURF").render_levels = 2
-    _trazo([_torso(3.5, z, 0.012) for z in _alturas(0.83, 0.385)], 0.006, mat((120, 14, 22), "tela"))
-    for k in range(27):                                                          # cadena de oro
-        q = _torso(-34 + 68 * k / 26, 1.27 - 0.25 * math.sin(math.pi * k / 26), 0.05)
-        T.toro(q, 0.024, 0.008, oro, (math.pi / 2 if k % 2 else 0.4, 0.3, 0))
-    for z in (0.76, 0.62, 0.48):
-        T.cilindro(_torso(0.5, z, 0.018), 0.028, 0.02, mat((250, 240, 220), "liso", 0.3), (math.pi / 2, 0, 0), 0.4, 20)
-    return _termina(C, antes, antes_cab, cara)
 
 
 def _pecho(v_):
