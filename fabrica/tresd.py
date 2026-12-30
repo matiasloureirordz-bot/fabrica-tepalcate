@@ -437,7 +437,7 @@ def mover_cochi(C, e, tl, t, prev_lugar):
     if tl > 0.5:
         u = tl - 0.5
         if expr == "enojo":
-            z += abs(math.sin(u * math.pi * 3.2)) * 0.2
+            z += abs(math.sin(u * math.pi * 3.2)) * 0.2 * (1 - ((e.get("ambiente") or {}).get("quieto") or 0.0))
         elif expr == "susto":
             x += 0.03 * math.sin(u * 30) * max(0.35, 1 - u)      # tiembla, pero sin parpadear de un cuadro a otro
         elif expr == "risa":
@@ -445,7 +445,7 @@ def mover_cochi(C, e, tl, t, prev_lugar):
             giro += 0.08 * math.sin(u * 9)
         else:
             sq *= 1 + 0.02 * math.sin(u * 7)
-            giro += 0.06 * math.sin(u * 2.2)
+            giro += 0.06 * math.sin(u * 2.2) * (1 - ((e.get("ambiente") or {}).get("quieto") or 0.0))
     r = C["raiz"]
     E = 0.82 * e.get("talla", 1.0)
     sq *= e.get("aplasta", 1.0)
@@ -2420,8 +2420,13 @@ def fotografiar(M, t, fps, destino):
     """Dibuja un cuadro. Mientras la cámara viaja, sale barrido como en una cámara de verdad."""
     sc, cam = bpy.context.scene, M["cam"]
     viaja = cambio_en(M["plan"], t) is not None or acciones.fuerte(M["plan"], t, 0.6) is not None or bool((toma_en(M["plan"], t)[0] or {}).get("realista"))
+    # si se pelean o se caen, también salen barridos los cuerpos: cada brazo según lo rápido que va
+    fuerte, gente = acciones.fuerte(M["plan"], t), []
     if viaja:
-        lados = []
+        if fuerte and M["K"]:
+            gente = [C for C in M["K"]["gente"].values() if "tronco" in C]
+        huesos, mallas = [C[k] for C in gente for k in ("raiz", "tronco", "cabeza")], [q.o for C in gente for q in C["mallas"]]
+        lados, gestos = [], []
         for k in (-1, 1):
             corte = (cambio_en(M["plan"], t) or (None, None))[1] or toma_en(M["plan"], t)[0]
             tt = max(0.0, t + 0.25 * k / fps)
@@ -2429,6 +2434,9 @@ def fotografiar(M, t, fps, destino):
                 tt = t
             poner(M, tt)
             lados.append((k, cam.location.copy(), cam.rotation_euler.copy(), cam.data.lens, [M["U"][x].matrix_basis.copy() for x in FLOTAN]))
+            if gente:
+                pugberto.peinar()
+                gestos.append(([o.matrix_basis.copy() for o in huesos], [pugberto._todos(o).copy() for o in mallas]))
         poner(M, t)
         antes = cam.rotation_euler.copy()
         flotan = [(j, M["U"][x], M["U"][x].matrix_basis.copy()) for j, x in enumerate(FLOTAN) if not _guardado(M["U"][x])]
@@ -2442,6 +2450,20 @@ def fotografiar(M, t, fps, destino):
                     o.matrix_basis = sueltos[j]
                     for que in ("location", "rotation_euler", "scale"):
                         o.keyframe_insert(que, frame=10 + 0.25 * k)
+        suyas = [o.matrix_basis.copy() for o in huesos]
+        for j, k in enumerate((-1, 1) if gente else ()):
+            for i, o in enumerate(huesos):
+                if (gestos[j][0][i].translation - suyas[i].translation).length < 1.5:      # más que eso no es un movimiento, es un corte
+                    m = gestos[j][0][i]
+                    o.location, o.scale = m.translation, m.to_scale()
+                    o.rotation_euler = m.to_euler("XYZ", suyas[i].to_euler())
+                    for que in ("location", "rotation_euler", "scale"):
+                        o.keyframe_insert(que, frame=10 + 0.25 * k)
+        if gente:
+            pugberto.peinar()
+            for o, a, b in zip(mallas, gestos[0][1], gestos[1][1]):
+                v = o.data.attributes.get("velocity") or o.data.attributes.new("velocity", "FLOAT_VECTOR", "POINT")
+                v.data.foreach_set("vector", ((b - a) * 2 * sc.render.fps / sc.render.fps_base).astype("float32").ravel())
         sc.frame_set(10)
     else:
         poner(M, t)
@@ -2454,6 +2476,12 @@ def fotografiar(M, t, fps, destino):
         cam.data.animation_data_clear()
         for _, o, suya in flotan:
             o.animation_data_clear()
+        for o, suya in zip(huesos, suyas):
+            o.animation_data_clear()
+            o.matrix_basis = suya
+        for o in mallas:
+            if o.data.attributes.get("velocity"):
+                o.data.attributes.remove(o.data.attributes["velocity"])
 
 
 def _poner(M, t):

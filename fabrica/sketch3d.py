@@ -1388,6 +1388,8 @@ def poner(M, e, tk, tl, tlt, t):
         _elenco(M, e, tk, tl, tlt, t)
     if tk.get("enseña") and not tk.get("producto"):
         r, _ = _poner_enseñado(M, tk)
+        if acciones.estorba(M["plan"], tk):
+            r.location = M["B"]["mesa"]["raiz"].location = T.LEJOS
         if tk.get("gag") in acciones.FUERTES:            # en el pleito la mesita sale volando
             u = T.clamp((tl - e["t_gag"]) / 0.45)
             for o in (r, M["B"]["mesa"]["raiz"]):

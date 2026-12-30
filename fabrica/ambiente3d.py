@@ -6,6 +6,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
+from . import acciones
 from . import ambiente as amb
 from . import pugberto as P
 
@@ -196,7 +197,7 @@ def poner(M, t):
             continue
         frena = sum(0.16 * math.sin(9 * u) * math.exp(-u / 0.4) for u in (t - s["ini"] - 0.1 for s in A["sucesos"] if s["que"] == "frenon") if u > 0)
         salta = sum(0.05 * SUSTO.get(s["que"], 0) * math.sin(14 * u) * math.exp(-u / 0.25) for s in A["sucesos"] for u in (t - s["ini"] - 0.35,) if u > 0)
-        C["viento"] = (amb.fuerza_viento(plan, t), frena + salta, t)
+        C["viento"] = (amb.fuerza_viento(plan, t), frena + salta + (acciones.inercia(plan, quien, t) if quien in ("tepalcate", "terco") else 0.0), t)
         C["sucio"] = True
         presente = C["raiz"].location.z > -30
         for k, o in enumerate(R["sudor"].get(quien, ())):       # nacen en la frente, resbalan por la sien y se caen

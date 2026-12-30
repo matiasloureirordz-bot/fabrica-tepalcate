@@ -1,9 +1,9 @@
-"""Lo que se ve de las acciones (ver acciones.py): los pasos, la nube de polvo, quien se estampa contra la cámara y la cámara que
+"""Lo que se ve de las acciones (ver acciones.py): los pasos, el polvo que levantan, la cáscara de plátano, quien se estampa contra la cámara y la cámara que
 gira, se cae de lado y al final alguien levanta."""
 import math
 
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Euler, Matrix, Vector
 
 from . import acciones as ac
 
@@ -33,19 +33,65 @@ def construir(M):
     if not any(a["que"] in ac.FUERTES for a in plan.get("acciones") or ()):
         return {}
     T._COL[0] = T.coleccion("acciones")
-    R = {"grieta": _grieta(T), "nube": [T.esfera(T.LEJOS, 0.3, T.mat((236, 226, 208), "liso", 0.9), 24) for _ in range(20)],
-         "chispas": [_estrella(T, c) for c in ((255, 206, 50), (255, 120, 60), (255, 255, 255)) * 3]}
+    R = {"grieta": _grieta(T), "polvo": [_polvo(T) for _ in range(14)], "soplos": _soplos(plan), "cascara": _cascara(T)}
     T._COL[0] = None
     return R
 
 
-def _estrella(T, color):
+def _polvo(T):
+    """Una bocanada de polvo: sin orilla, y se va desvaneciendo (el alfa del objeto)."""
+    from . import ambiente3d
+    m = bpy.data.materials.get("polvo")
+    if not m:
+        m = ambiente3d._claro("polvo", (0.80, 0.71, 0.58), 0.42)
+        nt = m.node_tree
+        alfa = nt.nodes["Principled BSDF"].inputs["Alpha"]
+        quien, por = nt.nodes.new("ShaderNodeObjectInfo"), nt.nodes.new("ShaderNodeMath")
+        por.operation = "MULTIPLY"
+        nt.links.new(alfa.links[0].from_socket, por.inputs[0])
+        nt.links.new(quien.outputs["Alpha"], por.inputs[1])
+        nt.links.new(por.outputs[0], alfa)
+    o = T.esfera(T.LEJOS, 1.0, m, 24)
+    o.visible_shadow = False
+    return o
+
+
+def _soplos(plan):
+    """(segundo, x, y, tamaño) de cada pisada fuerte y de cada golpe contra el piso."""
+    sale = []
+    for a in plan["acciones"]:
+        if a["que"] not in ac.FUERTES:
+            continue
+        for quien in a["ruta"]:
+            p, anduvo, v, _ = ac._camino(plan, quien)
+            i, f = int(a["ini"] * 30), min(len(p) - 1, int((a["ini"] + a["dur"]) * 30))
+            n = [int(x / ac.PASO) for x in anduvo[i:f]]
+            sale += [((i + k) / 30, *p[i + k], 0.13 + 0.05 * min(3.0, math.hypot(*v[i + k]))) for k in range(1, len(n)) if n[k] > n[k - 1]]
+        if a["que"] == "resbalon":
+            t = a["ini"] + ac.AZOTA
+            x, y, _ = ac.sitio(plan, a["quien"], t)
+            sale += [(t, x + 0.75 * math.cos(g), y + 0.6 * math.sin(g), 0.34) for g in (0.3, 1.5, 2.7, 3.9, 5.1)]
+    return sorted(sale)
+
+
+def _cascara(T):
+    """La cáscara de plátano: cuatro tiras abiertas y su rabito."""
     from . import sketch3d
-    pts = []
-    for k in range(11):
-        g, r = math.pi * k / 5 + math.pi / 2, 0.17 if k % 2 == 0 else 0.075
-        pts += [Vector((0, 0, 0)), Vector((r * math.cos(g), 0, r * math.sin(g)))]
-    return sketch3d._malla("chispa", pts, 2, T.mat(color, "liso", 0.3), 0.03)
+    antes = set(bpy.context.scene.objects)
+    amarillo, cafe = T.mat((246, 200, 44), "liso", 0.4), T.mat((96, 66, 30), "liso", 0.7)
+    for k in range(4):
+        g, pts = math.pi / 2 * k + 0.4 + 0.3 * T.azar(k, 3), []
+        for j in range(8):
+            u = j / 7
+            r, z, ancho = 0.03 + 0.34 * u, 0.12 * (1 - u) ** 2 + 0.018 + 0.05 * math.sin(math.pi * u), 0.075 * math.sin(math.pi * min(1, 0.25 + 0.72 * u)) + 0.004
+            for s in (-1, 0, 1):
+                pts.append(Vector((r * math.cos(g) - s * ancho * math.sin(g), r * math.sin(g) + s * ancho * math.cos(g), z - 0.012 * abs(s))))
+        sketch3d._malla("tira", pts, 3, amarillo, 0.014)
+    T.tubo(T.cilindro((0, 0, 0), 0.022, 1, cafe, redondo=0.004, lados=10), (0, 0, 0.11), (0.03, 0.01, 0.20))
+    raiz = T.vacio("cascara")
+    T.hijos(raiz, antes | {raiz})
+    raiz.location = T.LEJOS
+    return raiz
 
 
 def _grieta(T):
@@ -99,12 +145,25 @@ def _tirada(M, a):
     return p, ((ve - p).to_track_quat("-Z", "Y").to_matrix() @ Matrix.Rotation(a["lado"] * math.radians(76), 3, "Z")).to_quaternion()
 
 
+def _mano(t, k):
+    """El pulso de quien trae la cámara en la mano: nunca se repite igual."""
+    return math.sin(t * 3.7 + k * 2.1) + 0.6 * math.sin(t * 7.9 + k * 4.7) + 0.3 * math.sin(t * 15.1 + k * 1.3)
+
+
 def camara(M, t):
     """Mueve la cámara que puso la toma: la rodea y la ladea en el pleito, la avienta con el golpe y la tira al piso."""
     a = ac.fuerte(M["plan"], t, LEVANTA)
     if not a or M.get("ensaya") or not M.get("acciones"):
         return
     cam, cd = M["cam"], M["cam"].data
+    if a["que"] not in ac.CHOCA:                         # nadie le pega a la cámara: solo la acompaña y brinca con el sentonazo
+        u = t - a["ini"]
+        if u < a["dur"]:
+            r, v = cam.rotation_euler.to_matrix(), u - ac.AZOTA
+            g = math.exp(-v / 0.13) if v > 0 else 0.0
+            cam.location += r @ Vector((_mano(t, 1) * 0.02, _mano(t, 2) * 0.02 - 0.09 * g * math.cos(v * 46), 0))
+            cam.rotation_euler = (r @ Matrix.Rotation(-0.05 * ac._tramo(u, ac.PISA, a["dur"] - 0.2, 0.5, 0.3), 3, "X")).to_euler()
+        return
     u, choca, lado = t - a["ini"], ac.CHOCA[a["que"]], a["lado"]
     if u >= a["dur"]:                                    # la levantan: de ladeada a derecha, con un bamboleo
         k = (u - a["dur"]) / LEVANTA
@@ -124,7 +183,7 @@ def camara(M, t):
         cam.location = eje + d
         r = Matrix.Rotation(ang, 3, "Z") @ cam.rotation_euler.to_matrix() @ Matrix.Rotation(lado * w * 0.20 * math.sin(2.6 * u), 3, "Z")
         cam.rotation_euler = r.to_euler()
-        cam.location += r @ Vector((0.05 * math.sin(u * 17), 0.05 * math.sin(u * 23 + 1), 0)) * w
+        cam.location += r @ Vector((0.035 * _mano(t, 1), 0.035 * _mano(t, 2), 0)) * w
     ojo = ac._tramo(u, choca - ac.VUELA, choca + ac.PEGADO + 0.35, ac.VUELA, 0.25)      # de cerca, lente bien abierto
     cd.lens += (20 - cd.lens) * ojo
     cd.shift_y *= 1 - ojo
@@ -152,25 +211,21 @@ def poner(M, t):
     camara(M, t)
     if not R:
         return
-    for o in [R["grieta"]] + R["nube"] + R["chispas"]:
+    for o in [R["grieta"], R["cascara"]] + R["polvo"]:
         o.location = T.LEJOS
     a = ac.fuerte(plan, t)
     if not a or M.get("ensaya"):
         return
-    cam, u, choca = M["cam"], t - a["ini"], ac.CHOCA[a["que"]]
+    cam, u, choca = M["cam"], t - a["ini"], ac.CHOCA.get(a["que"], 1e9)
     r = cam.rotation_euler.to_matrix()
-    if a["que"] == "pleito":
-        w = ac._tramo(u, 0.50, 2.35, 0.25, 0.35)
-        for k, o in enumerate(R["nube"]):                # polvo que rueda a la altura de las rodillas
-            g = 2 * math.pi * T.azar(k, 1) + u * (2.4 + 1.5 * T.azar(k, 2)) * a["lado"]
-            late = 0.5 + 0.5 * math.sin(u * 7 + k * 2.1)
-            o.location = (ac.CENTRO[0] + (0.85 + 0.45 * T.azar(k, 3)) * math.cos(g), ac.CENTRO[1] + 0.75 * math.sin(g), 0.10 + 0.75 * T.azar(k, 4) * late)
-            o.scale = ((0.20 + 0.16 * late) * w,) * 3
-        for k, o in enumerate(R["chispas"]):             # estrellitas que saltan de los manotazos
-            v = (u - 0.5) / 0.5 + k / len(R["chispas"])
-            n, f = int(v), v % 1
-            g = -0.4 + (math.pi + 0.8) * T.azar(n, k)
-            o.matrix_basis = Matrix.LocRotScale(Vector((*ac.CENTRO, 1.35)) + Vector((1.15 * f * math.cos(g), -0.55, 0.95 * f * math.sin(g))), (r @ Matrix.Rotation(-math.pi / 2, 3, "X") @ Matrix.Rotation(f * 3, 3, "Y")).to_quaternion(), (w * math.sin(math.pi * f) ** 0.5 + 1e-4,) * 3)
+    vivos = [q for q in R["soplos"] if 0 <= t - q[0] < 0.75][-len(R["polvo"]):]
+    for k, (o, (ini, x, y, tam)) in enumerate(zip(R["polvo"], vivos)):
+        v = (t - ini) / 0.75
+        crece = tam * (0.45 + 1.25 * (1 - (1 - v) ** 3))
+        o.location, o.scale = (x + 0.12 * (T.azar(int(ini * 30), 1) - 0.5), y, 0.05 + 0.45 * crece + 0.16 * v), (crece * 1.25, crece * 1.1, crece * 0.75)
+        o.color = (1, 1, 1, (1 - v) ** 1.6)
+    if a["que"] == "resbalon":
+        return _resbala(M, a, u, t)
     C = K["gente"][a["quien"]]
     raiz = C["raiz"]
     v = u - (choca - ac.VUELA)
@@ -207,13 +262,38 @@ def poner(M, t):
         R["grieta"].matrix_basis = Matrix.LocRotScale(cam.location + r @ Vector((0.075 * lado, 0.15, -0.30)), (r @ Matrix.Rotation(lado, 3, "Z")).to_quaternion(), (0.42 * 20 / max(20, cd.lens),) * 3)
 
 
+def _resbala(M, a, u, t):
+    """El cuerpo entero da la vuelta como el del actor, y la cáscara sale disparada."""
+    C, raiz, plan = M["K"]["gente"][a["quien"]], M["K"]["gente"][a["quien"]]["raiz"], M["plan"]
+    x, y, _ = ac.sitio(plan, a["quien"], a["ini"] + ac.PISA)
+    g = next(g for g in a["graba"] if g.get("cae"))
+    ex, ey = x + 0.35 * math.sin(g["eje"]), y - 0.35 * math.cos(g["eje"])      # justo donde va a poner el pie
+    v = u - ac.PISA
+    if v <= 0:
+        lugar, giro = Vector((ex, ey, 0.0)), (0, 0, 0.3)
+    else:                                                # vuela dando vueltas y cae más allá
+        f = min(1.0, v / 0.8)
+        lugar = Vector((ex + 1.1 * f * a["lado"], ey - 0.5 * f, max(0.0, 5.2 * f * (1 - f) * 0.7)))
+        giro = (9.4 * f, 6.28 * f, 0.3 + 5 * f)
+    M["acciones"]["cascara"].matrix_basis = Matrix.LocRotScale(lugar, Euler(giro if v <= 0 or f < 1 else (0, 0, 5.3)), Vector((1, 1, 1)))
+    tira = ac.tirado(plan, a["quien"], t)
+    if tira:
+        R, (px, py), z, w = tira
+        E = raiz.scale.x
+        entero = Matrix([[float(q) for q in f] for f in R]).to_quaternion()
+        antes = raiz.matrix_basis.decompose()
+        lugar = Vector((px, py, z)) - entero @ Vector((0, 0, 0.62 * E))
+        raiz.matrix_basis = Matrix.LocRotScale(antes[0].lerp(lugar, w), antes[1].slerp(entero, w), antes[2])
+
+
 def pies(C, r):
     """Los zapatos dan el paso; el pantalón los sigue (ver pugberto._Piernas)."""
     fase, anda = (r or {}).get("pasos") or (0.0, 0.0)
     C["paso"] = {}
     for sx in (-1, 1):
         f = fase + (0 if sx > 0 else math.pi)
-        d = (0.0, -0.20 * anda * math.cos(f), 0.13 * anda * max(0.0, math.sin(f)))
+        g = (r or {}).get("pies", {}).get(sx, (0.0, 0.0, 0.0))      # donde los puso el actor de la grabación
+        d = (g[0], g[1] - 0.20 * anda * math.cos(f), g[2] + 0.13 * anda * max(0.0, math.sin(f)))
         C["paso"][sx] = d
         for o in C.get("pies", {}).get(sx, ()):
             o.delta_location = d

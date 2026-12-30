@@ -472,7 +472,8 @@ def cronometrar(escenas, linea, ajustes):
 # el gag que pasa en silencio: (plano, cámara, cara de Tepalcate)
 TOMA_DEL_GAG = {"grillos": ("general", "quieta", "desconfiado"), "telenovela": ("primer_plano", "telenovela", "shock"),
                 "desmayo": ("medio", "quieta", "shock"), "toquido": ("general", "quieta", "susto"), "polilla": ("medio", "quieta", "desconfiado"),
-                "pleito": ("general", "quieta", "enojo"), "persecucion": ("general", "quieta", "enojo"), "camarazo": ("general", "quieta", "enojo")}
+                "pleito": ("general", "quieta", "enojo"), "persecucion": ("general", "quieta", "enojo"), "camarazo": ("general", "quieta", "enojo"),
+                "resbalon": ("general", "quieta", "satisfecho")}
 
 
 # Código de color de las cifras: (color del número, color del cartel)

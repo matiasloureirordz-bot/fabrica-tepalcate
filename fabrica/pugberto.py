@@ -15,7 +15,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
-from . import acciones3d
+from . import acciones3d, grabados
 
 T = None                                   # el motor 3D (tresd.py) se pone aquí solo
 CABEZA = {"tepalcate": (0.84, 0.76), "terco": (0.80, 0.86)}      # cuánto sube la cabeza y de qué tamaño queda
@@ -489,21 +489,25 @@ def articula(C, e, tl, t, expr, espejo):
     habla = T.lerp(previo[1], habla, min(1, k))
     golpe = {sx: T.lerp(previo[2][sx], golpe[sx], min(1, k)) for sx in golpe}
     da = golpe[-1] + golpe[1]
-    # la cintura carga el peso de un pie al otro; la cabeza va por su cuenta
-    vaiven = math.sin(t * 1.45 + fase)
+    # la cintura carga el peso de un pie al otro; la cabeza va por su cuenta, como en dos personas reales platicando (grabados.py)
+    r = e.get("ambiente")                                    # lo que le hace el ambiente (ver ambiente.py)
+    calma = 1 - (r or {}).get("quieto", 0.0)
+    vt, vc, vp = grabados.vida(C["quien"], t)
+    vaiven = calma * T.clamp(9 * float(vp[0]) + 5 * float(vt[1]), -1.2, 1.2)
     tronco, cab = C["tronco"], C["cabeza"]
     arriba = sum(max(0.0, ahora[sx][0].z - 1.2) for sx in (-1, 1))
     baja = 0.022 * (1 + math.sin(t * 2.9 + fase)) + 0.035 * da
     tronco.location = (0.045 * vaiven, 0.0, PIERNA - baja + 0.02 * min(1, arriba))
-    tronco.rotation_euler = (0.035 * habla + 0.03 * da, 0.040 * vaiven, 0.05 * math.sin(t * 0.9 + fase) + 0.08 * (golpe[1] - golpe[-1]))
-    cab.rotation_euler = (0.045 * da + 0.015 * math.sin(t * 1.9 + fase), -0.035 * vaiven + 0.035 * math.sin(t * 1.1 + 2 * fase), 0.05 * math.sin(t * 0.75 + fase) - 0.04 * (golpe[1] - golpe[-1]))
-    acciones3d.pies(C, e.get("ambiente"))
-    r = e.get("ambiente")                                    # lo que le hace el ambiente (ver ambiente.py)
+    tronco.rotation_euler = (0.035 * habla + 0.03 * da + 1.1 * calma * vt[0], 0.025 * vaiven + calma * vt[1], 1.2 * calma * vt[2] + 0.08 * (golpe[1] - golpe[-1]))
+    cab.rotation_euler = (0.045 * da + 0.7 * calma * vc[0], -0.02 * vaiven + 0.8 * calma * vc[1], 0.7 * calma * vc[2] - 0.04 * (golpe[1] - golpe[-1]))
+    acciones3d.pies(C, r)
     if r:
         for eje in range(3):
             cab.rotation_euler[eje] += r["cab"][eje]
             tronco.rotation_euler[eje] += r["tronco"][eje]
         tronco.location.x += r["corre"]
+        tronco.location.z += r.get("baja", 0.0)
+        baja -= r.get("baja", 0.0)                           # si se sienta para jalar, se le doblan las rodillas
         for sx in (-1, 1):
             if r["bizco"]:
                 C[f"pupila{sx}"].location.x -= 0.075 * sx * r["bizco"]

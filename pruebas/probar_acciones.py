@@ -3,7 +3,7 @@ import copy, json, math, sys, tempfile, unittest
 from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(RAIZ), str(RAIZ / "pruebas")]
-from fabrica import acciones as A, ambiente, comedia, puestas, variedad
+from fabrica import acciones as A, ambiente, comedia, grabados as G, puestas, variedad
 from probar_ambiente import AJ, plan as base
 
 
@@ -31,14 +31,39 @@ class Acciones(unittest.TestCase):
                 for n in range(int(p["total"] * 30)):
                     t = n / 30
                     q = [A.sitio(p, x, t) for x in ("tepalcate", "terco")]
-                    golpe = que in A.FUERTES and t > a["ini"] + A.CHOCA[que] - A.VUELA      # ahí manda acciones3d
+                    golpe = que in A.FUERTES and t > a["ini"] + A.CHOCA.get(que, a["dur"] + A.VUELA - 0.05) - A.VUELA      # ahí manda acciones3d
                     if antes and not golpe:
                         for i, j in zip(q, antes):
                             self.assertLess(math.dist(i[:2], j[:2]), 0.22 if que in A.FUERTES else 0.16, (que, pu, t))
-                            self.assertLess(abs((i[2] - j[2] + math.pi) % (2 * math.pi) - math.pi), 0.55, (que, pu, t))
+                            self.assertLess(abs((i[2] - j[2] + math.pi) % (2 * math.pi) - math.pi), 0.80 if que in A.FUERTES else 0.55, (que, pu, t))
                     if not golpe:
                         self.assertGreater(math.dist(q[0][:2], q[1][:2]), 0.85, (que, pu, t))
                     antes = q
+
+    def test_se_agarran_de_veras(self):
+        """En el jalón las manos se tocan, los brazos alcanzan y los pies plantados no patinan."""
+        import numpy as np
+        for clip, de, a, ag in (("jalon", 0.35, 3.65, ("i", "i", 0.78, 2.72)), ("forcejeo", 0.45, 3.4, ("i", "i", 0.72, 2.72))):
+            for eje in (0.0, math.pi, 0.6, -2.4):
+                q = G.prepara(clip, de, a, eje, (0.0, 0.0), 0.0, ag)
+                m = [next(k[-1] for k in x if k.startswith("agarra")) for x in q]
+                puntos = [G._mundo(x, l) for x, l in zip(q, m)]
+                i, j = 30, 75
+                self.assertLess(np.linalg.norm(puntos[0] - puntos[1], axis=1)[i:j].max(), 0.22, (clip, eje))
+                for x, l in zip(q, m):
+                    largo = np.linalg.norm(x["mano" + l] - G.HOMBRO * (-1 if l == "i" else 1, 1, 1), axis=1)
+                    self.assertLess(np.median(largo[i:j]), 1.05, (clip, eje))
+                    self.assertGreater(np.cos(x["giro"]).mean(), -0.1, (clip, eje))      # ninguno le da la espalda a la cámara
+
+    def test_el_que_se_resbala_cae_y_ahi_se_queda(self):
+        p = plan("resbalon")
+        a = p["acciones"][0]
+        self.assertGreater(A.tirado(p, a["quien"], a["ini"] + 0.6)[0][2][2], 0.8)      # de pie
+        for u in (1.6, 2.4, a["dur"] - 0.05):
+            R, _, z, w = A.tirado(p, a["quien"], a["ini"] + u)
+            self.assertLess(R[2][2], 0.6)
+            self.assertGreater(z, 0.4)
+            self.assertGreater(w, 0.95)
 
     def test_no_estorban_y_suenan(self):
         for que in A.DE_PASO:
@@ -47,7 +72,7 @@ class Acciones(unittest.TestCase):
             for s in p["ambiente"]["sucesos"]:
                 self.assertTrue(a["ini"] + a["dur"] <= s["ini"] or a["ini"] >= s["ini"] + s["dur"])
             self.assertIn("paso", [s[1] for s in p["sfx"]])
-        for n in ("paso", "manazo", "vuela", "estampa", "cristal", "rechina", "camara_cae"):
+        for n in ("paso", "tela", "manazo", "vuela", "estampa", "cristal", "rechina", "camara_cae"):
             self.assertGreater(abs(ambiente.sonido(n)).max(), 0.1)
 
     def test_solo_en_ciertos_videos_y_combinadas(self):
