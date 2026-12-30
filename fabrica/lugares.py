@@ -329,9 +329,9 @@ def _azotea(s):
     from . import sketch3d
     T, azar = P.T, random.Random(11)
     mat, cubo, cilindro, esfera = T.mat, T.cubo, T.cilindro, T.esfera
-    T.plano((0, 0, 0), (60, 14), mat((176, 96, 74), "losa"))
+    T.plano((0, -5, 0), (60, 24), mat((176, 96, 74), "losa"))
     for k in range(-9, 10):
-        cubo((k * 1.3, 0, 0.002), (0.012, 7, 0.004), mat((130, 66, 52), "liso", 0.8), 0)
+        cubo((k * 1.3, -5, 0.002), (0.012, 12, 0.004), mat((130, 66, 52), "liso", 0.8), 0)
 
     def ciudad(d, w, h):
         for _ in range(150):

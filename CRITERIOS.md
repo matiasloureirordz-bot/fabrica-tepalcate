@@ -117,6 +117,31 @@ segundo, con barrido de verdad. La cosa de la que hablan (la tarjeta, el celular
 
 **Lugares que se turnan (desde el 28 de diciembre):** para que los videos no se parezcan, el gancho y el final salen cada vez en otro de 138 lugares de foto. La lista está en `lugares.yaml`, un renglón por lugar, y la forma de escoger en `fabrica/lugares_reales.py`. Hay más de los tipos que más se usan en las historias (calles, casas, negocios, plazas) y menos de los raros (gimnasio, campo). Ninguno se repite mientras quede uno sin salir, según `historial/`, y dos videos seguidos no salen en el mismo tipo. Combinan con la sala del guion: playa con playa, tienda con negocios o calle, hogar con casas; y si la sala es de noche, afuera también. La foto del día se baja de Poly Haven y su luz se mide sola; si no se puede bajar, sale uno de los nueve que siempre están en `texturas/lugares/`. Un guion puede pedir el suyo con `"lugar": "kiosco"`. Para quitar uno, su nombre va en `sin_lugares`, en `ajustes.yaml`.
 
+**Ambiente y reacciones (desde el 28 de diciembre):** el lugar está vivo y los personajes lo sienten. Cada video tiene un **clima** (calor, frío, viento, lluvia o traqueteo de camión) que se ve, se oye y se nota en el cuerpo, y un **suceso** (mosca, olla que se cae, pelota, frenón, trueno, apagón, humo o ráfaga). La regla para que se vea natural:
+- Primero se mueven los ojos, luego la cabeza y al final el cuerpo. Nadie voltea todo junto ni al mismo tiempo que el otro.
+- Cada quien reacciona según su carácter (`TEMPLE`, en `fabrica/ambiente.py`): Pugberto se hace el digno y se acomoda la corbata; el cliente se asusta, se enoja o ni se inmuta.
+- El suceso pasa a media historia, con los dos a la vista, y nunca encima de un gag, de una cuenta o del remate. Después todos retoman la plática.
+- Las manos solo dejan su pose si están libres, y nunca brincan de un lugar a otro (`pruebas/probar_ambiente.py` lo mide).
+
+Un guion puede pedirlo: `"clima": "lluvia"` arriba, y en una escena `"suceso": "trueno"` con `"suceso_palabra"` (la palabra en que pasa). Con `"suceso": null` arriba no pasa nada. Si no pide, la fábrica escoge lo que le queda al lugar. Se apaga en `ajustes.yaml`, `ambiente`. Lo que se ve está en `fabrica/ambiente3d.py`. Las tomas donde pasa el suceso siempre las dibuja Blender, no la IA.
+
+**Cómo se acomodan (`puesta`, en `fabrica/puestas.py`):** siete formas que se turnan: juntos, al revés, Pugberto en su escritorio, uno atrás del otro y, rara vez, alguien subido en algo. El cliente ya no sale siempre arriba de un banco.
+
+**Acciones (`accion`, en `fabrica/acciones.py`):** solo en ciertos videos; en muchos toca `ninguna`.
+- De paso, mientras platican: `paseo`, `cruce`, `acecha`, `vuelta`, `discusion`, `jaloneo`. La cámara los sigue.
+- Fuertes, con su rato sin palabras y una sola por video: `pleito`, `persecucion`, `camarazo`, `resbalon`. Cambia quién sale volando y hacia dónde gira la cámara. Es pleito de caricatura: jalones y polvo, sin sangre ni armas, y nadie sale lastimado.
+- La frase que sigue a una acción fuerte es parte del chiste: hacen como que no pasó nada.
+- Un guion la pide con `"accion": "pleito"` arriba, o con `"gag": "pleito"` en la escena exacta. Qué tan seguido sale cada una: el número al final de su renglón y `NINGUNA`.
+- La fábrica junta sola: cliente, lugar, luz, clima, suceso, puesta y acción, sin repetir los últimos.
+
+**Que se vea natural (`fabrica/grabados.py`):** los pleitos, jalones, discusiones y caídas son movimientos de personas reales, grabadas con sensores en la Universidad Carnegie Mellon (mocap.cs.cmu.edu, gratis para todo uso menos revender los datos sueltos; la base se hizo con apoyo de NSF EIA-0196217). También sale de ahí cómo se mecen al platicar.
+- Los dos actores se grabaron juntos: cuando uno jala, el otro de verdad se resiste. La mano que agarra toca a la otra y los pies plantados no patinan (`pruebas/probar_acciones.py` lo mide).
+- Quien jala se echa para atrás; nadie se queda derecho mientras hace fuerza.
+- Las orejas y la corbata llegan después que el cuerpo (`inercia`, en `fabrica/acciones.py`).
+- Lo que se mueve rápido sale barrido: también los brazos y la cabeza, no solo la cámara.
+- El polvo sale donde pisan, y no tapa a nadie.
+- Para agregar un movimiento: un renglón en `CLIPS`, de `herramientas/extraer_grabados.py`, y otro en `_graba`, de `fabrica/acciones.py`. Hay más de 2,400 grabaciones para escoger.
+
 Los guiones guardados en `guiones/pendientes/` salen primero, uno por día. Cuando se acaban, la fábrica escribe uno nuevo.
 
 Para volver al estilo anterior, en `ajustes.yaml` cambia `formato: comedia` por `formato: abonos`.

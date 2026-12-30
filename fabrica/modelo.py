@@ -1,6 +1,6 @@
 """Obreros que usan modelo (guionista). Solo trabajan si existe la llave GEMINI_API_KEY."""
 import datetime, json, os, time, urllib.error, urllib.request
-from . import comedia, tomas as tomas_mod, variedad
+from . import ambiente, comedia, tomas as tomas_mod, variedad
 
 BASE = "https://generativelanguage.googleapis.com/v1beta"
 
@@ -88,6 +88,15 @@ def lecciones(raiz, dia=None):
         return ""
 
 
+def _accion(hoy):
+    """Lo que se le pide al guionista el día que toca pleito, persecución o golpe contra la cámara."""
+    from . import acciones
+    if hoy.get("accion") not in acciones.FUERTES:
+        return ""
+    return f"""
+  ACCIÓN DE HOY: en UNA escena, pasada la mitad, donde alguien explota de coraje, pon "gag": "{hoy['accion']}" ({acciones.FUERTES[hoy['accion']][0]}). Dura casi 5 segundos sin palabras DESPUÉS de esa frase, así que las escenas de junto no llevan gags en silencio, y la frase que sigue debe dar risa por lo que acaba de pasar, sin explicarlo."""
+
+
 def _elenco(ajustes, raiz):
     """Quiénes salen en los videos cortos. Lo que se repite en todos cansa: la chancla y la abuela son la excepción, no la regla."""
     minimo = ajustes['corta']['tomas'][0] + 2
@@ -103,6 +112,7 @@ def _elenco(ajustes, raiz):
   Pierde la compostura cuando va perdiendo: ahí se le sale una grosería leve o se le quiebra la voz. Lo más chistoso es ver caer su dignidad (es un perro, y a veces se le nota).
 - CLIENTE DE HOY: {c['nombre']}, {c['es']}. Es más {"lista" if c['mujer'] else "listo"} de lo que parece: remata al licenciado. En el JSON su papel siempre se escribe "terco" ("habla", "invitado", "cosa", "reparto"), pero en "texto" se llama {c['nombre']}: nunca escribas "Terco" en "texto" si no es su nombre. Agrega al JSON "cliente": "{hoy['cliente']}".
   LUGAR DE HOY: {variedad.SALAS[hoy['sala']][0]}. Aprovéchalo: que el asunto o un chiste salga del lugar. En el JSON "escenario" es "casa" en todas las escenas, "letrero" es "Lic. Pugberto" y agrega "sala": "{hoy['sala']}".
+  AMBIENTE: agrega "clima", uno de: {', '.join(ambiente.DE_LA_SALA[hoy['sala']])}. Y en UNA sola escena de en medio, si ayuda al chiste, "suceso" con uno de: {'; '.join(f'"{k}" ({v[0]})' for k, v in ambiente.SUCESOS.items() if v[3] is None or hoy['sala'] in v[3])}. Nadie habla de lo que pasa: solo reaccionan con el cuerpo.{_accion(hoy)}
   Cada video es OTRO asunto y otra forma de chiste: no copies la situación, las frases ni el remate del ejemplo ni de los videos ya hechos. La idea de dinero sale del asunto y Pugberto termina igual de endeudado o de humillado.
 - PROHIBIDO en estos videos: "mama", "abuela", "tia", la "chancla", la "ranura", las monedas de alcancía, el barro y los "cuernos". No repitas los remates ya usados: hacerse pasar por perro, viudo de una lavadora, la letra chiquita que él escribió, perder un concurso contra un gato.
 - De 2 a 4 gags distintos, y como máximo 2 de los que pasan en silencio. "polilla" sale del saco de Pugberto, porque no trae ni un peso.

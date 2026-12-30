@@ -2,7 +2,7 @@
 import argparse, datetime, json, os, re, shutil, subprocess, sys, tempfile, time, unicodedata
 from pathlib import Path
 import yaml
-from . import comedia, voz, subtitulos, animacion, supervisores, modelo, encuadre, graficos, lugares_reales, motor_ia, numeros, realista, revisores, variedad
+from . import ambiente, comedia, voz, subtitulos, animacion, supervisores, modelo, encuadre, graficos, lugares_reales, motor_ia, numeros, realista, revisores, variedad
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -251,6 +251,9 @@ def main():
                 if afuera:
                     plan["lugar"], plan["fotos_lugar"] = lugar, str(fotos_lugar)
                     print(f"  [calle] {afuera} tomas salen en la calle realista: {plan['lugar']}")
+                techo = bool((lugares_reales.lista().get(plan.get("lugar")) or {}).get("techo"))
+                if ambiente.planear(plan, g, ajustes, techo):
+                    print(f"  [ambiente] {plan['ambiente']['clima']}; " + (", ".join(f"{s['que']} en el segundo {s['ini']:.1f}" for s in plan["ambiente"]["sucesos"]) or "sin suceso"))
                 plan["boca"] = voz.volumen(audio)               # la boca se abre con el volumen de la voz
                 dir3 = Path(a.cuadros) if a.cuadros else Path(tmp) / "cuadros3d"
                 dir3.mkdir(parents=True, exist_ok=True)
@@ -346,7 +349,7 @@ def main():
     informe += ["## Bitácora", ""]
     informe += [f"- {b['etapa']}: {'aprobado' if b['aprobado'] else 'rechazado'} por {b['supervisor']}" for b in bitacora]
     (carpeta / "informe.md").write_text("\n".join(informe) + "\n", encoding="utf-8")
-    registro = {"fecha": hoy, "titulo": g["titulo"], "protagonista": comedia.protagonista(g, ajustes), "cliente": g.get("cliente"), "sala": g.get("sala"), "version": g.get("version"), "lugar": plan.get("lugar"), "estado": estado, "duracion": round(duracion, 1), "voz": modo_voz,
+    registro = {"fecha": hoy, "titulo": g["titulo"], "protagonista": comedia.protagonista(g, ajustes), "cliente": g.get("cliente"), "sala": g.get("sala"), "version": g.get("version"), "puesta": g.get("puesta"), "accion": g.get("accion"), "lugar": plan.get("lugar"), "estado": estado, "duracion": round(duracion, 1), "voz": modo_voz,
                 "origen_guion": origen, "estandares": resultados, "jefe": jefe, "vueltas_jefe": vueltas_jefe, "notas_numeros": notas_numeros, "notas_tomas": notas_tomas,
                 "motor_ia": motor_ia.resumen(ia), "minutos_render": round(minutos_render, 1), "bitacora": bitacora, "avisos": avisos,
                 "calificaciones": (revision or {}).get("notas", []), "corregido": (revision or {}).get("corregido", []), "ajustes": ajustes, "carpeta": carpeta.name}

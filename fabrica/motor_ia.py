@@ -14,7 +14,7 @@ Para rehacer un video sin volver a pagar: `usar` acepta los clips de una Entrega
 import base64, datetime, hashlib, json, re, subprocess, sys, time
 from pathlib import Path
 
-from . import variedad
+from . import ambiente, variedad
 
 RAIZ = Path(__file__).resolve().parent.parent
 PRECIO = 0.000942                         # dólares por segundo de la tarjeta gráfica (modal.com/pricing, diciembre 2026)
@@ -80,6 +80,8 @@ def por_que_no(plan, tk, cajas, segundos):
         return "el guion la pide en Blender"
     if tk.get("realista"):
         return "sale en la calle realista"
+    if ambiente.tapa(plan, desde, hasta):
+        return "pasa algo alrededor y reaccionan (ambiente)"
     if PERSONAS.get(tk["cosa"], tk["cosa"]) not in QUIEN:
         return "enseña una cosa, no a alguien"
     if any(tk.get(k) for k in ("teles", "cae", "faltan", "entra")):
@@ -136,6 +138,8 @@ def describir(plan, tk):
                       f"The character is {animo[habla]}, gestures naturally with the small arms and hands, tilts the body with the rhythm of the words and blinks.")
     for q in otros:
         partes.append(f"{como[q][0].upper()}{como[q][1:]} listens without talking, mouth closed, {animo[q]}, reacting with small natural movements and blinks.")
+    if plan.get("ambiente"):
+        partes.append(ambiente.CLIMAS[plan["ambiente"]["clima"]][1])
     partes.append(f"The camera makes a {MOVIMIENTO.get(tk.get('camara'), 'slow push-in')}. One continuous shot, smooth lively motion, the shape, colors, glasses and clothes of every character stay exactly the same, "
                   "the room and the pictures on the wall do not change, nothing new appears and there is no added text.")
     return " ".join(partes)

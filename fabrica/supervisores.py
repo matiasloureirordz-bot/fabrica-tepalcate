@@ -1,7 +1,7 @@
 """Supervisores por código: revisan cada etapa contra estandares.yaml.
 Lo que se puede medir se revisa aquí, sin gastar modelo."""
 import json, re, subprocess, unicodedata
-from . import comedia, numeros, tomas as tomas_mod
+from . import acciones, comedia, numeros, tomas as tomas_mod
 
 
 def _norm(t):
@@ -179,7 +179,7 @@ def tomas(plan, g, linea, cards, estandares):
         a, b = r["toma_segundos"]["valor"]
         pausas = [p for p in plan.get("pausas") or [] if p]
         mal = [f"{t['n'] + 1} ({d:.1f} s)" for t, d in zip(tk, dur)
-               if not (a - 0.05 <= d <= b + 0.05) and not (d <= b + 1.3 and any(t["ini"] <= p[1] and t["fin"] >= p[0] for p in pausas))]
+               if t.get("gag") not in acciones.FUERTES and not (a - 0.05 <= d <= b + 0.05) and not (d <= b + 1.3 and any(t["ini"] <= p[1] and t["fin"] >= p[0] for p in pausas))]
         out.append(_res(r["toma_segundos"], not mal, f"de {min(dur):.1f} a {max(dur):.1f} s" if not mal else "fuera de rango: " + ", ".join(mal[:6])))
     if "toma_en_su_frase" in r:
         esc = plan["escenas"]
