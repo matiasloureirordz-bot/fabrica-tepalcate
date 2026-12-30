@@ -94,7 +94,7 @@ def _accion(hoy):
     if hoy.get("accion") not in acciones.FUERTES:
         return ""
     return f"""
-  ACCIÓN DE HOY: en UNA escena, pasada la mitad, donde alguien explota de coraje, pon "gag": "{hoy['accion']}" ({acciones.FUERTES[hoy['accion']][0]}). Dura casi 5 segundos sin palabras DESPUÉS de esa frase, así que las escenas de junto no llevan gags en silencio, y la frase que sigue debe dar risa por lo que acaba de pasar, sin explicarlo."""
+  ACCIÓN DE HOY: en UNA escena, pasada la mitad, donde alguien explota de coraje, pon "gag": "{hoy['accion']}" ({acciones.FUERTES[hoy['accion']][0]}). Dura unos {acciones.FUERTES[hoy['accion']][1]:.0f} segundos sin palabras DESPUÉS de esa frase, así que las escenas de junto no llevan gags en silencio, y la frase que sigue debe dar risa por lo que acaba de pasar, sin explicarlo."""
 
 
 def _elenco(ajustes, raiz):
