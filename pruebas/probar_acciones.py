@@ -107,6 +107,14 @@ class Acciones(unittest.TestCase):
                 self.assertFalse(any(comedia.silencio(a) and comedia.silencio(b) for a, b in zip(esc, esc[1:])), f.name)
                 self.assertGreaterEqual(len({e["gag"] for e in esc if e.get("gag")}), 2, (f.name, que))
 
+    def test_el_subtitulo_no_se_queda_durante_el_pleito(self):
+        from fabrica import subtitulos
+        w = lambda t, a, b: {"texto": t, "inicio": a, "fin": b}
+        linea = [{"inicio": 0, "fin": 7.0, "palabras": [w("¿Cuánto", 0, 0.5), w("pagaron?", 0.5, 1.0)]}, {"inicio": 7.0, "fin": 10.0, "palabras": [w("Mucho.", 7.0, 7.5)]}]
+        c = subtitulos.lineas(linea)
+        self.assertAlmostEqual(c[0]["fin"], 1.35)
+        self.assertAlmostEqual(c[-1]["fin"], 9.94)      # el último se queda hasta el final
+
 
 if __name__ == "__main__":
     unittest.main()
