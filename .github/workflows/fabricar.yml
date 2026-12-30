@@ -183,7 +183,7 @@ jobs:
     needs: [fabricar, animar]
     if: always() && needs.fabricar.outputs.listo == 'true' && !cancelled()
     runs-on: ubuntu-latest
-    timeout-minutes: 50                # tardan de 15 a 35; si una máquina se atora, "montar" dibuja lo que le faltó
+    timeout-minutes: 70                # tardan de 20 a 50; si una máquina se atora, "montar" dibuja lo que le faltó
     strategy:
       fail-fast: false                   # si una máquina falla, "montar" dibuja lo que le faltó
       matrix:
