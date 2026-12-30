@@ -179,10 +179,12 @@ def camara(M, t):
     if w:
         eje = Vector((*ac.CENTRO, 0.9))
         ang = lado * w * (0.42 * math.sin(1.7 * (u - 0.35)) if a["que"] == "pleito" else 0.55 * math.sin(2.1 * (u - 0.35)))
-        d = Matrix.Rotation(ang, 3, "Z") @ (cam.location - eje) * (1 - (0.27 if a["que"] == "pleito" else 0.14) * w)
+        d = Matrix.Rotation(ang, 3, "Z") @ (cam.location - eje) * (1 - (0.22 if a["que"] == "pleito" else 0.14) * w)
         cam.location = eje + d
         r = Matrix.Rotation(ang, 3, "Z") @ cam.rotation_euler.to_matrix() @ Matrix.Rotation(lado * w * 0.20 * math.sin(2.6 * u), 3, "Z")
         cam.rotation_euler = r.to_euler()
+        p = [ac.sitio(M["plan"], q, t) for q in ("tepalcate", "terco")]      # y los sigue: siempre van a media pantalla
+        cam.location += Vector((sum(q[0] for q in p) / 2 - ac.CENTRO[0], 0.5 * (sum(q[1] for q in p) / 2 - ac.CENTRO[1]), 0)) * w
         cam.location += r @ Vector((0.035 * _mano(t, 1), 0.035 * _mano(t, 2), 0)) * w
     ojo = ac._tramo(u, choca - ac.VUELA, choca + ac.PEGADO + 0.35, ac.VUELA, 0.25)      # de cerca, lente bien abierto
     cd.lens += (20 - cd.lens) * ojo
