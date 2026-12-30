@@ -179,7 +179,7 @@ def camara(M, t):
     if w:
         eje = Vector((*ac.CENTRO, 0.9))
         ang = lado * w * (0.42 * math.sin(1.7 * (u - 0.35)) if a["que"] == "pleito" else 0.55 * math.sin(2.1 * (u - 0.35)))
-        d = Matrix.Rotation(ang, 3, "Z") @ (cam.location - eje) * (1 - 0.14 * w)
+        d = Matrix.Rotation(ang, 3, "Z") @ (cam.location - eje) * (1 - (0.27 if a["que"] == "pleito" else 0.14) * w)
         cam.location = eje + d
         r = Matrix.Rotation(ang, 3, "Z") @ cam.rotation_euler.to_matrix() @ Matrix.Rotation(lado * w * 0.20 * math.sin(2.6 * u), 3, "Z")
         cam.rotation_euler = r.to_euler()

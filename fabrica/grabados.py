@@ -83,6 +83,11 @@ def prepara(nombre, desde, hasta, eje, centro, lejos=0.0, agarra=None, de_frente
         a, l = a * f, l * f
         q["tronco"] = np.column_stack([a * np.cos(extra) + l * np.sin(extra), l * np.cos(extra) - a * np.sin(extra), 0.5 * np.tanh(_vuelta(x["tronco"][:, 2] + yaw - (yaw + extra)) if not dos else 0.8 * _vuelta(x["tronco"][:, 2] - _liso(x["tronco"][:, 2], 31)))])
         q["cab"] = np.column_stack([np.clip(x["cab"][:, 0] - 0.30, -0.35, 0.35), np.clip(x["cab"][:, 1], -0.3, 0.3), np.clip(0.45 * x["cab"][:, 2], -0.45, 0.45)])
+        if dos:                                          # aunque el cuerpo se ladee, la cara va levantada y se ve
+            t, c = q["tronco"], q["cab"]
+            mira = q["giro"] + t[:, 2]
+            q["cab"] = np.column_stack([np.clip(0.6 * c[:, 0] - 0.65 * t[:, 0], -0.4, 0.3), np.clip(c[:, 1] - 0.45 * t[:, 1], -0.35, 0.35),
+                                        np.clip(_liso(0.80 * np.tanh((mira + c[:, 2]) / 0.80) - mira, 5), -0.75, 0.75)])
         alto = np.percentile(x["raiz"][:, 2], 95) if dos else max(1.0, np.percentile(x["raiz"][:, 2], 60))
         q["baja"] = np.clip(0.55 * (x["raiz"][:, 2] - alto), -0.13, 0.08)
         cs, sn = np.cos(-extra), np.sin(-extra)
