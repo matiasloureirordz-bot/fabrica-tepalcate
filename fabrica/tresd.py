@@ -467,7 +467,7 @@ def mover_cochi(C, e, tl, t, prev_lugar):
     abre = e.get("abre")                             # sketch: la boca sigue el volumen de la voz grabada
     abierta = hablando and (int(t * 6) % 2 == 0 if abre is None else abre > 0.12)
     parpadeo = expr != "risa" and (t % 2.9) < 0.14 and not gag
-    cerrado = {"desconfiado": 0.5, "sorpresa": 0.0, "enojo": 0.35, "risa": 1.0, "satisfecho": 0.6, "susto": 0.0}[expr]
+    cerrado = {"desconfiado": 0.5, "sorpresa": 0.0, "enojo": 0.35, "risa": 1.0, "satisfecho": 0.6, "susto": 0.0, "dolor": 0.9}[expr]
     if parpadeo:
         cerrado = 1.0
     mx, my = e["mira"]
@@ -475,7 +475,7 @@ def mover_cochi(C, e, tl, t, prev_lugar):
     if expr in ("susto", "sorpresa"):
         baja = 0.09 * clamp(tl / 0.35)
     cej = {"desconfiado": (0.03, 0.12, -0.1), "sorpresa": (0.16, -0.12, -0.12), "enojo": (0.0, 0.42, 0.42),
-           "risa": (0.1, -0.15, -0.15), "satisfecho": (0.08, -0.08, -0.08), "susto": (0.17, -0.3, -0.3)}[expr]
+           "risa": (0.1, -0.15, -0.15), "satisfecho": (0.08, -0.08, -0.08), "susto": (0.17, -0.3, -0.3), "dolor": (-0.02, 0.3, 0.3)}[expr]
     for sx in (-1, 1):
         ex = sx * 0.48
         gr = 0.045 if shock else 0.07 if expr in ("sorpresa", "susto") else 0.1

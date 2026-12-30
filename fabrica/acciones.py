@@ -20,7 +20,7 @@ DE_PASO = {    # qué se ve | cuánto dura | cada cuánto toca
     "jaloneo": ("uno jala al otro de la mano para llevárselo, y el otro se planta y no se deja", 4.0, 2),
 }
 FUERTES = {
-    "pleito": ("se jalonean con ganas hasta que se sueltan; uno sale dando vueltas y se estrella con la cámara, que se cae", 5.5, 1),
+    "pleito": ("se agarran, se sueltan y se dan de trancazos de ida y vuelta; el último manda a uno contra la cámara, que se cae", 7.0, 1),
     "persecucion": ("uno persigue al otro en círculos, la cámara gira con ellos y al final se tropieza contra ella", 4.8, 1),
     "camarazo": ("el cliente corre furioso, se tropieza y se estampa de cara contra la cámara, que se cae", 3.2, 1),
     "resbalon": ("uno se va muy digno, pisa una cáscara de plátano y cae de espaldas con las patas para arriba", 3.4, 1),
@@ -28,8 +28,9 @@ FUERTES = {
 NINGUNA = 5                                # contra 2 o 1 de cada acción: buena parte de los videos sale sin ninguna
 PESO = {"ninguna": NINGUNA, **{k: v[2] for k, v in (DE_PASO | FUERTES).items()}}
 PLANAS = ("lado", "espejo", "atras", "frente")      # puestas en las que los dos pueden caminar: sin escritorio ni banquito
-CHOCA = {"pleito": 3.45, "persecucion": 2.75, "camarazo": 1.15}      # segundo en que alguien le pega a la cámara
+CHOCA = {"pleito": 4.95, "persecucion": 2.75, "camarazo": 1.15}      # segundo en que alguien le pega a la cámara
 VUELA, PEGADO, CAE = 0.30, 0.70, 0.42                 # cuánto tarda en llegar, en despegarse y la cámara en caer
+SUELTAN = 1.12                              # en el pleito: cuándo se sueltan y empiezan los golpes
 PISA, AZOTA = 0.78, 1.30                    # en el resbalón: cuándo pisa la cáscara y cuándo pega en el piso
 CENTRO = (0.0, -0.55)
 PASO = 0.42                                # lo que avanza cada paso
@@ -116,12 +117,23 @@ def _graba(plan, a):
     if que == "jaloneo":
         return [dict(clip="jalon", de=0.35, a=4.35, eje=eje, centro=medio, lejos=0.0, agarra=("i", "i", 0.78, 3.3), quien=[quien, otro], u0=0.0, entra=0.45, sale=0.6, manos=1.0)]
     if que == "pleito":
-        de = dict(clip="jalon", de=0.35, a=3.65, agarra=("i", "i", 0.78, 2.72)) if a["lado"] > 0 else dict(clip="forcejeo", de=0.45, a=3.4, agarra=("i", "i", 0.72, 2.72))
-        return [dict(de, eje=0.0 if w < 0 else math.pi, centro=(0.12 * w, CENTRO[1]), lejos=0.0, quien=[quien, otro], u0=0.0, entra=0.4, sale=0.35, manos=1.0),
-                dict(clip="tropiezo", de=0.45, a=1.6, eje=-9.64, centro=(0, 0), lejos=0.0, agarra=None, quien=[quien], u0=2.72, entra=0.16, sale=0.12, manos=1.0, solo_cuerpo=True)]
+        de = dict(clip="jalon", de=0.35, a=1.95, agarra=("i", "i", 0.55, 1.12)) if a["lado"] > 0 else dict(clip="forcejeo", de=0.45, a=2.05, agarra=("i", "i", 0.55, 1.12))
+        eje, centro, fin = 0.0 if w < 0 else math.pi, (0.12 * w, CENTRO[1]), golpes(a)[-1][0] - SUELTAN
+        return [dict(de, eje=eje, centro=centro, lejos=0.0, quien=[quien, otro], u0=0.0, entra=0.35, sale=0.42, manos=1.0),
+                dict(clip="golpes1" if a["lado"] > 0 else "golpes2", de=0.0, a=fin + 0.42, pelea=True, eje=math.pi - eje, centro=(0.0, CENTRO[1]), lado=a["lado"], quien=[otro, quien], u0=SUELTAN, entra=0.40, sale=0.30, manos=1.0),
+                dict(clip="tropiezo", de=0.45, a=1.55, eje=-9.64, centro=(0, 0), lejos=0.0, agarra=None, quien=[quien], u0=SUELTAN + fin + 0.10, entra=0.20, sale=0.12, manos=1.0, solo_cuerpo=True)]
     if que == "resbalon":
         return [dict(clip="resbalon", de=0.42, a=4.2, cae=True, eje=-0.75 * w, centro=(0.42 * w, -1.05), quien=[quien], u0=0.0, entra=0.55, sale=0.3, manos=1.0)]
     return []
+
+
+def golpes(a):
+    """[(segundo de la acción, quién pega, a quién, mano, en qué acaba)] del pleito."""
+    if a["que"] != "pleito":
+        return []
+    otro = "tepalcate" if a["quien"] == "terco" else "terco"
+    par = (otro, a["quien"])                             # el que pierde es el que sale volando
+    return [(SUELTAN + t, par[k], par[1 - k], m, en) for t, k, m, en in grabados.GOLPES["golpes1" if a["lado"] > 0 else "golpes2"]]
 
 
 def grabado(A, quien, u):
@@ -132,6 +144,8 @@ def grabado(A, quien, u):
             continue
         if g.get("cae"):
             q = grabados.cae(g["clip"], g["de"], g["a"], g["eje"], tuple(g["centro"]), PISA)
+        elif g.get("pelea"):
+            q = grabados.pelea(g["clip"], g["eje"], tuple(g["centro"]), g["lado"])[g["quien"].index(quien)]
         else:
             q = grabados.prepara(g["clip"], g["de"], g["a"], g["eje"], tuple(g["centro"]), g["lejos"], g["agarra"] and tuple(g["agarra"]))[g["quien"].index(quien)]
         v = u - g["u0"]
@@ -193,8 +207,9 @@ def _ruta(plan, que, lado, quien):
         return {quien: [(0, *q[:2]), (3.4, *q[:2])], otro: [(0, *o[:2]), (1.5, *o[:2]), (2.3, o[0] * 0.92, o[1] - 0.15), (3.4, o[0] * 0.92, o[1] - 0.15)]}
     if que in ("discusion", "jaloneo"):                  # el recorrido lo trae la grabación
         return {k: [(0, *p[k][:2]), (DE_PASO[que][1], *p[k][:2])] for k in ("tepalcate", "terco")}
-    return {quien: [(0, *q[:2]), (0.6, cx + 0.75 * w, cy), (2.7, cx + 1.0 * w, cy), (3.05, cx + 0.85 * w, cy - 0.35), (3.4, cx + 0.25 * w, cy - 0.95)],      # pleito: se sueltan y sale trastabillando
-            otro: [(0, *o[:2]), (0.6, cx - 0.7 * w, cy), (3.0, cx - 0.75 * w, cy + 0.05), (3.6, cx - 0.85 * w, cy + 0.1), (5.5, cx - 0.85 * w, cy + 0.1)]}
+    f = CHOCA["pleito"]                                  # pleito: el recorrido lo traen las grabaciones; aquí, cómo entran y cómo sale volando el que pierde
+    return {quien: [(0, *q[:2]), (0.6, cx + 0.75 * w, cy), (f - 0.9, cx + 1.0 * w, cy), (f - 0.45, cx + 0.85 * w, cy - 0.35), (f - 0.05, cx + 0.25 * w, cy - 0.95)],
+            otro: [(0, *o[:2]), (0.6, cx - 0.7 * w, cy), (f - 0.4, cx - 0.85 * w, cy + 0.05), (f + 0.2, cx - 0.85 * w, cy + 0.1), (f + 2.05, cx - 0.85 * w, cy + 0.1)]}
 
 
 # ------------------------------------------------------------------ dónde está cada quien
@@ -381,6 +396,12 @@ def cuerpo(plan, quien, t, r, pose):
         if quien == "tepalcate":
             r["manos"][1] = ((0.07, -0.80, 1.16 + 0.015 * math.sin(16 * t)), (-0.2, 1, 0.2), 0.95, 0.1, w)
         r["cab"][0] -= 0.09 * w
+    for g, _, a_quien, _, en in golpes(A):               # el gesto de dolor dura un instante
+        if a_quien == quien and en != "falla":
+            cambios += [(A["ini"] + g, "dolor"), (A["ini"] + g + 0.30, "enojo")]
+        elif a_quien == quien:
+            cambios += [(A["ini"] + g - 0.12, "susto"), (A["ini"] + g + 0.25, "enojo")]
+    cambios.sort()
     ahora = [(k, c) for k, c in cambios if t >= k]
     if ahora:
         r["cara"] = (ahora[-1][1], ahora[-2][1] if len(ahora) > 1 else None, t - ahora[-1][0])
@@ -408,9 +429,11 @@ def efectos(plan):
             cuenta = np.floor(anduvo[i:f] / PASO)
             sale += [((i + k) / 30, "paso", 0.30 if a["que"] in DE_PASO else 0.55) for k in range(1, len(cuenta)) if cuenta[k] > cuenta[k - 1]]
         if a["que"] in ("pleito", "jaloneo"):            # la tela que se estira con cada jalón
-            sale += [(a["ini"] + 0.8 + x, "tela", v) for x, v in ((0.0, 0.5), (0.55, 0.35), (1.05, 0.5), (1.6, 0.6))]
-        if a["que"] == "pleito":
-            sale.append((a["ini"] + 2.72, "manazo", 0.8))      # se sueltan
+            sale += [(a["ini"] + 0.6 + x, "tela", v) for x, v in ((0.0, 0.5), (0.45, 0.4), (1.05, 0.5), (1.6, 0.6)) if a["que"] == "jaloneo" or x < 0.6]
+        for g, _, _, _, en in golpes(a):                 # el aire que corta el puño y el trancazo
+            sale.append((a["ini"] + g - 0.10, "finta", 0.55))
+            if en != "falla":
+                sale.append((a["ini"] + g, "trancazo" if en == "cara" else "panzazo", 0.95))
         if a["que"] == "resbalon":
             sale += [(a["ini"] + PISA, "rechina", 0.8), (a["ini"] + PISA + 0.08, "vuela", 0.6), (a["ini"] + AZOTA, "estampa", 1.1)]
         elif a["que"] in FUERTES:
@@ -430,6 +453,15 @@ def sonido(nombre):
     if nombre == "manazo":
         t = T(0.14)
         return _parejo(_filtra(R(t), 700, 5000) * np.exp(-t * 60) + 0.4 * np.sin(2 * np.pi * 190 * t) * np.exp(-t * 40), 0.7)
+    if nombre == "trancazo":                             # guante contra cachete: seco y con cuerpo
+        t = T(0.22)
+        return _parejo(_filtra(R(t), 500, 4200) * np.exp(-t * 75) + 0.9 * np.sin(2 * np.pi * np.cumsum(75 + 130 * np.exp(-t * 40)) / SR) * np.exp(-t * 24), 0.85)
+    if nombre == "panzazo":
+        t = T(0.26)
+        return _parejo(0.5 * _filtra(R(t), 120, 900) * np.exp(-t * 40) + np.sin(2 * np.pi * np.cumsum(60 + 70 * np.exp(-t * 30)) / SR) * np.exp(-t * 17), 0.8)
+    if nombre == "finta":
+        t = T(0.16)
+        return _parejo(_filtra(R(t), 900, 5200) * np.sin(np.pi * t / 0.16) ** 2, 0.4)
     if nombre == "tela":
         t = T(0.32)
         return _parejo(_filtra(R(t), 500, 3800) * np.sin(np.pi * t / 0.32) ** 1.5 * (0.6 + 0.4 * np.sin(2 * np.pi * (26 + 40 * t) * t)), 0.4)

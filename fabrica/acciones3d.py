@@ -178,14 +178,23 @@ def camara(M, t):
     w = ac._tramo(u, 0.35, choca - 0.35, 0.45, 0.30) if a["que"] != "camarazo" else 0.0
     if w:
         eje = Vector((*ac.CENTRO, 0.9))
-        ang = lado * w * (0.42 * math.sin(1.7 * (u - 0.35)) if a["que"] == "pleito" else 0.55 * math.sin(2.1 * (u - 0.35)))
-        d = Matrix.Rotation(ang, 3, "Z") @ (cam.location - eje) * (1 - (0.22 if a["que"] == "pleito" else 0.14) * w)
+        pelea = a["que"] == "pleito"
+        ang = lado * w * (0.24 * math.sin(1.5 * (u - 0.35)) if pelea else 0.55 * math.sin(2.1 * (u - 0.35)))
+        d = Matrix.Rotation(ang, 3, "Z") @ (cam.location - eje) * (1 - (0.24 + 0.14 * ac._s((u - ac.SUELTAN) / 1.2) if pelea else 0.14) * w)
         cam.location = eje + d
-        r = Matrix.Rotation(ang, 3, "Z") @ cam.rotation_euler.to_matrix() @ Matrix.Rotation(lado * w * 0.20 * math.sin(2.6 * u), 3, "Z")
+        r = Matrix.Rotation(ang, 3, "Z") @ cam.rotation_euler.to_matrix() @ Matrix.Rotation(lado * w * (0.13 if pelea else 0.20) * math.sin(2.6 * u), 3, "Z")
         cam.rotation_euler = r.to_euler()
         p = [ac.sitio(M["plan"], q, t) for q in ("tepalcate", "terco")]      # y los sigue: siempre van a media pantalla
         cam.location += Vector((sum(q[0] for q in p) / 2 - ac.CENTRO[0], 0.5 * (sum(q[1] for q in p) / 2 - ac.CENTRO[1]), 0)) * w
         cam.location += r @ Vector((0.035 * _mano(t, 1), 0.035 * _mano(t, 2), 0)) * w
+        for k, (g, pega, _, _, en) in enumerate(ac.golpes(a)):      # cada trancazo la hace brincar, para donde va el puño
+            v = u - g
+            if en != "falla" and 0 < v < 0.5:
+                x = 1 if p[0][0] < p[1][0] else -1
+                x *= 1 if pega == "tepalcate" else -1
+                s = math.exp(-v / 0.09)
+                cam.location += r @ Vector((0.07 * x * s * math.cos(v * 40), 0.03 * s * math.sin(v * 60 + k), 0))
+                cam.rotation_euler = (cam.rotation_euler.to_matrix() @ Matrix.Rotation(0.030 * x * s * math.cos(v * 34), 3, "Z")).to_euler()
     ojo = ac._tramo(u, choca - ac.VUELA, choca + ac.PEGADO + 0.35, ac.VUELA, 0.25)      # de cerca, lente bien abierto
     cd.lens += (20 - cd.lens) * ojo
     cd.shift_y *= 1 - ojo

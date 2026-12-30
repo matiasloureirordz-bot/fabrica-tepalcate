@@ -124,6 +124,137 @@ def prepara(nombre, desde, hasta, eje, centro, lejos=0.0, agarra=None, de_frente
     return sale
 
 
+# ------------------------------------------------------------------ a golpes
+GOLPES = {   # cada golpe de la grabación: (segundo en que se estira el brazo, quién: 0 gana y 1 pierde, mano, en qué acaba)
+    "golpes1": ((0.73, 1, "i", "cara"), (1.10, 1, "d", "falla"), (1.27, 0, "i", "cara"), (1.70, 0, "d", "panza"), (1.97, 1, "d", "cara"), (2.77, 0, "i", "cara"), (2.93, 0, "d", "cara")),
+    "golpes2": ((0.43, 0, "i", "cara"), (1.00, 1, "i", "panza"), (1.17, 1, "d", "cara"), (1.73, 0, "i", "cara"), (2.20, 1, "i", "panza"), (2.33, 1, "d", "cara"), (2.63, 1, "d", "falla"), (3.03, 0, "i", "cara")),
+}
+LEJOS, CERCA = 1.86, 1.42                   # qué tan separados pelean, y lo más que se arrima el que pega
+CABEZOTA = np.array((0.0, 0.08, 1.82)), np.array((0.90, 0.80, 0.74))      # centro y tamaño, medidos en los personajes
+
+
+def _pico(t, t0, sube, baja, queda=0.0):
+    """0, y en `t0` llega a 1: sube en `sube` segundos, se queda `queda` y baja en `baja`."""
+    f = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
+    return f((t - t0 + sube) / sube) * (1 - f((t - t0 - queda) / baja))
+
+
+def _sacude(t, t0, dura):
+    """La sacudida de un golpe: arranca de inmediato y regresa pasándose tantito, como un cuello de verdad."""
+    v = np.maximum(0.0, t - t0)
+    return np.where(t > t0, np.minimum(1, v / 0.05) * np.exp(-v / dura) * np.cos(np.minimum(v / dura, 6) * 1.1), 0.0)
+
+
+@functools.lru_cache(16)
+def pelea(nombre, eje, centro, lado=1):
+    """Dos boxeadores grabados, puestos frente a frente: cada golpe llega a donde debe y el otro lo resiente.
+
+    La guardia, los pasos y los golpes son de la grabación. Aquí se acercan lo justo para alcanzarse, el puño toca la cara (o pasa de
+    largo si el otro se hizo para atrás) y a quien le pegan se le va la cabeza, se dobla y retrocede. `eje`: hacia dónde queda el que pierde."""
+    X = [clip(nombre, k) for k in (0, 1)]
+    n = min(len(x["raiz"]) for x in X)
+    t, T = np.arange(n) / 30, n / 30
+    ejes = eje + lado * 0.26 * np.sin(np.pi * np.clip(t / T, 0, 1)) ** 2 * np.sin(2.4 * t)      # se van rodeando
+    rumbo = np.column_stack([np.cos(ejes), np.sin(ejes)])
+    G, sale = list(GOLPES[nombre]), []
+    for k, x in enumerate(X):
+        x = {c: v[:n] for c, v in x.items()}
+        # el brazo que queda atrás no se ve: si pega más con ese, todo va como en un espejo
+        cerca = "i" if math.cos(eje) * (-1 if k else 1) > 0 else "d"
+        suyos = [m for _, q, m, _ in G if q == k]
+        if suyos.count(cerca) * 2 < len(suyos):
+            G = [(a, q, {"i": "d", "d": "i"}[m] if q == k else m, en) for a, q, m, en in G]
+            x = _espejo(x)
+            x["raiz"] = x["raiz"] * (-1, 1, 1, -1)
+        yaw = x["raiz"][:, 3]
+        ve = np.arctan2(rumbo[:, 0], -rumbo[:, 1]) + (math.pi if k else 0)
+        ve = _vuelta(ve) * 0.60                           # abiertos a la cámara: si no, uno de los dos sale de espaldas
+        gira = 0.6 * np.tanh(0.85 * (yaw - _liso(yaw, 45)) / 0.6)
+        P = x["raiz"][:, :2] - np.stack([_liso(x["raiz"][:, j], 61) for j in (0, 1)], 1)
+        c, s = np.cos(ve - yaw), np.sin(ve - yaw)
+        P = ESCALA * 0.7 * np.column_stack([c * P[:, 0] - s * P[:, 1], s * P[:, 0] + c * P[:, 1]])
+        tr = x["tronco"]
+        q = dict(giro=ve + gira, xy=np.array(centro) + rumbo * (LEJOS / 2) * (1 if k else -1) + np.clip(P, -0.16, 0.16))
+        libre = lambda v, m, tope: tope * np.tanh((v - v.mean()) * m / tope)
+        q["tronco"] = np.column_stack([0.13 + libre(tr[:, 0], 0.9, 0.30), libre(tr[:, 1], 0.9, 0.22), libre(np.unwrap(tr[:, 2]) - _liso(np.unwrap(tr[:, 2]), 61), 1.0, 0.55)])
+        q["cab"] = np.column_stack([-0.10 + libre(x["cab"][:, 0], 0.6, 0.2), libre(x["cab"][:, 1], 0.6, 0.2), -0.75 * q["tronco"][:, 2] - 0.5 * gira - 0.14 * np.sign(ve)])      # no le quita los ojos de encima
+        q["baja"] = np.clip(0.55 * (x["raiz"][:, 2] - np.percentile(x["raiz"][:, 2], 90)), -0.13, 0.06)
+        for l, sx in (("i", -1), ("d", 1)):
+            f = x["pie" + l] * PIERNA * ESCALA / E
+            piso = np.percentile(x["pie" + l][:, 2] * PIERNA + x["raiz"][:, 2], 8)
+            q["pie" + l] = np.column_stack([np.clip(f[:, 0] - 0.7 * sx * PIE, -0.30, 0.30), np.clip(f[:, 1] - f[:, 1].mean() * 0.4, -0.42, 0.42), np.clip((x["pie" + l][:, 2] * PIERNA + x["raiz"][:, 2] - piso) * 0.9, 0, 0.4)])
+            m = HOMBRO * (sx, 1, 1) + BRAZO * x["mano" + l]
+            m[:, 2] += 0.10
+            q["mano" + l] = _fuera(m)
+            q["puno" + l] = np.ones(n)
+        sale.append(q)
+    # quién se arrima y a quién le duele
+    for t0, k, mano, en in G:
+        a, b, sg = sale[k], sale[1 - k], 1 if mano == "d" else -1
+        va = rumbo * (-1 if k else 1)                     # hacia dónde pega
+        a["xy"] = a["xy"] + va * (0.13 * _pico(t, t0, 0.22, 0.34, 0.03))[:, None]
+        a["tronco"][:, 0] += 0.16 * _pico(t, t0, 0.14, 0.30, 0.03)
+        a["tronco"][:, 2] -= sg * 0.20 * _pico(t, t0, 0.13, 0.28, 0.02) - sg * 0.26 * _pico(t, t0 - 0.16, 0.14, 0.14)      # carga el hombro y lo suelta
+        if en == "falla":                                # lo ve venir y se hace para atrás
+            w = _pico(t, t0 - 0.02, 0.17, 0.30, 0.06)
+            b["tronco"][:, 0] -= 0.42 * w
+            b["cab"][:, 0] -= 0.12 * w
+            b["xy"] = b["xy"] + va * (0.16 * w)[:, None]
+            b["baja"] -= 0.05 * w
+            continue
+        s, lento = _sacude(t, t0, 0.19), _pico(t, t0 + 0.12, 0.13, 0.55)
+        ultimo = 1.5 if t0 == G[-1][0] else 1.0
+        if any(0 < t1 - t0 < 0.3 and q == k for t1, q, _, _ in G):      # uno-dos: el segundo llega antes de que se vaya para atrás
+            lento = 0.25 * lento
+        if en == "cara":
+            b["cab"] += np.outer(s * ultimo, (-0.30, 0.26 * sg, 0.72 * sg))
+            b["tronco"] += np.outer(lento * ultimo, (-0.32, 0.14 * sg, 0.30 * sg))
+        else:                                            # en la panza: se dobla
+            b["tronco"][:, 0] += 0.34 * lento
+            b["cab"][:, 0] -= 0.22 * s - 0.10 * lento
+            b["baja"] -= 0.06 * lento
+        b["xy"] = b["xy"] + va * (0.15 * ultimo * lento)[:, None]
+    for q in sale:
+        mira = q["giro"] + q["tronco"][:, 2]             # al estirarse no acaba dando la espalda
+        q["tronco"][:, 2] += np.sign(mira) * np.minimum(0.0, 0.95 + 0.25 * np.tanh((np.abs(mira) - 0.95) / 0.25) - np.abs(mira)) * (np.abs(mira) > 0.95)
+        q["tronco"][:, 0] = 0.55 * np.tanh(q["tronco"][:, 0] / 0.55)
+        q["cab"] = np.column_stack([np.clip(q["cab"][:, 0], -0.55, 0.45), np.clip(q["cab"][:, 1], -0.4, 0.4), 0.95 * np.tanh(q["cab"][:, 2] / 0.95)])
+        q["baja"] = np.clip(q["baja"], -0.15, 0.08)
+    for vuelta in range(4):                              # tan cerca como haga falta para que alcance, y nunca encimados
+        for t0, k, mano, en in G:
+            a, b, i = sale[k], sale[1 - k], int(round(t0 * 30))
+            va, H = np.append(rumbo[i] * (-1 if k else 1), 0), _hombro(a, mano)[i]
+            falta = np.linalg.norm(_blanco(a, b, mano, en, i) - H) - 0.96 * E
+            hueco = float((b["xy"][i] - a["xy"][i]) @ va[:2]) - CERCA
+            a["xy"] = a["xy"] + va[:2] * (float(np.clip(min(falta, hueco), -0.10, 0.5)) * _pico(t, t0, 0.24, 0.36, 0.05))[:, None]
+    for t0, k, mano, en in G:
+        a, b, i = sale[k], sale[1 - k], int(round(t0 * 30))
+        H = _mundo(a, mano)
+        w = _pico(t, t0, 0.13, 0.20, 0.05)
+        a["mano" + mano] = _local(a, H + (_blanco(a, b, mano, en, i) - H) * w[:, None])
+    return sale
+
+
+def _hombro(q, m):
+    return _pie(q) + E * np.einsum("tij,j->ti", _marcos(q), HOMBRO * (-1 if m == "i" else 1, 1, 1))
+
+
+def _blanco(a, b, mano, en, i):
+    """A dónde va el puño en el cuadro `i`: el cachete, la panza o el aire por donde estaba la cara."""
+    M, p, de = _marcos(b)[i], _pie(b)[i], _hombro(a, mano)[i]
+    if en == "panza":
+        c, r = np.array((0.0, 0.0, 0.72)), np.array((0.72, 0.60, 0.60))
+    else:
+        c, r = CABEZOTA
+    va = de - p
+    if en != "panza":                                    # al cachete que ve la cámara: ahí se nota el golpe
+        va = va / np.linalg.norm(va[:2]) + np.array((0.0, -0.62, 0.0))
+    d = M.T @ va / E - (c if en == "panza" else 0)
+    d[2] = -0.24 if en == "cara" else 0.0 if en == "panza" else 0.1      # al cachete, no a la frente
+    d = d / np.linalg.norm(d / r)
+    return p + E * M @ (c + d * (1.10 if en != "falla" else 1.02))
+
+
 def _espejo(x):
     x = dict(x, tronco=x["tronco"] * (1, -1, -1), cab=x["cab"] * (1, -1, -1))
     for c in ("mano", "pie"):
@@ -191,7 +322,10 @@ def cuerpo(r, q, u, w, manos=1.0):
         # la palma ve hacia adentro cuando la mano está abajo, y hacia el otro cuando la levanta
         arriba = max(0.0, min(1.0, (float(p[2]) - 0.6) / 0.6))
         palma = (-1.0 + 0.6 * arriba, -0.5 * arriba, 0.35 * arriba - 0.5 * firme)
-        meta = ((float(p[0]) * sx, float(p[1]), float(p[2])), palma, 0.25 + 0.7 * firme, 0.0, v)
+        cierra = 0.25 + 0.7 * firme
+        if "puno" + l in q:
+            palma, cierra = (-0.75, 0.1, -0.65), 1.35
+        meta = ((float(p[0]) * sx, float(p[1]), float(p[2])), palma, cierra, 0.0, v)
         suya = r["manos"].get(sx)
         if suya and suya[4] > 0.01 and v < 1:
             mez = lambda a, b: tuple(i + (j - i) * v for i, j in zip(a, b))

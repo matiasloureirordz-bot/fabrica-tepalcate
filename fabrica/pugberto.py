@@ -413,6 +413,7 @@ def _resorte(u):
 
 # a dónde van las manos cuando no tienen encargo: (lugar, hacia dónde mira la palma, qué tan cerrados los dedos); x hacia afuera
 LIBRES = {"satisfecho": ((0.90, -0.34, 0.45), (-1, 0.1, 0), 0.40), "desconfiado": ((0.89, -0.36, 0.46), (-1, 0.1, 0), 0.45), "sorpresa": ((0.88, -0.62, 0.86), (-0.3, -0.6, 0.6), 0.10),
+          "dolor": ((0.70, -0.62, 0.95), (-0.4, -0.8, 0.1), 0.55),
           "susto": ((0.66, -0.80, 1.00), (-0.2, -1, 0.1), 0.25), "enojo": ((0.84, -0.42, 0.66), (-0.8, 0, -0.5), 1.15), "risa": ((0.62, -0.80, 0.78), (-0.6, 0.6, 0.2), 0.45)}
 PLATICA = ((0.70, -0.80, 0.86), (-0.55, -0.1, 0.8), 0.22)
 

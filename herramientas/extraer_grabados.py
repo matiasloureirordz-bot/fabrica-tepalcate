@@ -14,7 +14,7 @@ import numpy as np
 
 FPS = 30
 BASE = "https://huggingface.co/datasets/codepawl/cmu-mocap-glb/resolve/main/"
-CLIPS = {                                  # nombre: (grabación de cada quien, desde, hasta)
+CLIPS = {                                  # nombre: (grabación de cada quien, desde, hasta); si cada quien empieza en otro segundo: (.., (uno, otro), duración)
     "jalon": (("18_03", "19_03"), 0.0, 4.9),            # uno jala al otro de la mano y el otro se resiste
     "forcejeo": (("18_06", "19_06"), 0.0, 3.4),         # lo jala del codo, y se jalan de ida y vuelta
     "discusion": (("18_11", "19_11"), 5.6, 13.2),       # pleito de palabras con manotazos al aire
@@ -23,6 +23,9 @@ CLIPS = {                                  # nombre: (grabación de cada quien, 
     "tropiezo": (("105_59",), 0.0, 2.6),                # da la vuelta entera tropezándose
     "resbalon": (("90_17",), 1.8, 5.0),                 # pisa una cáscara de plátano
     "tapete": (("90_18",), 0.4, 2.4),                   # le jalan el tapete
+    # boxeadores que entrenaban solos: se juntaron los ratos en que los golpes de uno caen entre los del otro (ver GOLPES en grabados.py)
+    "golpes1": (("14_01", "141_14"), (22.6, 0.2), 3.7),
+    "golpes2": (("14_01", "13_18"), (5.0, 13.4), 3.7),
 }
 
 
@@ -111,7 +114,8 @@ def main(carpeta):
             if not f.exists():
                 fichas = fichas or [json.loads(x) for x in urllib.request.urlopen(BASE + "metadata.jsonl").read().decode().splitlines()]
                 f.write_bytes(urllib.request.urlopen(BASE + next(x["files"]["skeleton"] for x in fichas if x["id"].startswith(q + "-"))).read())
-            for c, v in persona(f, desde, hasta).items():
+            a, b = (desde[k], desde[k] + hasta) if isinstance(desde, tuple) else (desde, hasta)
+            for c, v in persona(f, a, b).items():
                 sale[f"{nombre}.{k}.{c}"] = np.round(v, 4)
     np.savez_compressed(Path(__file__).parents[1] / "fabrica" / "grabados.npz", **sale)
 

@@ -29,7 +29,7 @@ class _Rostro:
     def dobla(self, C):
         v, b = self.v.copy(), C["boca"].scale
         abre = max(0.0, b.z - 0.035) * 1.75
-        risa, triste = (C["expr"] in ("risa", "satisfecho")) * 1.0, (C["expr"] in ("susto", "enojo")) * 1.0
+        risa, triste = (C["expr"] in ("risa", "satisfecho")) * 1.0, (C["expr"] in ("susto", "enojo", "dolor")) * 1.0
         for sx, (w, inclina) in self.ceja.items():
             q = C[f"ceja{sx}"]
             v[:, 2] += w * np.clip((q.location.z - 1.62) * 1.5, -0.08, 0.16) - inclina * math.tan(q.rotation_euler.y - math.pi / 2) * 1.35

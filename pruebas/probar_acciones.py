@@ -55,6 +55,28 @@ class Acciones(unittest.TestCase):
                     self.assertLess(np.median(largo[i:j]), 1.05, (clip, eje))
                     self.assertGreater(np.cos(x["giro"]).mean(), -0.1, (clip, eje))      # ninguno le da la espalda a la cámara
 
+    def test_los_golpes_llegan_y_duelen(self):
+        """Cada golpe toca al otro (o de veras falla), al que le pegan se le va la cabeza, y el último es de quien gana."""
+        import numpy as np
+        for nombre, eje, lado in ((n, e, x) for n in G.GOLPES for e in (0.0, math.pi) for x in (1, -1)):
+            q = G.pelea(nombre, eje, (0.0, -0.55), lado)
+            lista = G.GOLPES[nombre]
+            self.assertEqual(lista[-1][1], 0)
+            self.assertEqual({k for _, k, _, en in lista if en != "falla"}, {0, 1})
+            for x in q:
+                self.assertGreater(np.cos(x["giro"] + x["tronco"][:, 2]).min(), 0.2)      # nadie da la espalda a la cámara
+                self.assertLess(np.linalg.norm(np.diff(x["xy"], axis=0), axis=1).max(), 0.2)
+            for t0, k, _, en in lista:
+                i, a, b = round(t0 * 30), q[k], q[1 - k]
+                if en != "cara":
+                    continue
+                centro = G._pie(b)[i] + G.E * G._marcos(b)[i] @ G.CABEZOTA[0]
+                hombros = {m: np.linalg.norm(a["mano" + m][i] - G.HOMBRO * (-1 if m == "i" else 1, 1, 1)) for m in "id"}
+                cerca = min("id", key=lambda m: np.linalg.norm(G._mundo(a, m)[i] - centro))
+                self.assertLess(np.linalg.norm(G._mundo(a, cerca)[i] - centro), 0.95, (nombre, eje, t0))
+                self.assertLess(hombros[cerca], 1.30, (nombre, eje, t0))
+                self.assertGreater(np.abs(b["cab"][i + 2] - b["cab"][i - 1]).max(), 0.18, (nombre, eje, t0))
+
     def test_el_que_se_resbala_cae_y_ahi_se_queda(self):
         p = plan("resbalon")
         a = p["acciones"][0]
@@ -72,7 +94,7 @@ class Acciones(unittest.TestCase):
             for s in p["ambiente"]["sucesos"]:
                 self.assertTrue(a["ini"] + a["dur"] <= s["ini"] or a["ini"] >= s["ini"] + s["dur"])
             self.assertIn("paso", [s[1] for s in p["sfx"]])
-        for n in ("paso", "tela", "manazo", "vuela", "estampa", "cristal", "rechina", "camara_cae"):
+        for n in ("paso", "tela", "manazo", "trancazo", "panzazo", "finta", "vuela", "estampa", "cristal", "rechina", "camara_cae"):
             self.assertGreater(abs(ambiente.sonido(n)).max(), 0.1)
 
     def test_solo_en_ciertos_videos_y_combinadas(self):
